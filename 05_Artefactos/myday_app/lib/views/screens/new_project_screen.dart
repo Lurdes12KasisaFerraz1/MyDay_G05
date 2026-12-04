@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/project_controller.dart';
+import '../../models/discipline.dart';
 import '../../models/enums.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_exception.dart';
@@ -32,13 +33,16 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
-  Subject _subject = Subject.mathematics;
+  /// Disciplina do projeto (prj_dis_id). Pode ficar sem disciplina.
+  late Discipline? _discipline =
+      widget.projectController.disciplines.isEmpty ? null : widget.projectController.disciplines.first;
   EntryVisibility _visibility = EntryVisibility.private;
+  bool _isSaving = false;
 
   /// Sem capa escolhida, usa-se a imagem da disciplina.
   String? _coverImage;
 
-  String get _cover => _coverImage ?? AppImages.forSubject(_subject);
+  String get _cover => _coverImage ?? AppImages.forSubject(Subject.fromDiscipline(_discipline?.name));
 
   @override
   void dispose() {
@@ -52,25 +56,29 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     if (path != null) setState(() => _coverImage = path);
   }
 
-  void _create() {
+  Future<void> _create() async {
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
       showInvalidFormAlert(context);
       return;
     }
 
+    setState(() => _isSaving = true);
     try {
-      final project = widget.projectController.createProject(
+      final project = await widget.projectController.createProject(
         name: _nameController.text,
         description: _descriptionController.text,
-        subject: _subject,
         visibility: _visibility,
-        coverImage: _cover,
+        discipline: _discipline,
+        coverImage: _coverImage,
       );
+      if (!mounted) return;
       showMessage(context, 'Projeto criado. Já podes adicionar registos.');
       Navigator.pushReplacementNamed(context, AppRoutes.projectDetail, arguments: project);
     } on AppException catch (error) {
-      showErrorAlert(context, error);
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      await showErrorAlert(context, error);
     }
   }
 
@@ -122,12 +130,12 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final subject in Subject.values)
+                    for (final Discipline? discipline in [...widget.projectController.disciplines, null])
                       ChoiceChip(
-                        label: Text(subject.label),
-                        selected: subject == _subject,
+                        label: Text(discipline?.name ?? 'Sem disciplina'),
+                        selected: discipline?.id == _discipline?.id,
                         showCheckmark: false,
-                        onSelected: (_) => setState(() => _subject = subject),
+                        onSelected: (_) => setState(() => _discipline = discipline),
                         selectedColor: AppColors.primary,
                         backgroundColor: AppColors.glass,
                         side: const BorderSide(color: AppColors.glassBorder),
@@ -155,7 +163,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   ),
                 ),
                 const SizedBox(height: 26),
-                GradientButton(label: 'Criar projeto', showArrow: true, onPressed: _create),
+                GradientButton(label: 'Criar projeto', showArrow: true, isLoading: _isSaving, onPressed: _create),
               ],
             ),
           ),

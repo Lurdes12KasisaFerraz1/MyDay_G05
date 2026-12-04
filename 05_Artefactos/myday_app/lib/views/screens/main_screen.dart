@@ -48,6 +48,18 @@ class _MainScreenState extends State<MainScreen> {
 
   late int _currentTab = widget.initialTab;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadFromApi();
+  }
+
+  /// Os projetos primeiro: o diário precisa deles para criar notas.
+  Future<void> _loadFromApi() async {
+    await widget.projectController.load();
+    await widget.diaryController.load();
+  }
+
   Future<void> _openNewEntry() async {
     final hasAccount = await ensureAccount(context, widget.authController, 'guardar registos');
     if (!hasAccount || !mounted) return;

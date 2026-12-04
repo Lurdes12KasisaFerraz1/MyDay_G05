@@ -12,6 +12,7 @@ dependencies:
   cross_file: ^0.3.4
   flutter_map: ^8.3.2
   geolocator: ^14.0.0
+  http: ^1.2.0
   latlong2: ^0.9.1
   qr_flutter: ^4.1.0
   share_plus: ^13.3.1

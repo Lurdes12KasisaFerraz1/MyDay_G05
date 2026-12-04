@@ -14,10 +14,22 @@ import 'package:myday_app/utils/app_exception.dart';
 import 'package:myday_app/utils/app_images.dart';
 import 'package:myday_app/utils/validators.dart';
 
+import 'fake_api.dart';
+
 const _email = 'rodrigo@iade.pt';
 const _password = 'myday2026';
 
 AuthController _newAuth() => AuthController(DataService(), VerificationService());
+
+/// Controladores ligados ao servidor falso, já com os dados carregados.
+Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [DataService? dataService]) async {
+  final api = server.api;
+  final projects = ProjectController(dataService ?? DataService(), api);
+  final diary = DiaryController(api, LocationService(), projects);
+  await projects.load();
+  await diary.load();
+  return (projects, diary);
+}
 
 void main() {
   group('Validators', () {
@@ -145,36 +157,89 @@ void main() {
     });
   });
 
-  group('DiaryController', () {
-    test('um novo registo sem fotografia usa a imagem da disciplina', () {
-      final diary = DiaryController(DataService(), LocationService());
-      final before = diary.todayEntries.length;
+  group('DiaryController (API)', () {
+    test('carrega os registos da API e passa a success', () async {
+      final (_, diary) = await _loaded(FakeServer());
 
-      final entry = diary.addEntry(
-        title: 'Joins em SQL',
+      expect(diary.status, LoadStatus.success);
+      expect(diary.entries, hasLength(12));
+      expect(diary.entries.first.project, 'Cálculo I');
+    });
+
+    test('com a API em baixo fica em erro com uma mensagem', () async {
+      final server = FakeServer()..offline = true;
+      final (projects, diary) = await _loaded(server);
+
+      expect(projects.status, LoadStatus.error);
+      expect(diary.status, LoadStatus.error);
+      expect(diary.errorMessage, contains('npm run dev'));
+    });
+
+    test('criar, editar e apagar um registo (CRUD)', () async {
+      final (_, diary) = await _loaded(FakeServer());
+
+      final entry = await diary.addEntry(
+        title: '  Joins em SQL ',
         text: 'Junções no WHERE.',
-        subject: Subject.databases,
         project: 'Bases de Dados',
         visibility: EntryVisibility.private,
         tags: const ['sql'],
       );
-
-      expect(diary.todayEntries.length, before + 1);
+      expect(entry.title, 'Joins em SQL');
       expect(entry.imagePath, AppImages.databases);
+      expect(diary.entryById(entry.id), isNotNull);
+
+      final edited = await diary.updateEntry(
+        entry,
+        title: 'Joins no WHERE',
+        text: 'FROM a, b WHERE a.id = b.a_id',
+        visibility: EntryVisibility.public,
+      );
+      expect(diary.entryById(entry.id)!.title, 'Joins no WHERE');
+      expect(edited.visibility, EntryVisibility.public);
+
+      await diary.deleteEntry(edited);
+      expect(diary.entryById(entry.id), isNull);
+    });
+
+    test('não cria registos num projeto que não existe', () async {
+      final (_, diary) = await _loaded(FakeServer());
+
+      expect(
+        () => diary.addEntry(
+          title: 'x',
+          text: 'y',
+          project: 'Inexistente',
+          visibility: EntryVisibility.private,
+          tags: const [],
+        ),
+        throwsA(isA<AppException>()),
+      );
+    });
+
+    test('carrega os comentários de um registo', () async {
+      final server = FakeServer();
+      server.addComment(1, 'Carla Mendes', 'Boa explicação!');
+      final (_, diary) = await _loaded(server);
+      final entry = diary.entryById('1')!;
+
+      await diary.loadComments(entry);
+
+      expect(diary.entryById('1')!.comments.single.authorName, 'Carla Mendes');
     });
   });
 
   group('Dias seguidos', () {
-    test('os dados de exemplo têm 12 dias seguidos e a próxima recompensa é aos 14', () {
-      final diary = DiaryController(DataService(), LocationService());
+    test('12 dias com registos dão 12 dias seguidos e a próxima recompensa é aos 14', () async {
+      final (_, diary) = await _loaded(FakeServer());
 
       expect(diary.currentStreak, 12);
       expect(diary.bestStreak, 12);
       expect(diary.nextReward?.days, 14);
     });
 
-    test('os registos de um projeto são filtrados pelo nome', () {
-      final diary = DiaryController(DataService(), LocationService());
+    test('os registos de um projeto são filtrados pelo nome', () async {
+      final (_, diary) = await _loaded(FakeServer());
 
       final entries = diary.entriesForProject('Cálculo I');
 
@@ -238,7 +303,7 @@ void main() {
   group('Grupos de estudo', () {
     test('entrar e sair de um grupo', () {
       final dataService = DataService();
-      final projects = ProjectController(dataService);
+      final projects = ProjectController(dataService, FakeServer().api);
       final rodrigo = dataService.findUserByEmail(_email)!;
       final quimica = projects.groups.firstWhere((group) => group.id == 'g3');
 
@@ -250,7 +315,7 @@ void main() {
     });
 
     test('o dono não pode sair do grupo', () {
-      final projects = ProjectController(DataService());
+      final projects = ProjectController(DataService(), FakeServer().api);
       final group = projects.groups.first;
 
       expect(() => projects.leaveGroup(group, group.owner), throwsA(isA<AppException>()));
@@ -258,25 +323,23 @@ void main() {
   });
 
   group('Projetos novos', () {
-    test('criar um projeto e adicionar-lhe registos', () {
-      final dataService = DataService();
-      final projects = ProjectController(dataService);
-      final diary = DiaryController(dataService, LocationService());
+    test('criar um projeto e adicionar-lhe registos', () async {
+      final (projects, diary) = await _loaded(FakeServer());
 
-      final project = projects.createProject(
+      final project = await projects.createProject(
         name: 'Física I',
         description: 'Cinemática e dinâmica.',
-        subject: Subject.mathematics,
         visibility: EntryVisibility.private,
-        coverImage: AppImages.derivatives,
+        discipline: projects.disciplines.first,
       );
+      expect(project.id, isNotNull);
+      expect(project.disciplineName, 'Matemática');
       expect(diary.projectNames, contains('Física I'));
       expect(diary.lastActivityFor('Física I'), 'sem registos');
 
-      diary.addEntry(
+      await diary.addEntry(
         title: 'Movimento uniforme',
         text: 'x = x0 + v·t',
-        subject: project.subject,
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
@@ -285,26 +348,22 @@ void main() {
       expect(diary.lastActivityFor('Física I'), 'hoje');
     });
 
-    test('não aceita nomes vazios nem repetidos', () {
-      final projects = ProjectController(DataService());
-      Project create(String name) => projects.createProject(
+    test('não aceita nomes vazios nem repetidos', () async {
+      final (projects, _) = await _loaded(FakeServer());
+      Future<Project> create(String name) => projects.createProject(
             name: name,
             description: '',
-            subject: Subject.mathematics,
             visibility: EntryVisibility.private,
-            coverImage: AppImages.derivatives,
           );
 
-      expect(() => create('   '), throwsA(isA<AppException>()));
-      expect(() => create('calculo i'), throwsA(isA<AppException>()));
+      await expectLater(create('   '), throwsA(isA<AppException>()));
+      await expectLater(create('calculo i'), throwsA(isA<AppException>()));
     });
   });
 
   group('Pesquisa', () {
-    test('encontra registos e projetos sem ligar a acentos', () {
-      final dataService = DataService();
-      final diary = DiaryController(dataService, LocationService());
-      final projects = ProjectController(dataService);
+    test('encontra registos e projetos sem ligar a acentos', () async {
+      final (projects, diary) = await _loaded(FakeServer());
 
       expect(diary.search('derivadas'), isNotEmpty);
       expect(projects.searchProjects('calculo').map((p) => p.name), contains('Cálculo I'));
@@ -314,18 +373,18 @@ void main() {
   });
 
   group('Notificações', () {
-    test('mostra mensagens por ler e deixa marcar todas como lidas', () {
+    test('mostra mensagens por ler e deixa marcar todas como lidas', () async {
       final dataService = DataService();
       final auth = AuthController(dataService, VerificationService());
       auth.startLogin(_email, _password);
       auth.confirmCode(auth.pendingVerification!.demoCode);
-      final diary = DiaryController(dataService, LocationService());
+      final (projects, diary) = await _loaded(FakeServer(), dataService);
       final notifications = NotificationController(
         dataService,
         auth,
         diary,
         MessageController(dataService, auth),
-        ProjectController(dataService),
+        projects,
       );
 
       final types = notifications.notifications.map((n) => n.type);
@@ -339,8 +398,8 @@ void main() {
   });
 
   group('ProjectController', () {
-    test('filtra os projetos pela visibilidade', () {
-      final projects = ProjectController(DataService());
+    test('filtra os projetos pela visibilidade', () async {
+      final (projects, _) = await _loaded(FakeServer());
 
       projects.setFilter(EntryVisibility.public);
 

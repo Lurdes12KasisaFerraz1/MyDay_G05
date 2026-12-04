@@ -1,33 +1,24 @@
-import '../models/comment.dart';
-import '../models/entry.dart';
 import '../models/enums.dart';
 import '../models/message.dart';
 import '../models/post.dart';
-import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_images.dart';
 
-/// Fonte de dados da aplicação.
-///
-/// Nesta versão os dados ficam guardados em memória. Quando existir o
-/// backend em Node.js, só esta classe precisa de passar a fazer pedidos HTTP;
-/// os controladores e os ecrãs mantêm-se iguais.
+/// Dados de exemplo em memória para as partes da app que ainda não usam a
+/// API: contas, grupos, comunidade e mensagens. As notas e os projetos já vêm
+/// da base de dados, através de MyDayApi.
 class DataService {
   DataService() {
     _loadSampleData();
   }
 
   final List<User> _users = [];
-  final List<Entry> _entries = [];
-  final List<Project> _projects = [];
   final List<StudyGroup> _groups = [];
   final List<Post> _posts = [];
   final List<Message> _messages = [];
 
   List<User> get users => List.unmodifiable(_users);
-  List<Entry> get entries => List.unmodifiable(_entries);
-  List<Project> get projects => List.unmodifiable(_projects);
   List<StudyGroup> get groups => List.unmodifiable(_groups);
   List<Post> get posts => List.unmodifiable(_posts);
   List<Message> get messages => List.unmodifiable(_messages);
@@ -48,20 +39,13 @@ class DataService {
 
   void addUser(User user) => _users.add(user);
 
-  void addEntry(Entry entry) => _entries.insert(0, entry);
-
-  void addProject(Project project) => _projects.insert(0, project);
-
   void addMessage(Message message) => _messages.add(message);
 
   String nextMessageId() => 'm${_messages.length + 1}';
 
-  String nextEntryId() => 'e${_entries.length + 1}';
-
   void _loadSampleData() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
 
     _users.addAll([
       User(
@@ -114,93 +98,6 @@ class DataService {
     ]);
     _messages.addAll(_sampleMessages(now));
 
-    _entries.addAll([
-      Entry(
-        id: 'e1',
-        title: 'Derivadas: regra da cadeia',
-        text: 'Finalmente percebi porque se multiplica pela derivada interior. '
-            'O exercício 4 da ficha ajudou muito.',
-        subject: Subject.mathematics,
-        project: 'Cálculo I',
-        createdAt: today.add(const Duration(hours: 10, minutes: 42)),
-        location: 'Biblioteca IADE',
-        latitude: 38.70755,
-        longitude: -9.15290,
-        imagePath: AppImages.derivatives,
-        tags: const ['derivadas', 'cálculo'],
-        comments: [
-          Comment(
-            authorName: 'Tiago Reis',
-            authorAvatar: AppImages.avatarTiago,
-            text: 'O exercício 4 também me salvou. Tens a resolução do 5?',
-            createdAt: now.subtract(const Duration(hours: 1)),
-          ),
-        ],
-      ),
-      Entry(
-        id: 'e2',
-        title: 'Normalização até à 3FN',
-        text: 'Dividi a tabela de inscrições em três. Gravei a explicação.',
-        subject: Subject.databases,
-        project: 'Bases de Dados',
-        createdAt: today.add(const Duration(hours: 9, minutes: 15)),
-        visibility: EntryVisibility.friends,
-        location: 'IADE · Sala 2.04',
-        latitude: 38.70712,
-        longitude: -9.15234,
-        imagePath: AppImages.databases,
-        mediaType: AttachmentType.audio,
-        mediaLabel: 'Áudio · 1:24',
-      ),
-      Entry(
-        id: 'e3',
-        title: 'Primeiro ecrã em Flutter',
-        text: 'Montei o ecrã inicial da app com a barra de navegação.',
-        subject: Subject.mobile,
-        project: 'App MyDay',
-        createdAt: yesterday.add(const Duration(hours: 18, minutes: 30)),
-        location: 'Casa · Alcântara',
-        latitude: 38.70389,
-        longitude: -9.17602,
-        imagePath: AppImages.mobileApp,
-        mediaType: AttachmentType.video,
-        mediaLabel: 'Vídeo · 0:42',
-      ),
-    ]);
-
-    _entries.addAll(_pastEntries(today));
-
-    _projects.addAll(const [
-      Project(
-        name: 'Cálculo I',
-        coverImage: AppImages.derivatives,
-        visibility: EntryVisibility.private,
-        subject: Subject.mathematics,
-        description: 'Limites, derivadas e integrais: o que percebi em cada aula e as fichas resolvidas.',
-      ),
-      Project(
-        name: 'App MyDay',
-        coverImage: AppImages.developer,
-        visibility: EntryVisibility.public,
-        subject: Subject.mobile,
-        description: 'Diário do desenvolvimento da app MyDay em Flutter, ecrã a ecrã.',
-      ),
-      Project(
-        name: 'Química – laboratório',
-        coverImage: AppImages.chemistryLab,
-        visibility: EntryVisibility.friends,
-        subject: Subject.chemistry,
-        description: 'Registos das aulas práticas: montagens, observações e resultados.',
-      ),
-      Project(
-        name: 'Bases de Dados',
-        coverImage: AppImages.databases,
-        visibility: EntryVisibility.friends,
-        subject: Subject.databases,
-        description: 'Modelação ER, normalização e SQL para o teste e para o projeto de grupo.',
-      ),
-    ]);
-
     _groups.addAll(_sampleGroups(today));
 
     _posts.addAll([
@@ -241,39 +138,6 @@ class DataService {
         feed: CommunityFeed.groups,
       ),
     ]);
-  }
-
-  /// Um registo por dia nos últimos 10 dias, para o calendário mostrar uma
-  /// sequência de dias seguidos.
-  List<Entry> _pastEntries(DateTime today) {
-    const samples = [
-      ('Integrais por partes', Subject.mathematics, 'Cálculo I', AppImages.derivatives),
-      ('Modelo ER da biblioteca', Subject.databases, 'Bases de Dados', AppImages.databases),
-      ('Navegação entre ecrãs', Subject.mobile, 'App MyDay', AppImages.developer),
-      ('Titulação: preparação', Subject.chemistry, 'Química – laboratório', AppImages.chemistryLab),
-      ('Limites notáveis', Subject.mathematics, 'Cálculo I', AppImages.derivatives),
-      ('Chaves estrangeiras', Subject.databases, 'Bases de Dados', AppImages.databases),
-      ('Widgets com estado', Subject.mobile, 'App MyDay', AppImages.mobileApp),
-      ('Soluções tampão', Subject.chemistry, 'Química – laboratório', AppImages.chemistryLab),
-      ('Regra de L\'Hôpital', Subject.mathematics, 'Cálculo I', AppImages.derivatives),
-      ('Consultas com GROUP BY', Subject.databases, 'Bases de Dados', AppImages.databases),
-    ];
-
-    return [
-      for (var i = 0; i < samples.length; i++)
-        Entry(
-          id: 'p${i + 1}',
-          title: samples[i].$1,
-          text: 'Resumo da aula e dos exercícios feitos.',
-          subject: samples[i].$2,
-          project: samples[i].$3,
-          createdAt: today.subtract(Duration(days: i + 2)).add(const Duration(hours: 17)),
-          location: 'IADE',
-          latitude: 38.70735 + i * 0.0004,
-          longitude: -9.15265 - i * 0.0005,
-          imagePath: samples[i].$4,
-        ),
-    ];
   }
 
   List<Message> _sampleMessages(DateTime now) {

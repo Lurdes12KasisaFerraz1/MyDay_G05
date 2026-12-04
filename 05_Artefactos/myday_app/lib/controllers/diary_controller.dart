@@ -1,22 +1,32 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/myday_api.dart';
 import '../models/comment.dart';
 import '../models/entry.dart';
 import '../models/enums.dart';
 import '../models/project.dart';
 import '../models/streak_reward.dart';
 import '../models/user.dart';
-import '../services/data_service.dart';
 import '../services/location_service.dart';
-import '../utils/app_images.dart';
-import '../utils/text_search.dart';
+import '../utils/app_exception.dart';
 import '../utils/date_formatter.dart';
+import '../utils/text_search.dart';
+import 'project_controller.dart';
 
+/// Registos do diário (tabela nota). As notas vêm da API: criar, ver,
+/// editar e apagar passam todos pelo servidor.
 class DiaryController extends ChangeNotifier {
-  DiaryController(this._dataService, this._locationService);
+  DiaryController(this._api, this._locationService, this._projectController);
 
-  final DataService _dataService;
+  final MyDayApi _api;
   final LocationService _locationService;
+
+  /// Os projetos (e o seu prj_id) são geridos pelo controlador de projetos.
+  final ProjectController _projectController;
+
+  List<Entry> _entries = [];
+  LoadStatus _status = LoadStatus.idle;
+  String? _errorMessage;
 
   static const List<StreakReward> rewards = [
     StreakReward(days: 3, title: 'Arranque', description: '3 dias seguidos'),
@@ -27,18 +37,47 @@ class DiaryController extends ChangeNotifier {
     StreakReward(days: 100, title: 'Lenda do MyDay', description: '100 dias seguidos'),
   ];
 
-  List<Entry> get entries => _dataService.entries;
+  List<Entry> get entries => List.unmodifiable(_entries);
+
+  LoadStatus get status => _status;
+  String? get errorMessage => _errorMessage;
+
+  /// Carrega as notas da API. Os ecrãs mostram "a carregar", "erro" ou a lista
+  /// conforme o [status].
+  Future<void> load() async {
+    _status = LoadStatus.loading;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final loaded = await _api.fetchEntries();
+      // Mantém o que só existe na app (favorito, foto escolhida) nas notas que já estavam carregadas.
+      _entries = [
+        for (final entry in loaded)
+          if (entryById(entry.id) case final previous?) entry.withLocalDataFrom(previous) else entry,
+      ];
+      _status = LoadStatus.success;
+    } on AppException catch (error) {
+      _errorMessage = error.message;
+      _status = LoadStatus.error;
+    }
+    notifyListeners();
+  }
+
+  Entry? entryById(String id) {
+    for (final entry in _entries) {
+      if (entry.id == id) return entry;
+    }
+    return null;
+  }
 
   List<Entry> get entriesWithLocation => entries.where((entry) => entry.hasCoordinates).toList();
 
   List<Entry> get todayEntries => _entriesOn(DateTime.now());
 
-  List<Entry> get yesterdayEntries {
-    return _entriesOn(DateTime.now().subtract(const Duration(days: 1)));
-  }
 
   List<String> get projectNames {
-    return _dataService.projects.map((project) => project.name).toList();
+    return _projectController.allProjects.map((project) => project.name).toList();
   }
 
   int get entriesThisWeek {
@@ -55,10 +94,11 @@ class DiaryController extends ChangeNotifier {
     });
   }
 
-  Entry addEntry({
+  /// Cria a nota na base de dados (POST /notas). A foto e o anexo escolhidos
+  /// ainda não vão para o servidor: ficam só nesta sessão.
+  Future<Entry> addEntry({
     required String title,
     required String text,
-    required Subject subject,
     required String project,
     required EntryVisibility visibility,
     required List<String> tags,
@@ -67,26 +107,80 @@ class DiaryController extends ChangeNotifier {
     double? longitude,
     String? imagePath,
     AttachmentType? mediaType,
-  }) {
-    final entry = Entry(
-      id: _dataService.nextEntryId(),
+  }) async {
+    final projectId = projectNamed(project)?.id;
+    if (projectId == null) {
+      throw const AppException('Escolhe um dos teus projetos.', title: 'Projeto inválido');
+    }
+
+    final created = await _api.createEntry(
+      projectId: projectId,
       title: title.trim(),
       text: text.trim(),
-      subject: subject,
-      project: project,
-      createdAt: DateTime.now(),
       visibility: visibility,
+      tags: tags,
       location: location,
       latitude: latitude,
       longitude: longitude,
-      imagePath: imagePath ?? AppImages.forSubject(subject),
+    );
+    final entry = Entry(
+      id: created.id,
+      title: created.title,
+      text: created.text,
+      subject: created.subject,
+      project: created.project,
+      projectId: created.projectId,
+      createdAt: created.createdAt,
+      visibility: created.visibility,
+      location: created.location,
+      latitude: created.latitude,
+      longitude: created.longitude,
+      imagePath: imagePath ?? created.imagePath,
       mediaType: mediaType,
       mediaLabel: mediaType?.label,
-      tags: tags,
+      tags: created.tags,
     );
-    _dataService.addEntry(entry);
+    _entries = [entry, ..._entries];
     notifyListeners();
     return entry;
+  }
+
+  /// Edita a nota na base de dados (PUT /notas/:id).
+  Future<Entry> updateEntry(
+    Entry entry, {
+    required String title,
+    required String text,
+    required EntryVisibility visibility,
+    String? location,
+  }) async {
+    final updated = await _api.updateEntry(
+      entry.id,
+      title: title.trim(),
+      text: text.trim(),
+      visibility: visibility,
+      location: location,
+    );
+    final merged = updated.withLocalDataFrom(entry);
+    _replace(entry.id, merged);
+    return merged;
+  }
+
+  /// Apaga a nota da base de dados (DELETE /notas/:id).
+  Future<void> deleteEntry(Entry entry) async {
+    await _api.deleteEntry(entry.id);
+    _entries = _entries.where((item) => item.id != entry.id).toList();
+    notifyListeners();
+  }
+
+  /// Vai buscar os comentários de uma nota (GET /notas/:id).
+  Future<void> loadComments(Entry entry) async {
+    final detail = await _api.fetchEntry(entry.id);
+    final current = entryById(entry.id);
+    if (current == null) return;
+    current.comments
+      ..clear()
+      ..addAll(detail.comments);
+    notifyListeners();
   }
 
   /// Coordenadas atuais do GPS, para guardar no registo e mostrar no mapa.
@@ -129,12 +223,7 @@ class DiaryController extends ChangeNotifier {
         .toList();
   }
 
-  Project? projectNamed(String name) {
-    for (final project in _dataService.projects) {
-      if (project.name == name) return project;
-    }
-    return null;
-  }
+  Project? projectNamed(String name) => _projectController.projectNamed(name);
 
   /// Dias (sem horas) em que existe pelo menos um registo.
   Set<DateTime> get activeDays => {for (final entry in entries) _dateOnly(entry.createdAt)};
@@ -190,6 +279,11 @@ class DiaryController extends ChangeNotifier {
         createdAt: DateTime.now(),
       ),
     );
+    notifyListeners();
+  }
+
+  void _replace(String id, Entry entry) {
+    _entries = [for (final item in _entries) item.id == id ? entry : item];
     notifyListeners();
   }
 

@@ -5,6 +5,7 @@ import '../../controllers/diary_controller.dart';
 import '../../models/comment.dart';
 import '../../models/entry.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_exception.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/date_formatter.dart';
 import '../../utils/messages.dart';
@@ -30,6 +31,75 @@ class EntryDetailScreen extends StatefulWidget {
 
 class _EntryDetailScreenState extends State<EntryDetailScreen> {
   final _commentController = TextEditingController();
+  bool _loadingComments = true;
+  String? _commentsError;
+  bool _isDeleting = false;
+
+  /// A versão mais recente do registo (por exemplo depois de o editar).
+  Entry get _entry => widget.diaryController.entryById(widget.entry.id) ?? widget.entry;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchComments();
+  }
+
+  void _retryComments() {
+    setState(() {
+      _loadingComments = true;
+      _commentsError = null;
+    });
+    _fetchComments();
+  }
+
+  Future<void> _fetchComments() async {
+    try {
+      await widget.diaryController.loadComments(_entry);
+    } on AppException catch (error) {
+      _commentsError = error.message;
+    }
+    if (mounted) setState(() => _loadingComments = false);
+  }
+
+  Future<void> _edit() async {
+    if (!await ensureAccount(context, widget.authController, 'editar registos')) return;
+    if (!mounted) return;
+    Navigator.pushNamed(context, AppRoutes.editEntry, arguments: _entry);
+  }
+
+  Future<void> _delete() async {
+    if (!await ensureAccount(context, widget.authController, 'apagar registos')) return;
+    if (!mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('Apagar registo?'),
+        content: Text('«${_entry.title}» e os seus comentários deixam de existir. Não é possível desfazer.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Apagar', style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDeleting = true);
+    try {
+      await widget.diaryController.deleteEntry(_entry);
+      if (!mounted) return;
+      showMessage(context, 'Registo apagado.');
+      Navigator.pop(context);
+    } on AppException catch (error) {
+      if (!mounted) return;
+      setState(() => _isDeleting = false);
+      await showErrorAlert(context, error);
+    }
+  }
 
   @override
   void dispose() {
@@ -43,13 +113,13 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     if (!await ensureAccount(context, widget.authController, 'comentar')) return;
     if (!mounted) return;
 
-    widget.diaryController.addComment(widget.entry, author, _commentController.text);
+    widget.diaryController.addComment(_entry, author, _commentController.text);
     _commentController.clear();
     FocusScope.of(context).unfocus();
   }
 
   void _openProject() {
-    final project = widget.diaryController.projectNamed(widget.entry.project);
+    final project = widget.diaryController.projectNamed(_entry.project);
     if (project == null) {
       showAlert(context, title: 'Projeto não encontrado', message: 'Este projeto já não existe.');
       return;
@@ -58,7 +128,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   void _openMap() {
-    if (!widget.entry.hasCoordinates) {
+    if (!_entry.hasCoordinates) {
       showAlert(
         context,
         title: 'Sem posição GPS',
@@ -66,62 +136,90 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
       );
       return;
     }
-    Navigator.pushNamed(context, AppRoutes.map, arguments: widget.entry);
+    Navigator.pushNamed(context, AppRoutes.map, arguments: _entry);
   }
 
   @override
   Widget build(BuildContext context) {
-    final entry = widget.entry;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: ListenableBuilder(
         listenable: widget.diaryController,
-        builder: (context, _) => Column(
-          children: [
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(child: _HeroImage(imagePath: entry.imagePath)),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                    sliver: SliverList.list(
-                      children: [
-                        _EntryInfo(entry: entry, onProjectTap: _openProject, onMapTap: _openMap),
-                        const SizedBox(height: 14),
-                        _ActionsBar(
-                          entry: entry,
-                          onFavorite: () async {
-                            if (await ensureAccount(context, widget.authController, 'guardar favoritos')) {
-                              widget.diaryController.toggleFavorite(entry);
-                            }
-                          },
-                          onExport: () => showNotAvailable(context, 'A exportação em PDF'),
-                        ),
-                        const SizedBox(height: 16),
-                        Text('Comentários', style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 12),
-                        if (entry.comments.isEmpty)
-                          const Text('Ainda não há comentários.', style: TextStyle(color: AppColors.textMuted)),
-                        for (final comment in entry.comments) _CommentTile(comment: comment),
-                      ],
+        builder: (context, _) {
+          final entry = _entry;
+
+          return Column(
+            children: [
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: _HeroImage(
+                        imagePath: entry.imagePath,
+                        isDeleting: _isDeleting,
+                        onEdit: _edit,
+                        onDelete: _delete,
+                      ),
                     ),
-                  ),
-                ],
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                      sliver: SliverList.list(
+                        children: [
+                          _EntryInfo(entry: entry, onProjectTap: _openProject, onMapTap: _openMap),
+                          const SizedBox(height: 14),
+                          _ActionsBar(
+                            entry: entry,
+                            onFavorite: () async {
+                              if (await ensureAccount(context, widget.authController, 'guardar favoritos')) {
+                                widget.diaryController.toggleFavorite(entry);
+                              }
+                            },
+                            onExport: () => showNotAvailable(context, 'A exportação em PDF'),
+                          ),
+                          const SizedBox(height: 16),
+                          Text('Comentários', style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 12),
+                          if (_loadingComments && entry.comments.isEmpty)
+                            const Center(child: CircularProgressIndicator())
+                          else if (_commentsError != null && entry.comments.isEmpty)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(_commentsError!, style: const TextStyle(color: AppColors.error)),
+                                ),
+                                TextButton(onPressed: _retryComments, child: const Text('Tentar novamente')),
+                              ],
+                            )
+                          else if (entry.comments.isEmpty)
+                            const Text('Ainda não há comentários.', style: TextStyle(color: AppColors.textMuted)),
+                          for (final comment in entry.comments) _CommentTile(comment: comment),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            _CommentInput(controller: _commentController, onSend: _sendComment),
-          ],
-        ),
+              _CommentInput(controller: _commentController, onSend: _sendComment),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _HeroImage extends StatelessWidget {
-  const _HeroImage({this.imagePath});
+  const _HeroImage({
+    required this.imagePath,
+    required this.isDeleting,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   final String? imagePath;
+  final bool isDeleting;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -148,11 +246,28 @@ class _HeroImage extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: Align(
-                alignment: Alignment.topLeft,
-                child: RoundIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: 'Voltar',
-                  onPressed: () => Navigator.pop(context),
+                alignment: Alignment.topCenter,
+                child: Row(
+                  children: [
+                    RoundIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: 'Voltar',
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const Spacer(),
+                    RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar registo', onPressed: onEdit),
+                    const SizedBox(width: 8),
+                    if (isDeleting)
+                      const SizedBox.square(
+                        dimension: 44,
+                        child: Padding(
+                          padding: EdgeInsets.all(12),
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    else
+                      RoundIconButton(icon: Icons.delete_outline_rounded, tooltip: 'Apagar registo', onPressed: onDelete),
+                  ],
                 ),
               ),
             ),

@@ -1,66 +1,121 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/myday_api.dart';
+import '../models/discipline.dart';
 import '../models/enums.dart';
 import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../services/data_service.dart';
+import '../utils/api_config.dart';
 import '../utils/app_exception.dart';
 import '../utils/text_search.dart';
 
 class ProjectController extends ChangeNotifier {
-  ProjectController(this._dataService);
+  ProjectController(this._dataService, this._api);
 
+  /// Os grupos ainda vêm dos dados de exemplo; os projetos vêm da API.
   final DataService _dataService;
+  final MyDayApi _api;
+
+  List<Project> _projects = [];
+  List<Discipline> _disciplines = [];
+  LoadStatus _status = LoadStatus.idle;
+  String? _errorMessage;
 
   /// null significa "Todos".
   EntryVisibility? _filter;
 
+  LoadStatus get status => _status;
+  String? get errorMessage => _errorMessage;
   EntryVisibility? get filter => _filter;
-
+  List<Discipline> get disciplines => List.unmodifiable(_disciplines);
   List<StudyGroup> get groups => _dataService.groups;
 
+  /// Todos os projetos, sem o filtro de visibilidade.
+  List<Project> get allProjects => List.unmodifiable(_projects);
+
   List<Project> get projects {
-    final all = _dataService.projects;
-    if (_filter == null) return all;
-    return all.where((project) => project.visibility == _filter).toList();
+    if (_filter == null) return allProjects;
+    return _projects.where((project) => project.visibility == _filter).toList();
   }
 
-  /// Cria um projeto novo. O nome é obrigatório, tem no máximo 40 caracteres
-  /// (prj_nome) e não pode repetir o de outro projeto.
-  Project createProject({
+  /// Carrega os projetos e as disciplinas da API.
+  Future<void> load() async {
+    _status = LoadStatus.loading;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _projects = await _api.fetchProjects();
+      _disciplines = await _api.fetchDisciplines();
+      _status = LoadStatus.success;
+    } on AppException catch (error) {
+      _errorMessage = error.message;
+      _status = LoadStatus.error;
+    }
+    notifyListeners();
+  }
+
+  Project? projectNamed(String name) {
+    for (final project in _projects) {
+      if (project.name == name) return project;
+    }
+    return null;
+  }
+
+  /// Cria um projeto na base de dados. O nome é obrigatório, tem no máximo 40
+  /// caracteres (prj_name) e não pode repetir o de outro projeto.
+  Future<Project> createProject({
     required String name,
     required String description,
-    required Subject subject,
     required EntryVisibility visibility,
-    required String coverImage,
-  }) {
+    Discipline? discipline,
+    String? coverImage,
+  }) async {
     final cleanName = name.trim();
     if (cleanName.isEmpty) {
       throw const AppException('Dá um nome ao projeto.', title: 'Falta o nome');
     }
-    final exists = _dataService.projects.any(
+    final exists = _projects.any(
       (project) => TextSearch.normalize(project.name) == TextSearch.normalize(cleanName),
     );
     if (exists) {
       throw const AppException('Já tens um projeto com este nome.', title: 'Projeto repetido');
     }
 
-    final project = Project(
+    final created = await _api.createProject(
       name: cleanName,
-      coverImage: coverImage,
-      visibility: visibility,
-      subject: subject,
       description: description.trim(),
+      visibility: visibility,
+      ownerId: ApiConfig.demoUserId,
+      disciplineId: discipline?.id,
     );
-    _dataService.addProject(project);
+    // A capa escolhida ainda não vai para o servidor: fica só na app.
+    final project = coverImage == null
+        ? created
+        : Project(
+            id: created.id,
+            name: created.name,
+            coverImage: coverImage,
+            visibility: created.visibility,
+            subject: created.subject,
+            disciplineName: created.disciplineName,
+            description: created.description,
+          );
+    _projects = [project, ..._projects];
     notifyListeners();
     return project;
   }
 
   List<Project> searchProjects(String query) {
-    return _dataService.projects
-        .where((project) => TextSearch.matches(query, [project.name, project.description, project.subject.label]))
+    return _projects
+        .where((project) => TextSearch.matches(query, [
+              project.name,
+              project.description,
+              project.subject.label,
+              project.disciplineName ?? '',
+            ]))
         .toList();
   }
 

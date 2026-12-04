@@ -4,12 +4,14 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/diary_controller.dart';
 import '../../controllers/notification_controller.dart';
 import '../../models/entry.dart';
+import '../../models/enums.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/date_formatter.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
+import '../widgets/status_views.dart';
 import '../widgets/streak_card.dart';
 
 class DiaryScreen extends StatelessWidget {
@@ -34,52 +36,96 @@ class DiaryScreen extends StatelessWidget {
       listenable: diaryController,
       builder: (context, _) {
         final user = authController.currentUser;
-        final today = diaryController.todayEntries;
-        final yesterday = diaryController.yesterdayEntries;
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          children: [
-            _Header(
-              firstName: user?.firstName ?? 'estudante',
-              avatarPath: user?.avatarPath,
-              notificationController: notificationController,
-            ),
-            const SizedBox(height: 18),
-            if (user?.isGuest ?? false)
-              const _GuestBanner()
-            else
-              StreakCard(
-                streakDays: diaryController.currentStreak,
-                onTap: () => Navigator.pushNamed(context, AppRoutes.calendar),
-                entriesThisWeek: diaryController.entriesThisWeek,
-                weekActivity: diaryController.weekActivity,
+        // Puxar a lista para baixo volta a pedir as notas à API.
+        return RefreshIndicator(
+          onRefresh: diaryController.load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            children: [
+              _Header(
+                firstName: user?.firstName ?? 'estudante',
+                avatarPath: user?.avatarPath,
+                notificationController: notificationController,
               ),
-            const SizedBox(height: 16),
-            const _ViewSelector(),
-            const SizedBox(height: 20),
-            SectionHeader(title: 'Hoje', counter: _countLabel(today.length)),
-            const SizedBox(height: 12),
-            if (today.isEmpty)
-              const _EmptyDay()
-            else
-              for (final entry in today) ...[
-                EntryCard(entry: entry, onTap: () => _openEntry(context, entry)),
-                const SizedBox(height: 12),
-              ],
-            if (yesterday.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              SectionHeader(title: 'Ontem', counter: _countLabel(yesterday.length)),
-              const SizedBox(height: 12),
-              for (final entry in yesterday) ...[
-                EntryCard(entry: entry, onTap: () => _openEntry(context, entry)),
-                const SizedBox(height: 12),
-              ],
+              const SizedBox(height: 18),
+              if (user?.isGuest ?? false)
+                const _GuestBanner()
+              else
+                StreakCard(
+                  streakDays: diaryController.currentStreak,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.calendar),
+                  entriesThisWeek: diaryController.entriesThisWeek,
+                  weekActivity: diaryController.weekActivity,
+                ),
+              const SizedBox(height: 16),
+              const _ViewSelector(),
+              const SizedBox(height: 20),
+              ..._entriesSection(context),
             ],
-          ],
+          ),
         );
       },
     );
+  }
+
+  /// Os quatro estados da lista: a carregar, erro, vazio e com registos.
+  List<Widget> _entriesSection(BuildContext context) {
+    final entries = diaryController.entries;
+    final status = diaryController.status;
+
+    if (entries.isEmpty && (status == LoadStatus.idle || status == LoadStatus.loading)) {
+      return const [LoadingView(message: 'A carregar os teus registos…')];
+    }
+    if (entries.isEmpty && status == LoadStatus.error) {
+      return [
+        ErrorView(
+          message: diaryController.errorMessage ?? 'Não foi possível carregar os registos.',
+          onRetry: diaryController.load,
+        ),
+      ];
+    }
+    if (entries.isEmpty) return const [_EmptyDiary()];
+
+    return [
+      // Se uma atualização falhar, os registos já carregados continuam visíveis.
+      if (status == LoadStatus.error)
+        ErrorView(
+          message: diaryController.errorMessage ?? 'Não foi possível atualizar.',
+          onRetry: diaryController.load,
+        ),
+      for (final day in _groupByDay(entries)) ...[
+        SectionHeader(title: _dayTitle(day.first.createdAt), counter: _countLabel(day.length)),
+        const SizedBox(height: 12),
+        for (final entry in day) ...[
+          EntryCard(entry: entry, onTap: () => _openEntry(context, entry)),
+          const SizedBox(height: 12),
+        ],
+        const SizedBox(height: 8),
+      ],
+    ];
+  }
+
+  /// Registos agrupados por dia, do mais recente para o mais antigo.
+  List<List<Entry>> _groupByDay(List<Entry> entries) {
+    final sorted = [...entries]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final groups = <List<Entry>>[];
+    for (final entry in sorted) {
+      if (groups.isNotEmpty && DateFormatter.isSameDay(groups.last.first.createdAt, entry.createdAt)) {
+        groups.last.add(entry);
+      } else {
+        groups.add([entry]);
+      }
+    }
+    return groups;
+  }
+
+  String _dayTitle(DateTime date) {
+    final now = DateTime.now();
+    if (DateFormatter.isSameDay(date, now)) return 'Hoje';
+    if (DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) return 'Ontem';
+    return DateFormatter.longDate(date);
   }
 
   String _countLabel(int count) => count == 1 ? '1 registo' : '$count registos';
@@ -252,8 +298,8 @@ class _GuestBanner extends StatelessWidget {
   }
 }
 
-class _EmptyDay extends StatelessWidget {
-  const _EmptyDay();
+class _EmptyDiary extends StatelessWidget {
+  const _EmptyDiary();
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +311,7 @@ class _EmptyDay extends StatelessWidget {
         border: Border.all(color: AppColors.surfaceBorder),
       ),
       child: const Text(
-        'Ainda não registaste nada hoje. Carrega no + para guardar o que aprendeste.',
+        'Ainda não tens registos. Carrega no + para guardar o que aprendeste.',
         style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
       ),
     );

@@ -4,6 +4,8 @@ import 'enums.dart';
 /// atividade são calculados a partir das notas, por isso não ficam aqui.
 class Project {
   const Project({
+    this.id,
+    this.disciplineName,
     required this.name,
     required this.coverImage,
     required this.visibility,
@@ -11,11 +13,16 @@ class Project {
     required this.description,
   });
 
+  /// prj_id na base de dados.
+  final int? id;
   final String name;
   final String coverImage;
   final EntryVisibility visibility;
 
   /// Disciplina do projeto (prj_dis_id). Os registos do projeto herdam-na.
   final Subject subject;
+
+  /// Nome da disciplina (dis_nome), ou null se o projeto não tiver disciplina.
+  final String? disciplineName;
   final String description;
 }

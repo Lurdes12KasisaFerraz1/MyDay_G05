@@ -7,6 +7,7 @@ import 'controllers/message_controller.dart';
 import 'controllers/notification_controller.dart';
 import 'controllers/project_controller.dart';
 import 'controllers/settings_controller.dart';
+import 'data/myday_api.dart';
 import 'models/entry.dart';
 import 'models/project.dart';
 import 'models/study_group.dart';
@@ -45,10 +46,11 @@ class MyDayApp extends StatefulWidget {
 
 class _MyDayAppState extends State<MyDayApp> {
   final DataService _dataService = DataService();
+  final MyDayApi _api = MyDayApi();
 
   late final AuthController _authController = AuthController(_dataService, VerificationService());
-  late final DiaryController _diaryController = DiaryController(_dataService, LocationService());
-  late final ProjectController _projectController = ProjectController(_dataService);
+  late final ProjectController _projectController = ProjectController(_dataService, _api);
+  late final DiaryController _diaryController = DiaryController(_api, LocationService(), _projectController);
   late final CommunityController _communityController = CommunityController(_dataService);
   late final MessageController _messageController = MessageController(_dataService, _authController);
   late final NotificationController _notificationController = NotificationController(
@@ -105,6 +107,11 @@ class _MyDayAppState extends State<MyDayApp> {
           diaryController: _diaryController,
           settingsController: _settingsController,
           initialProject: settings.arguments as String?,
+        ),
+      AppRoutes.editEntry => NewEntryScreen(
+          diaryController: _diaryController,
+          settingsController: _settingsController,
+          entryToEdit: settings.arguments! as Entry,
         ),
       AppRoutes.projectDetail => ProjectDetailScreen(
           project: settings.arguments! as Project,

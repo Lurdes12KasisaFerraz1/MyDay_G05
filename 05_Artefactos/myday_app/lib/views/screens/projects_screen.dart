@@ -10,6 +10,7 @@ import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 import '../widgets/section_header.dart';
+import '../widgets/status_views.dart';
 
 class ProjectsScreen extends StatelessWidget {
   const ProjectsScreen({
@@ -49,6 +50,7 @@ class ProjectsScreen extends StatelessWidget {
       listenable: Listenable.merge([projectController, diaryController]),
       builder: (context, _) {
         final projects = projectController.projects;
+        final status = projectController.status;
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -79,7 +81,14 @@ class ProjectsScreen extends StatelessWidget {
               onSelected: projectController.setFilter,
             ),
             const SizedBox(height: 16),
-            if (projects.isEmpty)
+            if (projects.isEmpty && status == LoadStatus.loading)
+              const LoadingView(message: 'A carregar os projetos…')
+            else if (projects.isEmpty && status == LoadStatus.error)
+              ErrorView(
+                message: projectController.errorMessage ?? 'Não foi possível carregar os projetos.',
+                onRetry: projectController.load,
+              )
+            else if (projects.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text('Não há projetos com este filtro.', style: TextStyle(color: AppColors.textMuted)),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/diary_controller.dart';
 import '../../controllers/settings_controller.dart';
+import '../../models/entry.dart';
 import '../../models/enums.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_exception.dart';
@@ -21,6 +22,7 @@ class NewEntryScreen extends StatefulWidget {
     required this.diaryController,
     required this.settingsController,
     this.initialProject,
+    this.entryToEdit,
   });
 
   final DiaryController diaryController;
@@ -28,6 +30,9 @@ class NewEntryScreen extends StatefulWidget {
 
   /// Projeto já escolhido quando o registo é criado a partir do projeto.
   final String? initialProject;
+
+  /// Registo a editar. Quando é null, o ecrã cria um registo novo.
+  final Entry? entryToEdit;
 
   @override
   State<NewEntryScreen> createState() => _NewEntryScreenState();
@@ -39,16 +44,26 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   final _textController = TextEditingController();
   final _tagsController = TextEditingController();
 
-  late String _project = widget.initialProject ?? widget.diaryController.projectNames.first;
-
-  // A disciplina vem do projeto (prj_dis_id), mas pode ser trocada.
-  late Subject _subject = _subjectOf(_project);
-  EntryVisibility _visibility = EntryVisibility.private;
+  late String _project = widget.entryToEdit?.project ?? widget.initialProject ?? _firstProject();
+  late EntryVisibility _visibility = widget.entryToEdit?.visibility ?? EntryVisibility.private;
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
+  bool _isSaving = false;
   AttachmentType? _media;
   String? _imagePath;
   ({double latitude, double longitude})? _location;
   bool _isLocating = false;
+
+  bool get _isEditing => widget.entryToEdit != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final entry = widget.entryToEdit;
+    if (entry != null) {
+      _titleController.text = entry.title;
+      _textController.text = entry.text;
+    }
+  }
 
   @override
   void dispose() {
@@ -58,8 +73,16 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     super.dispose();
   }
 
-  Subject _subjectOf(String projectName) {
-    return widget.diaryController.projectNamed(projectName)?.subject ?? Subject.mathematics;
+  String _firstProject() {
+    final names = widget.diaryController.projectNames;
+    return names.isEmpty ? '' : names.first;
+  }
+
+  /// A disciplina é a do projeto (prj_dis_id), como na base de dados.
+  String get _disciplineLabel {
+    final project = widget.diaryController.projectNamed(_project);
+    if (project == null) return '—';
+    return project.disciplineName ?? 'Sem disciplina';
   }
 
   Future<void> _selectAttachment(AttachmentType type) async {
@@ -118,28 +141,49 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
         .toList();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
       showInvalidFormAlert(context);
       return;
     }
 
-    final entry = widget.diaryController.addEntry(
-      title: _titleController.text,
-      text: _textController.text,
-      subject: _subject,
-      project: _project,
-      visibility: _visibility,
-      tags: _parseTags(),
-      location: _locationLabel,
-      latitude: _location?.latitude,
-      longitude: _location?.longitude,
-      imagePath: _imagePath,
-      mediaType: _media,
-    );
-    showMessage(context, 'Registo guardado.');
-    Navigator.pushReplacementNamed(context, AppRoutes.entryDetail, arguments: entry);
+    setState(() => _isSaving = true);
+    try {
+      final entryToEdit = widget.entryToEdit;
+      if (entryToEdit != null) {
+        await widget.diaryController.updateEntry(
+          entryToEdit,
+          title: _titleController.text,
+          text: _textController.text,
+          visibility: _visibility,
+          location: entryToEdit.location,
+        );
+        if (!mounted) return;
+        showMessage(context, 'Registo atualizado.');
+        Navigator.pop(context);
+      } else {
+        final entry = await widget.diaryController.addEntry(
+          title: _titleController.text,
+          text: _textController.text,
+          project: _project,
+          visibility: _visibility,
+          tags: _parseTags(),
+          location: _locationLabel,
+          latitude: _location?.latitude,
+          longitude: _location?.longitude,
+          imagePath: _imagePath,
+          mediaType: _media,
+        );
+        if (!mounted) return;
+        showMessage(context, 'Registo guardado.');
+        Navigator.pushReplacementNamed(context, AppRoutes.entryDetail, arguments: entry);
+      }
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
@@ -149,7 +193,12 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              _TopBar(onBack: () => Navigator.maybePop(context), onSave: _save),
+              _TopBar(
+                title: _isEditing ? 'Editar registo' : 'Novo registo',
+                isSaving: _isSaving,
+                onBack: () => Navigator.maybePop(context),
+                onSave: _save,
+              ),
               Expanded(
                 child: Form(
                   key: _formKey,
@@ -174,42 +223,47 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         isRequired: true,
                         validator: (value) => Validators.requiredField(value, 'Escreve o que aprendeste'),
                       ),
-                      const SizedBox(height: 16),
-                      _AttachmentButtons(
-                        selected: {
-                          if (_imagePath != null) AttachmentType.photo,
-                          if (_media != null) _media!,
-                          if (_location != null) AttachmentType.location,
-                        },
-                        loading: _isLocating ? AttachmentType.location : null,
-                        onTap: _selectAttachment,
-                      ),
-                      if (_imagePath != null) ...[
-                        const SizedBox(height: 12),
-                        _PhotoPreview(
-                          imagePath: _imagePath!,
-                          onRemove: () => setState(() => _imagePath = null),
+                      // Ao editar, a API só altera título, texto e visibilidade.
+                      if (!_isEditing) ...[
+                        const SizedBox(height: 16),
+                        _AttachmentButtons(
+                          selected: {
+                            if (_imagePath != null) AttachmentType.photo,
+                            if (_media != null) _media!,
+                            if (_location != null) AttachmentType.location,
+                          },
+                          loading: _isLocating ? AttachmentType.location : null,
+                          onTap: _selectAttachment,
                         ),
+                        if (_imagePath != null) ...[
+                          const SizedBox(height: 12),
+                          _PhotoPreview(
+                            imagePath: _imagePath!,
+                            onRemove: () => setState(() => _imagePath = null),
+                          ),
+                        ],
                       ],
                       const SizedBox(height: 16),
                       _OptionsCard(
-                        location: _isLocating ? 'A obter posição…' : _locationLabel ?? 'Sem local',
-                        subject: _subject,
-                        project: _project,
+                        location: _isEditing
+                            ? widget.entryToEdit!.location ?? 'Sem local'
+                            : _isLocating
+                                ? 'A obter posição…'
+                                : _locationLabel ?? 'Sem local',
+                        discipline: _disciplineLabel,
+                        project: _project.isEmpty ? 'Sem projetos' : _project,
                         projects: widget.diaryController.projectNames,
-                        onSubjectChanged: (subject) => setState(() => _subject = subject),
-                        onProjectChanged: (project) => setState(() {
-                          _project = project;
-                          _subject = _subjectOf(project);
-                        }),
+                        onProjectChanged: _isEditing ? null : (project) => setState(() => _project = project),
                       ),
-                      const SizedBox(height: 14),
-                      AppTextField(
-                        label: 'Tags',
-                        hint: '#derivadas #cálculo',
-                        icon: Icons.tag_rounded,
-                        controller: _tagsController,
-                      ),
+                      if (!_isEditing) ...[
+                        const SizedBox(height: 14),
+                        AppTextField(
+                          label: 'Tags',
+                          hint: '#derivadas #cálculo',
+                          icon: Icons.tag_rounded,
+                          controller: _tagsController,
+                        ),
+                      ],
                       const SizedBox(height: 18),
                       _VisibilitySelector(
                         selected: _visibility,
@@ -228,8 +282,10 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack, required this.onSave});
+  const _TopBar({required this.title, required this.isSaving, required this.onBack, required this.onSave});
 
+  final String title;
+  final bool isSaving;
   final VoidCallback onBack;
   final VoidCallback onSave;
 
@@ -243,15 +299,15 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar', onPressed: onBack),
-          const Expanded(
+          Expanded(
             child: Center(
               child: ScreenTitle(
-                'Novo registo',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+                title,
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
               ),
             ),
           ),
-          GradientButton(label: 'Guardar', height: 40, expand: false, onPressed: onSave),
+          GradientButton(label: 'Guardar', height: 40, expand: false, isLoading: isSaving, onPressed: onSave),
         ],
       ),
     );
@@ -367,19 +423,19 @@ class _PhotoPreview extends StatelessWidget {
 class _OptionsCard extends StatelessWidget {
   const _OptionsCard({
     required this.location,
-    required this.subject,
+    required this.discipline,
     required this.project,
     required this.projects,
-    required this.onSubjectChanged,
     required this.onProjectChanged,
   });
 
   final String location;
-  final Subject subject;
+  final String discipline;
   final String project;
   final List<String> projects;
-  final ValueChanged<Subject> onSubjectChanged;
-  final ValueChanged<String> onProjectChanged;
+
+  /// null quando o projeto não pode ser trocado (ao editar).
+  final ValueChanged<String>? onProjectChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -392,28 +448,20 @@ class _OptionsCard extends StatelessWidget {
       child: Column(
         children: [
           _OptionRow(label: 'Local', value: location),
-          _OptionRow(
-            label: 'Disciplina',
-            value: subject.label,
-            onTap: () => _choose<Subject>(
-              context,
-              title: 'Disciplina',
-              options: Subject.values,
-              labelOf: (option) => option.label,
-              onSelected: onSubjectChanged,
-            ),
-          ),
+          _OptionRow(label: 'Disciplina', value: discipline),
           _OptionRow(
             label: 'Projeto',
             value: project,
             showDivider: false,
-            onTap: () => _choose<String>(
-              context,
-              title: 'Projeto',
-              options: projects,
-              labelOf: (option) => option,
-              onSelected: onProjectChanged,
-            ),
+            onTap: onProjectChanged == null || projects.isEmpty
+                ? null
+                : () => _choose<String>(
+                      context,
+                      title: 'Projeto',
+                      options: projects,
+                      labelOf: (option) => option,
+                      onSelected: onProjectChanged!,
+                    ),
           ),
         ],
       ),

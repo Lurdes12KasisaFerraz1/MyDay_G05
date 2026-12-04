@@ -39,6 +39,17 @@ class AppImages {
       Subject.databases => databases,
       Subject.mobile => mobileApp,
       Subject.chemistry => chemistryLab,
+      Subject.biology => classroom,
+      Subject.design => welcome,
     };
+  }
+
+  static const List<String> _avatars = [avatarAna, avatarRodrigo, avatarInes, avatarTiago];
+
+  /// Avatar para pessoas que vêm da API sem foto na app. O mesmo nome dá
+  /// sempre o mesmo avatar.
+  static String avatarFor(String name) {
+    final sum = name.codeUnits.fold<int>(0, (total, unit) => total + unit);
+    return _avatars[sum % _avatars.length];
   }
 }

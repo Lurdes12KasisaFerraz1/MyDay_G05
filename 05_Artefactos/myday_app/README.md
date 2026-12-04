@@ -39,6 +39,25 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 
 > **Modo demonstração:** ainda não há servidor para enviar emails e SMS, por isso o código aparece num aviso no próprio ecrã. Quando existir backend, basta que o `VerificationService` peça ao servidor para gerar e enviar o código.
 
+## Ligação à API (CRUD dos registos)
+
+Os **projetos**, as **disciplinas** e os **registos** (notas) vêm da base de dados `myday` através da API Node.js em `05_Artefactos/myday_api` (`lib/data/myday_api.dart`, pacote `http`).
+
+| Ação na app | Pedido |
+| --- | --- |
+| Abrir o Diário / puxar para atualizar | `GET /projetos`, `GET /disciplinas`, `GET /notas` |
+| Abrir um registo (comentários) | `GET /notas/:id` |
+| Guardar um registo novo | `POST /notas` |
+| Editar (lápis no detalhe do registo) | `PUT /notas/:id` |
+| Apagar (caixote no detalhe, com confirmação) | `DELETE /notas/:id` |
+| Criar projeto | `POST /projetos` |
+
+Estados da interface: **a carregar** (indicador), **vazio** (mensagem e botão para criar), **erro** (mensagem e *Tentar novamente*) e **sucesso** (lista e mensagem de confirmação). Os botões *Guardar* e *Criar projeto* mostram um indicador enquanto o pedido decorre e não deixam carregar duas vezes; os erros da API aparecem num aviso.
+
+Endereço da API: `http://localhost:3000` no browser e no Windows, `http://10.0.2.2:3000` no emulador Android. Para outro endereço (por exemplo um telemóvel real na mesma rede): `flutter run --dart-define=API_URL=http://192.168.1.50:3000`.
+
+Ainda ficam só na app (não vão para a base de dados): fotografia e anexo do registo, favoritos, comentários escritos na app, capa escolhida do projeto, grupos, mensagens e comunidade. Os projetos criados na app ficam com o dono de id 1 até o login passar a usar a API.
+
 ## Registos
 
 - **GPS:** o botão *Local* do novo registo vai buscar a posição atual do telemóvel (é preciso a permissão de localização e o interruptor *Localização* ativo no Perfil).
@@ -60,7 +79,8 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 lib/
 ├── main.dart, app.dart   arranque, controladores e rotas
 ├── models/               dados (User, Entry, Project, Post, …)
-├── services/             DataService – dados de exemplo em memória
+├── data/                 MyDayApi – pedidos HTTP à API e conversão do JSON
+├── services/             DataService – dados de exemplo (contas, grupos, mensagens)
 ├── controllers/          lógica e estado (ChangeNotifier)
 ├── views/
 │   ├── screens/          um ficheiro por ecrã
@@ -72,13 +92,35 @@ A explicação completa está em `04_Documentacao_Tecnica/arquitetura_mvc.md`.
 
 ## Como correr
 
-É preciso o Flutter 3.24 ou superior.
+É preciso o Flutter 3.24 ou superior, e a API a correr (ver `05_Artefactos/myday_api/README.md`).
+
+Terminal 1 – API:
+
+```bash
+cd 05_Artefactos/myday_api
+npm run dev
+```
+
+Terminal 2 – app:
 
 ```bash
 cd 05_Artefactos/myday_app
 flutter create .        # só na primeira vez: gera as pastas android/ e ios/
 flutter pub get
-flutter run
+flutter run -d chrome   # ou flutter run para o emulador
+```
+
+Sem a API a correr, o Diário e os Projetos mostram o erro *Servidor indisponível* com o botão *Tentar novamente*.
+
+### Android: permitir HTTP (depois do `flutter create .`)
+
+A API local usa `http://` e não `https://`. Em `android/app/src/main/AndroidManifest.xml`, junta ao `<manifest>` a permissão de internet e ao `<application>` o atributo `usesCleartextTraffic`:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+<application
+    android:usesCleartextTraffic="true"
+    ...>
 ```
 
 ### Permissões de localização (depois do `flutter create .`)
@@ -117,10 +159,11 @@ Contas de demonstração:
 - **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Pode ver a app, mas para guardar registos, comentar ou favoritar é convidado a criar conta.
 - **Administrador:** no Perfil aparece *Gestão de contas*, com a lista de contas e o botão *Desbloquear* para as que foram bloqueadas.
 
-Os dados ficam em memória, por isso voltam ao estado inicial sempre que a app é reiniciada.
+Os registos e os projetos ficam na base de dados. As contas, os grupos, as mensagens e a comunidade ainda são dados de exemplo em memória e voltam ao estado inicial sempre que a app é reiniciada.
 
 ## Dependências
 
+- `http` – pedidos à API Node.js.
 - `geolocator` – acesso ao GPS do telemóvel (não existe alternativa no SDK do Flutter).
 - `flutter_map` e `latlong2` – mapa com o OpenStreetMap (gratuito, sem chave de API).
 - `qr_flutter` – desenha o código QR do perfil.

@@ -9,6 +9,7 @@ class Entry {
     required this.subject,
     required this.project,
     required this.createdAt,
+    this.projectId,
     this.visibility = EntryVisibility.private,
     this.location,
     this.latitude,
@@ -26,6 +27,9 @@ class Entry {
   final String text;
   final Subject subject;
   final String project;
+
+  /// nta_prj_id na base de dados.
+  final int? projectId;
   final DateTime createdAt;
   final EntryVisibility visibility;
   final String? location;
@@ -39,4 +43,29 @@ class Entry {
   bool isFavorite;
 
   bool get hasCoordinates => latitude != null && longitude != null;
+
+  /// Cópia com os dados que só existem na app (foto escolhida, anexo,
+  /// favorito e comentários já carregados), para não se perderem quando a
+  /// nota volta da API depois de editada.
+  Entry withLocalDataFrom(Entry previous) {
+    return Entry(
+      id: id,
+      title: title,
+      text: text,
+      subject: subject,
+      project: project,
+      projectId: projectId,
+      createdAt: createdAt,
+      visibility: visibility,
+      location: location,
+      latitude: latitude,
+      longitude: longitude,
+      imagePath: previous.imagePath ?? imagePath,
+      mediaType: previous.mediaType,
+      mediaLabel: previous.mediaLabel,
+      tags: tags,
+      isFavorite: previous.isFavorite,
+      comments: comments.isNotEmpty ? comments : previous.comments,
+    );
+  }
 }

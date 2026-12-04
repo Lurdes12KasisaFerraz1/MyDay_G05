@@ -12,6 +12,7 @@ class GradientButton extends StatelessWidget {
     this.icon,
     this.height = 56,
     this.expand = true,
+    this.isLoading = false,
   });
 
   final String label;
@@ -20,6 +21,9 @@ class GradientButton extends StatelessWidget {
   final IconData? icon;
   final double height;
   final bool expand;
+
+  /// Mostra um indicador de progresso e bloqueia o botão (ex.: a guardar).
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,13 @@ class GradientButton extends StatelessWidget {
         if (icon != null) ...[
           Icon(icon, size: 18, color: Colors.white),
           const SizedBox(width: 6),
+        ],
+        if (isLoading) ...[
+          const SizedBox.square(
+            dimension: 18,
+            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+          ),
+          const SizedBox(width: 10),
         ],
         Text(
           label,
@@ -53,14 +64,14 @@ class GradientButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(height / 2),
-          onTap: onPressed,
+          onTap: isLoading ? null : onPressed,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Stack(
               alignment: Alignment.center,
               children: [
                 content,
-                if (showArrow)
+                if (showArrow && !isLoading)
                   const Align(
                     alignment: Alignment.centerRight,
                     child: CircleAvatar(

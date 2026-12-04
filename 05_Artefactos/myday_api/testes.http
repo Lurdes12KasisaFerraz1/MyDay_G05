@@ -1,0 +1,46 @@
+### Estado da API e da base de dados
+GET http://localhost:3000/health
+
+### Projetos
+GET http://localhost:3000/projetos
+
+### Listar notas (todas)
+GET http://localhost:3000/notas
+
+### Listar notas do projeto 2
+GET http://localhost:3000/notas?projeto=2
+
+### Ver uma nota, com tags e comentários
+GET http://localhost:3000/notas/1
+
+### Criar nota
+POST http://localhost:3000/notas
+Content-Type: application/json
+
+{
+  "projetoId": 1,
+  "titulo": "Normalização até à 3FN",
+  "texto": "Revi as dependências funcionais.",
+  "visibilidade": "publico",
+  "local": "IADE"
+}
+
+### Criar nota sem título (deve dar 400)
+POST http://localhost:3000/notas
+Content-Type: application/json
+
+{ "projetoId": 1 }
+
+### Editar nota 6
+PUT http://localhost:3000/notas/6
+Content-Type: application/json
+
+{
+  "titulo": "Normalização: 1FN, 2FN e 3FN",
+  "texto": "Atualizado depois da aula.",
+  "local": "IADE",
+  "visibilidade": "amigos"
+}
+
+### Apagar nota 6
+DELETE http://localhost:3000/notas/6

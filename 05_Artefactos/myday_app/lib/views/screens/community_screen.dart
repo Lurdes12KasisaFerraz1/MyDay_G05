@@ -9,6 +9,7 @@ import '../../utils/messages.dart';
 import '../widgets/choice_tabs.dart';
 import '../widgets/post_card.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 
 class CommunityScreen extends StatelessWidget {
   const CommunityScreen({
@@ -40,9 +41,7 @@ class CommunityScreen extends StatelessWidget {
               children: [
                 RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
                 const SizedBox(width: 12),
-                Image.asset(AppImages.logoIcon, height: 30),
-                const SizedBox(width: 10),
-                Expanded(child: Text('Comunidade', style: Theme.of(context).textTheme.headlineMedium)),
+                const Expanded(child: ScreenTitle('Comunidade')),
                 // O ponto azul aparece quando há mensagens por ler.
                 ListenableBuilder(
                   listenable: messageController,

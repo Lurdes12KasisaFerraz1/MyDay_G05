@@ -13,6 +13,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/photo_picker.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 
 class NewEntryScreen extends StatefulWidget {
   const NewEntryScreen({
@@ -243,10 +244,11 @@ class _TopBar extends StatelessWidget {
         children: [
           RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar', onPressed: onBack),
           const Expanded(
-            child: Text(
-              'Novo registo',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+            child: Center(
+              child: ScreenTitle(
+                'Novo registo',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+              ),
             ),
           ),
           GradientButton(label: 'Guardar', height: 40, expand: false, onPressed: onSave),

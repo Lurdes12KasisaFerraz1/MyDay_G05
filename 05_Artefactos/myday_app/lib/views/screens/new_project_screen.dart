@@ -13,6 +13,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/photo_picker.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 
 class NewProjectScreen extends StatefulWidget {
   const NewProjectScreen({super.key, required this.projectController});
@@ -92,7 +93,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 12),
-                    Text('Novo projeto', style: Theme.of(context).textTheme.headlineMedium),
+                    const Expanded(child: ScreenTitle('Novo projeto')),
                   ],
                 ),
                 const SizedBox(height: 20),

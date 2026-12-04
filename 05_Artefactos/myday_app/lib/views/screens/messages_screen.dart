@@ -7,6 +7,7 @@ import '../../utils/app_routes.dart';
 import '../../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 
 /// Lista das conversas do utilizador.
 class MessagesScreen extends StatelessWidget {
@@ -72,7 +73,7 @@ class MessagesScreen extends StatelessWidget {
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 12),
-                      Text('Mensagens', style: Theme.of(context).textTheme.headlineMedium),
+                      const Expanded(child: ScreenTitle('Mensagens')),
                     ],
                   ),
                   const SizedBox(height: 18),

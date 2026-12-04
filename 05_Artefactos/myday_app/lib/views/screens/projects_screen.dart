@@ -4,11 +4,11 @@ import '../../controllers/diary_controller.dart';
 import '../../controllers/project_controller.dart';
 import '../../models/enums.dart';
 import '../../utils/app_colors.dart';
-import '../../utils/app_images.dart';
 import '../../utils/app_routes.dart';
 import '../widgets/choice_tabs.dart';
 import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 import '../widgets/section_header.dart';
 
 class ProjectsScreen extends StatelessWidget {
@@ -57,9 +57,7 @@ class ProjectsScreen extends StatelessWidget {
               children: [
                 RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
                 const SizedBox(width: 12),
-                Image.asset(AppImages.logoIcon, height: 30),
-                const SizedBox(width: 10),
-                Expanded(child: Text('Projetos', style: Theme.of(context).textTheme.headlineMedium)),
+                const Expanded(child: ScreenTitle('Projetos')),
                 FilledButton.icon(
                   onPressed: onNewProject,
                   icon: const Icon(Icons.add_rounded, size: 18),

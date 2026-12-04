@@ -8,6 +8,7 @@ import '../../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 import '../widgets/section_header.dart';
 
 /// Calendário dos registos, com a sequência de dias seguidos e as recompensas.
@@ -51,7 +52,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 12),
-                      Text('Calendário', style: Theme.of(context).textTheme.headlineMedium),
+                      const Expanded(child: ScreenTitle('Calendário')),
                     ],
                   ),
                   const SizedBox(height: 18),

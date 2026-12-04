@@ -9,6 +9,7 @@ import '../../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
 import '../widgets/guest_prompt.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key, required this.notificationController, required this.authController});
@@ -55,7 +56,7 @@ class NotificationsScreen extends StatelessWidget {
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text('Notificações', style: Theme.of(context).textTheme.headlineMedium)),
+                      const Expanded(child: ScreenTitle('Notificações')),
                     ],
                   ),
                   Align(

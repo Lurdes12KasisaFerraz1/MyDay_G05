@@ -8,6 +8,7 @@ import '../../utils/app_routes.dart';
 import '../widgets/app_background.dart';
 import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/screen_title.dart';
 import '../widgets/section_header.dart';
 
 /// Todos os grupos de estudo: primeiro os do utilizador, depois os restantes.
@@ -45,7 +46,7 @@ class GroupsScreen extends StatelessWidget {
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 12),
-                      Text('Grupos de estudo', style: Theme.of(context).textTheme.headlineMedium),
+                      const Expanded(child: ScreenTitle('Grupos de estudo')),
                     ],
                   ),
                   const SizedBox(height: 20),

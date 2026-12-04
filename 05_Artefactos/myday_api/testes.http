@@ -4,6 +4,27 @@ GET http://localhost:3000/health
 ### Projetos
 GET http://localhost:3000/projetos
 
+### Disciplinas
+GET http://localhost:3000/disciplinas
+
+### Criar projeto
+POST http://localhost:3000/projetos
+Content-Type: application/json
+
+{
+  "nome": "Física I",
+  "descricao": "Cinemática e dinâmica.",
+  "visibilidade": "privado",
+  "donoId": 1,
+  "disciplinaId": 1
+}
+
+### Criar projeto com nome repetido (deve dar 400)
+POST http://localhost:3000/projetos
+Content-Type: application/json
+
+{ "nome": "física i", "visibilidade": "privado", "donoId": 1 }
+
 ### Listar notas (todas)
 GET http://localhost:3000/notas
 

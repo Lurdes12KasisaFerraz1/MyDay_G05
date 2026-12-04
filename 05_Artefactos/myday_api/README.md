@@ -42,6 +42,8 @@ Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/` (`01_create
 | --- | --- | --- | --- |
 | GET | `/health` | Confirma a ligação à BD | 200, 503 |
 | GET | `/projetos` | Lista os projetos, com dono e disciplina | 200 |
+| POST | `/projetos` | Cria um projeto (`nome`, `descricao`, `visibilidade`, `donoId`, `disciplinaId` opcional) | 201, 400 |
+| GET | `/disciplinas` | Lista as disciplinas (para escolher ao criar um projeto) | 200 |
 | GET | `/notas` | Lista as notas (`?projeto=2` filtra por projeto) | 200 |
 | GET | `/notas/:id` | Uma nota, com tags e comentários | 200, 404 |
 | POST | `/notas` | Cria uma nota | 201, 400 |

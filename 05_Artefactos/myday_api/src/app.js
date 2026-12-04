@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 
 const db = require('./config/db');
+const disciplinaRoutes = require('./routes/disciplinaRoutes');
 const notaRoutes = require('./routes/notaRoutes');
 const projetoRoutes = require('./routes/projetoRoutes');
 const { rotaNaoEncontrada, tratarErros } = require('./middleware/erros');
@@ -22,6 +23,7 @@ app.get('/health', async (req, res, next) => {
   }
 });
 
+app.use('/disciplinas', disciplinaRoutes);
 app.use('/projetos', projetoRoutes);
 app.use('/notas', notaRoutes);
 

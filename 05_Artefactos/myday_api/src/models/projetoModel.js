@@ -1,14 +1,30 @@
 const db = require('../config/db');
 
+// A disciplina vem de uma subconsulta porque prj_dis_id pode ser nulo:
+// assim os projetos sem disciplina também aparecem.
+const CAMPOS = `
+  prj_id, prj_name, prj_descricao, prj_visibilidade, prj_dt_criacao, prj_dis_id, prj_uti_id,
+  uti_name as dono,
+  (select dis_nome from disciplina where dis_id = prj_dis_id) as disciplina`;
+
 async function listar() {
   const [rows] = await db.query(
-    `select prj_id, prj_name, prj_descricao, prj_visibilidade, prj_dt_criacao,
-            uti_name as dono, dis_nome as disciplina
-       from projeto, utilizador, disciplina
-      where prj_uti_id = uti_id and prj_dis_id = dis_id
+    `select ${CAMPOS}
+       from projeto, utilizador
+      where prj_uti_id = uti_id
       order by prj_dt_criacao desc`,
   );
   return rows;
+}
+
+async function obter(id) {
+  const [rows] = await db.query(
+    `select ${CAMPOS}
+       from projeto, utilizador
+      where prj_uti_id = uti_id and prj_id = ?`,
+    [id],
+  );
+  return rows[0] ?? null;
 }
 
 async function existe(id) {
@@ -16,4 +32,18 @@ async function existe(id) {
   return rows.length > 0;
 }
 
-module.exports = { listar, existe };
+async function nomeExiste(nome) {
+  const [rows] = await db.query('select prj_id from projeto where lower(prj_name) = lower(?)', [nome]);
+  return rows.length > 0;
+}
+
+async function criar(projeto) {
+  const [result] = await db.query(
+    `insert into projeto (prj_name, prj_uti_id, prj_dis_id, prj_descricao, prj_visibilidade, prj_dt_criacao)
+     values (?, ?, ?, ?, ?, now())`,
+    [projeto.nome, projeto.donoId, projeto.disciplinaId, projeto.descricao, projeto.visibilidade],
+  );
+  return obter(result.insertId);
+}
+
+module.exports = { listar, obter, existe, nomeExiste, criar };

@@ -42,8 +42,15 @@ function validar(body) {
   const local = typeof body.local === 'string' && body.local.trim() ? body.local.trim() : null;
   if (local && local.length > 150) throw new ErroApi(400, 'O local tem no máximo 150 caracteres.');
 
+  // Tags sem "#", sem repetidas e com no máximo 50 caracteres (tag_nome).
+  const tags = Array.isArray(body.tags)
+    ? [...new Set(body.tags.map((tag) => String(tag).replace(/#/g, '').trim().toLowerCase()).filter(Boolean))]
+    : [];
+  if (tags.some((tag) => tag.length > 50)) throw new ErroApi(400, 'Cada tag tem no máximo 50 caracteres.');
+
   return {
     titulo,
+    tags,
     texto: typeof body.texto === 'string' ? body.texto.trim() : '',
     local,
     visibilidade,

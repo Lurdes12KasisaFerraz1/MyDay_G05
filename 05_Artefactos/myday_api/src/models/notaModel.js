@@ -5,15 +5,16 @@ const db = require('../config/db');
 const CAMPOS = `
   nta_id, nta_prj_id, nta_titulo, nta_texto, nta_latitude, nta_longitude,
   nta_local, nta_visibilidade, nta_dt_nota,
-  prj_name as projeto, dis_nome as disciplina,
+  prj_name as projeto,
+  (select dis_nome from disciplina where dis_id = prj_dis_id) as disciplina,
   (select group_concat(tag_nome order by tag_nome separator ',')
      from nota_tag, tag
     where ntg_tag_id = tag_id and ntg_nta_id = nta_id) as tags`;
 
 async function listar(projetoId) {
   let sql = `select ${CAMPOS}
-               from nota, projeto, disciplina
-              where nta_prj_id = prj_id and prj_dis_id = dis_id`;
+               from nota, projeto
+              where nta_prj_id = prj_id`;
   const params = [];
   if (projetoId) {
     sql += ' and nta_prj_id = ?';
@@ -28,8 +29,8 @@ async function listar(projetoId) {
 async function obter(id) {
   const [rows] = await db.query(
     `select ${CAMPOS}
-       from nota, projeto, disciplina
-      where nta_prj_id = prj_id and prj_dis_id = dis_id and nta_id = ?`,
+       from nota, projeto
+      where nta_prj_id = prj_id and nta_id = ?`,
     [id],
   );
   return rows[0] ?? null;
@@ -47,14 +48,38 @@ async function comentarios(notaId) {
   return rows;
 }
 
+// Cria a nota e liga-lhe as tags (tabela nota_tag). Uma tag que ainda não
+// existe é criada na tabela tag. Tudo numa transação.
 async function criar(nota) {
-  const [result] = await db.query(
-    `insert into nota (nta_prj_id, nta_titulo, nta_texto, nta_latitude, nta_longitude,
-                       nta_local, nta_visibilidade, nta_dt_nota)
-     values (?, ?, ?, ?, ?, ?, ?, now())`,
-    [nota.projetoId, nota.titulo, nota.texto, nota.latitude, nota.longitude, nota.local, nota.visibilidade],
-  );
-  return obter(result.insertId);
+  const ligacao = await db.getConnection();
+  try {
+    await ligacao.beginTransaction();
+    const [result] = await ligacao.query(
+      `insert into nota (nta_prj_id, nta_titulo, nta_texto, nta_latitude, nta_longitude,
+                         nta_local, nta_visibilidade, nta_dt_nota)
+       values (?, ?, ?, ?, ?, ?, ?, now())`,
+      [nota.projetoId, nota.titulo, nota.texto, nota.latitude, nota.longitude, nota.local, nota.visibilidade],
+    );
+    const notaId = result.insertId;
+
+    for (const nome of nota.tags) {
+      const [existentes] = await ligacao.query('select tag_id from tag where tag_nome = ?', [nome]);
+      let tagId = existentes[0]?.tag_id;
+      if (!tagId) {
+        const [novaTag] = await ligacao.query('insert into tag (tag_nome) values (?)', [nome]);
+        tagId = novaTag.insertId;
+      }
+      await ligacao.query('insert into nota_tag (ntg_nta_id, ntg_tag_id) values (?, ?)', [notaId, tagId]);
+    }
+
+    await ligacao.commit();
+    return obter(notaId);
+  } catch (error) {
+    await ligacao.rollback();
+    throw error;
+  } finally {
+    ligacao.release();
+  }
 }
 
 async function atualizar(id, nota) {

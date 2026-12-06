@@ -1,6 +1,5 @@
 const projetoModel = require('../models/projetoModel');
 const disciplinaModel = require('../models/disciplinaModel');
-const utilizadorModel = require('../models/utilizadorModel');
 const { ErroApi } = require('../middleware/erros');
 
 const VISIBILIDADES = ['privado', 'amigos', 'publico'];
@@ -41,10 +40,8 @@ async function criar(req, res, next) {
       throw new ErroApi(400, `A visibilidade tem de ser: ${VISIBILIDADES.join(', ')}.`);
     }
 
-    const donoId = Number(body.donoId);
-    if (!Number.isInteger(donoId) || !(await utilizadorModel.existe(donoId))) {
-      throw new ErroApi(400, 'O utilizador dono do projeto não existe.');
-    }
+    // O dono é sempre quem tem a sessão iniciada (vem do token).
+    const donoId = req.utilizador.id;
 
     // A disciplina é opcional (prj_dis_id pode ser nulo).
     let disciplinaId = null;

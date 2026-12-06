@@ -1,29 +1,86 @@
 ### Estado da API e da base de dados
 GET http://localhost:3000/health
 
+### ---------- Contas ----------
+
+### Entrar (devolve o token da sessão)
+# @name login
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{ "email": "carlasebastiao@myday.pt", "password": "myday123" }
+
+### Palavra-passe errada (401; à 3.ª seguida dá 423 e a conta fica bloqueada)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{ "email": "carlasebastiao@myday.pt", "password": "errada" }
+
+### Quem tem a sessão iniciada
+GET http://localhost:3000/auth/eu
+Authorization: Bearer {{login.response.body.token}}
+
+### Criar conta
+POST http://localhost:3000/auth/registo
+Content-Type: application/json
+
+{
+  "nome": "Marta Silva",
+  "email": "marta.silva@iade.pt",
+  "password": "marta2026",
+  "curso": "Design",
+  "instituicao": "IADE"
+}
+
+### Administrador: entrar como Lurdes Ferraz
+# @name admin
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{ "email": "lurdesferraz@myday.pt", "password": "myday123" }
+
+### Administrador: lista de contas, com as bloqueadas
+GET http://localhost:3000/utilizadores
+Authorization: Bearer {{admin.response.body.token}}
+
+### Administrador: desbloquear a conta 1
+PATCH http://localhost:3000/utilizadores/1/desbloquear
+Authorization: Bearer {{admin.response.body.token}}
+
+### ---------- Projetos (a Carla é dona do projeto 1) ----------
+
 ### Projetos
 GET http://localhost:3000/projetos
 
 ### Disciplinas
 GET http://localhost:3000/disciplinas
 
-### Criar projeto
+### Criar projeto (o dono é quem tem a sessão)
 POST http://localhost:3000/projetos
 Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
 
 {
   "nome": "Física I",
   "descricao": "Cinemática e dinâmica.",
   "visibilidade": "privado",
-  "donoId": 1,
   "disciplinaId": 1
 }
+
+### Criar projeto sem sessão (deve dar 401)
+POST http://localhost:3000/projetos
+Content-Type: application/json
+
+{ "nome": "Sem sessão", "visibilidade": "privado" }
 
 ### Criar projeto com nome repetido (deve dar 400)
 POST http://localhost:3000/projetos
 Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
 
-{ "nome": "física i", "visibilidade": "privado", "donoId": 1 }
+{ "nome": "física i", "visibilidade": "privado" }
+
+### ---------- Notas ----------
 
 ### Listar notas (todas)
 GET http://localhost:3000/notas
@@ -34,27 +91,39 @@ GET http://localhost:3000/notas?projeto=2
 ### Ver uma nota, com tags e comentários
 GET http://localhost:3000/notas/1
 
-### Criar nota
+### Criar nota no projeto 1 (da Carla)
+# @name nova
 POST http://localhost:3000/notas
 Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
 
 {
   "projetoId": 1,
   "titulo": "Normalização até à 3FN",
   "texto": "Revi as dependências funcionais.",
   "visibilidade": "publico",
-  "local": "IADE"
+  "local": "IADE",
+  "tags": ["sql", "normalizacao"]
 }
+
+### Criar nota no projeto 2, que é da Catarina (deve dar 403)
+POST http://localhost:3000/notas
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "projetoId": 2, "titulo": "Não é meu" }
 
 ### Criar nota sem título (deve dar 400)
 POST http://localhost:3000/notas
 Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
 
 { "projetoId": 1 }
 
-### Editar nota 6
-PUT http://localhost:3000/notas/6
+### Editar a nota criada acima
+PUT http://localhost:3000/notas/{{nova.response.body.id}}
 Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
 
 {
   "titulo": "Normalização: 1FN, 2FN e 3FN",
@@ -63,5 +132,6 @@ Content-Type: application/json
   "visibilidade": "amigos"
 }
 
-### Apagar nota 6
-DELETE http://localhost:3000/notas/6
+### Apagar a nota criada acima
+DELETE http://localhost:3000/notas/{{nova.response.body.id}}
+Authorization: Bearer {{login.response.body.token}}

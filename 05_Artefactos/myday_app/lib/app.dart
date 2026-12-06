@@ -48,7 +48,7 @@ class _MyDayAppState extends State<MyDayApp> {
   final DataService _dataService = DataService();
   final MyDayApi _api = MyDayApi();
 
-  late final AuthController _authController = AuthController(_dataService, VerificationService());
+  late final AuthController _authController = AuthController(_dataService, VerificationService(), _api);
   late final ProjectController _projectController = ProjectController(_dataService, _api);
   late final DiaryController _diaryController = DiaryController(_api, LocationService(), _projectController);
   late final CommunityController _communityController = CommunityController(_dataService);
@@ -63,7 +63,17 @@ class _MyDayAppState extends State<MyDayApp> {
   final SettingsController _settingsController = SettingsController();
 
   @override
+  void initState() {
+    super.initState();
+    _authController.addListener(_onAuthChanged);
+  }
+
+  /// Os projetos e o diário precisam de saber quem entrou (o dono dos projetos).
+  void _onAuthChanged() => _projectController.setUser(_authController.currentUser);
+
+  @override
   void dispose() {
+    _authController.removeListener(_onAuthChanged);
     // Primeiro o das notificações, porque está a ouvir os outros controladores.
     _notificationController.dispose();
     _authController.dispose();

@@ -30,7 +30,8 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 
 ## Segurança e validação
 
-- **Bloqueio da conta:** à 3.ª palavra-passe (ou código) errada a conta fica bloqueada. Desbloqueia-se ao recuperar a palavra-passe.
+- **Login na base de dados:** o email e a palavra-passe são confirmados pela API na tabela `utilizador` (palavras-passe com bcrypt). A API devolve um token de sessão, que a app envia em todos os pedidos.
+- **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). Um administrador desbloqueia-a no Perfil → *Gestão de contas*.
 - **Confirmação do registo:** a conta só é criada depois de introduzir o código de 6 dígitos enviado por email ou SMS (à escolha).
 - **Login com 2 fatores:** depois da palavra-passe é pedido um código enviado por email; pode ser reenviado ou pedido por SMS.
 - **Recuperar palavra-passe:** email → código → nova palavra-passe.
@@ -51,12 +52,16 @@ Os **projetos**, as **disciplinas** e os **registos** (notas) vêm da base de da
 | Editar (lápis no detalhe do registo) | `PUT /notas/:id` |
 | Apagar (caixote no detalhe, com confirmação) | `DELETE /notas/:id` |
 | Criar projeto | `POST /projetos` |
+| Entrar / criar conta | `POST /auth/login`, `POST /auth/registo` |
+| Gestão de contas (administrador) | `GET /utilizadores`, `PATCH /utilizadores/:id/desbloquear` |
+
+O **Diário** mostra só os registos dos projetos de quem entrou, e só nesses projetos se podem criar, editar ou apagar registos (o administrador pode alterar todos). Os projetos dos outros continuam visíveis em *Projetos*.
 
 Estados da interface: **a carregar** (indicador), **vazio** (mensagem e botão para criar), **erro** (mensagem e *Tentar novamente*) e **sucesso** (lista e mensagem de confirmação). Os botões *Guardar* e *Criar projeto* mostram um indicador enquanto o pedido decorre e não deixam carregar duas vezes; os erros da API aparecem num aviso.
 
 Endereço da API: `http://localhost:3000` no browser e no Windows, `http://10.0.2.2:3000` no emulador Android. Para outro endereço (por exemplo um telemóvel real na mesma rede): `flutter run --dart-define=API_URL=http://192.168.1.50:3000`.
 
-Ainda ficam só na app (não vão para a base de dados): fotografia e anexo do registo, favoritos, comentários escritos na app, capa escolhida do projeto, grupos, mensagens e comunidade. Os projetos criados na app ficam com o dono de id 1 até o login passar a usar a API.
+Ainda ficam só na app (não vão para a base de dados): fotografia e anexo do registo, favoritos, comentários escritos na app, capa escolhida do projeto, grupos, mensagens e comunidade. A recuperação da palavra-passe ainda só funciona com as contas de exemplo antigas.
 
 ## Registos
 
@@ -146,20 +151,19 @@ flutter analyze
 flutter test
 ```
 
-Contas de demonstração:
+Contas (da base de dados, com a API a correr). Todas usam a palavra-passe `myday123`:
 
-| Conta | Email | Palavra-passe |
+| Conta | Email | O que mostra |
 | --- | --- | --- |
-| Estudante | rodrigo@iade.pt | myday2026 |
-| Estudante | ana.lopes@iade.pt | myday2026 |
-| Administrador | admin@iade.pt | admin2026 |
-| Estudante | ines.martins@iade.pt | myday2026 |
-| Estudante | tiago.fonseca@iade.pt | myday2026 |
+| Estudante | diogomartins@myday.pt | Conta nova, sem projetos: criar o primeiro projeto e registos |
+| Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina* com 5 registos |
+| Estudante | carlasebastiao@myday.pt | Projeto *Preparação para o teste de BD* |
+| Administradora | lurdesferraz@myday.pt | *Gestão de contas* no Perfil |
 
 - **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Pode ver a app, mas para guardar registos, comentar ou favoritar é convidado a criar conta.
 - **Administrador:** no Perfil aparece *Gestão de contas*, com a lista de contas e o botão *Desbloquear* para as que foram bloqueadas.
 
-Os registos e os projetos ficam na base de dados. As contas, os grupos, as mensagens e a comunidade ainda são dados de exemplo em memória e voltam ao estado inicial sempre que a app é reiniciada.
+As contas, os registos e os projetos ficam na base de dados. Os grupos, as mensagens e a comunidade ainda são dados de exemplo em memória e voltam ao estado inicial sempre que a app é reiniciada.
 
 ## Dependências
 

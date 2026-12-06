@@ -5,6 +5,7 @@ import '../../controllers/diary_controller.dart';
 import '../../models/project.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
+import '../../utils/messages.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/guest_prompt.dart';
@@ -26,6 +27,15 @@ class ProjectDetailScreen extends StatelessWidget {
 
   Future<void> _newEntry(BuildContext context) async {
     if (!await ensureAccount(context, authController, 'guardar registos')) return;
+    if (!context.mounted) return;
+    if (!diaryController.canEditProject(project)) {
+      await showAlert(
+        context,
+        title: 'Projeto de outra pessoa',
+        message: 'Só podes criar registos nos teus projetos. Cria um projeto teu no separador Projetos.',
+      );
+      return;
+    }
     if (context.mounted) {
       Navigator.pushNamed(context, AppRoutes.newEntry, arguments: project.name);
     }

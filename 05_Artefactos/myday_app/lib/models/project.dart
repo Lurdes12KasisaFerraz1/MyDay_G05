@@ -5,6 +5,7 @@ import 'enums.dart';
 class Project {
   const Project({
     this.id,
+    this.ownerId,
     this.disciplineName,
     required this.name,
     required this.coverImage,
@@ -15,6 +16,9 @@ class Project {
 
   /// prj_id na base de dados.
   final int? id;
+
+  /// Dono do projeto (prj_uti_id). Só ele escreve registos neste projeto.
+  final int? ownerId;
   final String name;
   final String coverImage;
   final EntryVisibility visibility;

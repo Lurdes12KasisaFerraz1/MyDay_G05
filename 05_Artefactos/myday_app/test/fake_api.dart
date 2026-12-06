@@ -44,7 +44,31 @@ class FakeServer {
   final List<Map<String, dynamic>> _notas = [];
   int _nextNota = 1;
 
-  MyDayApi get api => MyDayApi(client: MockClient(_handle), baseUrl: 'http://fake');
+  /// Contas da "base de dados". Os dois primeiros emails também existem nos
+  /// dados de exemplo da app; o Diogo só existe aqui.
+  final List<Map<String, dynamic>> utilizadores = [
+    {'id': 3, 'nome': 'Rodrigo Rodrigues', 'email': 'rodrigo@iade.pt', 'password': 'myday2026', 'tentativas': 0, 'admin': false, 'curso': 'Eng. Informática', 'instituicao': 'IADE'},
+    {'id': 2, 'nome': 'Admin MyDay', 'email': 'admin@iade.pt', 'password': 'admin2026', 'tentativas': 0, 'admin': true, 'curso': null, 'instituicao': null},
+    {'id': 8, 'nome': 'Diogo Martins', 'email': 'diogomartins@myday.pt', 'password': 'myday123', 'tentativas': 0, 'admin': false, 'curso': 'Engenharia Informática', 'instituicao': 'IADE'},
+  ];
+
+  /// Cabeçalho Authorization do último pedido (para confirmar que o token vai).
+  String? lastAuthorization;
+
+  late final MyDayApi api = MyDayApi(client: MockClient(_handle), baseUrl: 'http://fake');
+
+  Map<String, dynamic> _publico(Map<String, dynamic> u) => {
+        for (final entry in u.entries)
+          if (entry.key != 'password' && entry.key != 'tentativas') entry.key: entry.value,
+      };
+
+  /// Utilizador do token "Bearer token-<id>", ou null.
+  Map<String, dynamic>? _sessao(http.Request request) {
+    final header = request.headers['Authorization'];
+    if (header == null || !header.startsWith('Bearer token-')) return null;
+    final id = int.tryParse(header.substring('Bearer token-'.length));
+    return utilizadores.where((u) => u['id'] == id).firstOrNull;
+  }
 
   static String _formatDate(DateTime date) => date.toIso8601String().substring(0, 19).replaceFirst('T', ' ');
 
@@ -54,6 +78,52 @@ class FakeServer {
     final path = request.url.path;
     final segments = request.url.pathSegments;
     final body = request.body.isEmpty ? null : jsonDecode(request.body) as Map<String, dynamic>;
+    lastAuthorization = request.headers['Authorization'];
+    final sessao = _sessao(request);
+
+    // ---------- Contas: as mesmas regras da API (3 tentativas) ----------
+    if (path == '/auth/login') {
+      final email = (body!['email'] as String).toLowerCase();
+      final u = utilizadores.where((x) => x['email'] == email).firstOrNull;
+      if (u == null) return _json({'erro': 'Email ou palavra-passe incorretos.'}, 401);
+      if ((u['tentativas'] as int) >= 3) return _json({'erro': 'A conta está bloqueada.'}, 423);
+      if (u['password'] != body['password']) {
+        u['tentativas'] = (u['tentativas'] as int) + 1;
+        final faltam = 3 - (u['tentativas'] as int);
+        if (faltam <= 0) return _json({'erro': 'A conta está bloqueada.'}, 423);
+        return _json({'erro': 'Palavra-passe incorreta. Tens mais $faltam tentativas.'}, 401);
+      }
+      u['tentativas'] = 0;
+      return _json({'token': 'token-${u['id']}', 'utilizador': _publico(u)});
+    }
+    if (path == '/auth/registo') {
+      final email = (body!['email'] as String).toLowerCase();
+      if (utilizadores.any((x) => x['email'] == email)) {
+        return _json({'erro': 'Já existe uma conta com este email.'}, 409);
+      }
+      final u = {
+        'id': 100 + utilizadores.length,
+        'nome': body['nome'],
+        'email': email,
+        'password': body['password'],
+        'tentativas': 0,
+        'admin': false,
+        'curso': body['curso'],
+        'instituicao': body['instituicao'],
+      };
+      utilizadores.add(u);
+      return _json({'token': 'token-${u['id']}', 'utilizador': _publico(u)}, 201);
+    }
+    if (segments.isNotEmpty && segments.first == 'utilizadores') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      if (sessao['admin'] != true) return _json({'erro': 'Só um administrador pode gerir contas.'}, 403);
+      if (request.method == 'GET') {
+        return _json([for (final u in utilizadores) {..._publico(u), 'bloqueado': (u['tentativas'] as int) >= 3}]);
+      }
+      final u = utilizadores.firstWhere((x) => x['id'] == int.parse(segments[1]));
+      u['tentativas'] = 0;
+      return http.Response('', 204);
+    }
 
     if (path == '/projetos' && request.method == 'GET') return _json(_projetos);
     if (path == '/disciplinas') return _json(_disciplinas);
@@ -69,6 +139,7 @@ class FakeServer {
         'descricao': body['descricao'],
         'visibilidade': body['visibilidade'],
         'disciplina': disciplina?['nome'],
+        'donoId': sessao?['id'],
       };
       _projetos.add(projeto);
       return _json(projeto, 201);

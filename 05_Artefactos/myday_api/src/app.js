@@ -2,8 +2,10 @@ const express = require('express');
 const cors = require('cors');
 
 const db = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
 const disciplinaRoutes = require('./routes/disciplinaRoutes');
 const notaRoutes = require('./routes/notaRoutes');
+const utilizadorRoutes = require('./routes/utilizadorRoutes');
 const projetoRoutes = require('./routes/projetoRoutes');
 const { rotaNaoEncontrada, tratarErros } = require('./middleware/erros');
 
@@ -23,9 +25,11 @@ app.get('/health', async (req, res, next) => {
   }
 });
 
+app.use('/auth', authRoutes);
 app.use('/disciplinas', disciplinaRoutes);
 app.use('/projetos', projetoRoutes);
 app.use('/notas', notaRoutes);
+app.use('/utilizadores', utilizadorRoutes);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);

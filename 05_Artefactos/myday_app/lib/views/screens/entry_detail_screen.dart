@@ -157,6 +157,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                       child: _HeroImage(
                         imagePath: entry.imagePath,
                         isDeleting: _isDeleting,
+                        canEdit: widget.diaryController.canEdit(entry),
                         onEdit: _edit,
                         onDelete: _delete,
                       ),
@@ -212,12 +213,16 @@ class _HeroImage extends StatelessWidget {
   const _HeroImage({
     required this.imagePath,
     required this.isDeleting,
+    required this.canEdit,
     required this.onEdit,
     required this.onDelete,
   });
 
   final String? imagePath;
   final bool isDeleting;
+
+  /// Só o dono do projeto (ou um administrador) vê editar e apagar.
+  final bool canEdit;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -255,9 +260,13 @@ class _HeroImage extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                     ),
                     const Spacer(),
-                    RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar registo', onPressed: onEdit),
-                    const SizedBox(width: 8),
-                    if (isDeleting)
+                    if (canEdit) ...[
+                      RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar registo', onPressed: onEdit),
+                      const SizedBox(width: 8),
+                    ],
+                    if (!canEdit)
+                      const SizedBox.shrink()
+                    else if (isDeleting)
                       const SizedBox.square(
                         dimension: 44,
                         child: Padding(

@@ -26,6 +26,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   final _formKey = GlobalKey<FormState>();
   final _codeController = TextEditingController();
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -39,10 +40,14 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       return;
     }
 
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
     try {
-      widget.authController.confirmCode(_codeController.text);
+      await widget.authController.confirmCode(_codeController.text);
     } on AppException catch (error) {
       _codeController.clear();
+      if (!mounted) return;
+      setState(() => _isLoading = false);
       await showErrorAlert(context, error);
       // Sem pedido pendente (conta bloqueada ou prazo esgotado) não há nada a confirmar.
       if (mounted && widget.authController.pendingVerification == null) {
@@ -110,6 +115,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                     GradientButton(
                       label: isSignup ? 'Criar conta' : 'Entrar',
                       showArrow: true,
+                      isLoading: _isLoading,
                       onPressed: _confirm,
                     ),
                     const SizedBox(height: 12),

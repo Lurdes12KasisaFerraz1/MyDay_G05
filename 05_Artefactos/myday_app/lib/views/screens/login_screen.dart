@@ -28,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   bool _keepSession = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -36,19 +37,24 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _login() {
+  Future<void> _login() async {
+    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
       showInvalidFormAlert(context);
       return;
     }
 
+    setState(() => _isLoading = true);
     try {
-      widget.authController.startLogin(_emailController.text, _passwordController.text);
-      Navigator.pushNamed(context, AppRoutes.verifyCode);
+      // A palavra-passe é confirmada pela API na base de dados.
+      await widget.authController.startLogin(_emailController.text, _passwordController.text);
+      if (mounted) Navigator.pushNamed(context, AppRoutes.verifyCode);
     } on AppException catch (error) {
       _passwordController.clear();
-      showErrorAlert(context, error);
+      if (mounted) showErrorAlert(context, error);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -123,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      GradientButton(label: 'Entrar', showArrow: true, onPressed: _login),
+                      GradientButton(label: 'Entrar', showArrow: true, isLoading: _isLoading, onPressed: _login),
                       const SizedBox(height: 18),
                       const _Divider(),
                       const SizedBox(height: 16),

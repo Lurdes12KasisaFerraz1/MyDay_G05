@@ -19,7 +19,21 @@ import 'fake_api.dart';
 const _email = 'rodrigo@iade.pt';
 const _password = 'myday2026';
 
-AuthController _newAuth() => AuthController(DataService(), VerificationService());
+AuthController _newAuth(FakeServer server, [DataService? dataService]) =>
+    AuthController(dataService ?? DataService(), VerificationService(), server.api);
+
+/// Login completo: palavra-passe confirmada pela "API" e depois o código.
+Future<AuthController> _loggedIn(
+  FakeServer server, {
+  DataService? dataService,
+  String email = _email,
+  String password = _password,
+}) async {
+  final auth = _newAuth(server, dataService);
+  await auth.startLogin(email, password);
+  await auth.confirmCode(auth.pendingVerification!.demoCode);
+  return auth;
+}
 
 /// Controladores ligados ao servidor falso, já com os dados carregados.
 Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [DataService? dataService]) async {
@@ -46,51 +60,61 @@ void main() {
     });
   });
 
-  group('Login com 2 fatores', () {
-    test('só inicia sessão depois do código', () {
-      final auth = _newAuth();
+  group('Login com 2 fatores (API)', () {
+    test('só inicia sessão depois do código e guarda o token', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server);
 
-      auth.startLogin(_email, _password);
+      await auth.startLogin(_email, _password);
       expect(auth.currentUser, isNull);
+      expect(server.api.token, isNull);
 
-      auth.confirmCode(auth.pendingVerification!.demoCode);
+      await auth.confirmCode(auth.pendingVerification!.demoCode);
       expect(auth.currentUser?.firstName, 'Rodrigo');
+      expect(auth.currentUser?.id, 3);
+      expect(server.api.token, 'token-3');
+
+      await server.api.fetchProjects();
+      expect(server.lastAuthorization, 'Bearer token-3');
     });
 
-    test('bloqueia a conta à 3.ª palavra-passe errada', () {
-      final auth = _newAuth();
+    test('entra com uma conta que só existe na base de dados', () async {
+      final auth = await _loggedIn(FakeServer(), email: 'diogomartins@myday.pt', password: 'myday123');
 
-      for (var attempt = 1; attempt <= 2; attempt++) {
-        expect(
-          () => auth.startLogin(_email, 'errada'),
+      expect(auth.currentUser?.name, 'Diogo Martins');
+      expect(auth.currentUser?.course, 'Engenharia Informática · IADE');
+      expect(auth.currentUser?.isAdmin, isFalse);
+    });
+
+    test('a API bloqueia a conta à 3.ª palavra-passe errada', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server);
+
+      for (var attempt = 1; attempt <= 3; attempt++) {
+        await expectLater(
+          auth.startLogin(_email, 'errada'),
           throwsA(isA<AppException>().having((e) => e.title, 'title', 'Não foi possível entrar')),
         );
       }
-      expect(
-        () => auth.startLogin(_email, 'errada'),
-        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Conta bloqueada')),
-      );
       // Mesmo com a palavra-passe certa continua bloqueada.
-      expect(() => auth.startLogin(_email, _password), throwsA(isA<AppException>()));
+      await expectLater(auth.startLogin(_email, _password), throwsA(isA<AppException>()));
+      expect(server.utilizadores.first['tentativas'], 3);
     });
 
-    test('recuperar a palavra-passe desbloqueia a conta', () {
-      final auth = _newAuth();
-      for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
-        expect(() => auth.startLogin(_email, 'errada'), throwsA(isA<AppException>()));
-      }
+    test('sair apaga o token', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
 
-      auth.requestPasswordReset(_email);
-      auth.resetPassword(auth.pendingVerification!.demoCode, 'nova2026');
+      auth.logout();
 
-      auth.startLogin(_email, 'nova2026');
-      expect(auth.pendingVerification?.purpose, VerificationPurpose.login);
+      expect(auth.currentUser, isNull);
+      expect(server.api.token, isNull);
     });
   });
 
   group('Convidado e administrador', () {
     test('o convidado entra sem conta e sem código', () {
-      final auth = _newAuth();
+      final auth = _newAuth(FakeServer());
 
       auth.continueAsGuest();
 
@@ -98,34 +122,36 @@ void main() {
       expect(auth.pendingVerification, isNull);
     });
 
-    test('o administrador desbloqueia uma conta bloqueada', () {
-      final auth = _newAuth();
+    test('o administrador desbloqueia uma conta bloqueada', () async {
+      final server = FakeServer();
+      final student = _newAuth(server);
       for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
-        expect(() => auth.startLogin(_email, 'errada'), throwsA(isA<AppException>()));
+        await expectLater(student.startLogin(_email, 'errada'), throwsA(isA<AppException>()));
       }
 
-      auth.startLogin('admin@iade.pt', 'admin2026');
-      auth.confirmCode(auth.pendingVerification!.demoCode);
-      final rodrigo = auth.managedUsers.firstWhere((user) => user.email == _email);
-      expect(auth.isLocked(rodrigo), isTrue);
+      final admin = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      await admin.loadManagedUsers();
+      final rodrigo = admin.managedUsers.firstWhere((user) => user.email == _email);
+      expect(admin.isLocked(rodrigo), isTrue);
 
-      auth.unlockUser(rodrigo);
-      expect(auth.isLocked(rodrigo), isFalse);
+      await admin.unlockUser(rodrigo);
+      expect(admin.isLocked(rodrigo), isFalse);
+      await student.startLogin(_email, _password);
+      expect(student.pendingVerification?.purpose, VerificationPurpose.login);
     });
 
-    test('um estudante não pode desbloquear contas', () {
-      final auth = _newAuth();
-      auth.startLogin(_email, _password);
-      auth.confirmCode(auth.pendingVerification!.demoCode);
+    test('um estudante não pode desbloquear contas', () async {
+      final auth = await _loggedIn(FakeServer());
 
-      expect(() => auth.unlockUser(auth.managedUsers.first), throwsA(isA<AppException>()));
+      expect(auth.managedUsers, isEmpty);
+      await expectLater(auth.unlockUser(auth.currentUser!), throwsA(isA<AppException>()));
     });
   });
 
   group('Registo', () {
-    test('a conta só é criada depois de confirmar o código', () {
-      final dataService = DataService();
-      final auth = AuthController(dataService, VerificationService());
+    test('a conta só é criada na base de dados depois de confirmar o código', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server);
 
       auth.startRegistration(
         name: 'Marta Silva',
@@ -135,25 +161,35 @@ void main() {
         course: 'Design · IADE',
         channel: VerificationChannel.sms,
       );
-      expect(dataService.emailExists('marta@iade.pt'), isFalse);
+      expect(server.utilizadores.any((u) => u['email'] == 'marta@iade.pt'), isFalse);
 
-      expect(() => auth.confirmCode('000000'), throwsA(isA<AppException>()));
-      auth.confirmCode(auth.pendingVerification!.demoCode);
-      expect(dataService.emailExists('marta@iade.pt'), isTrue);
+      await expectLater(auth.confirmCode('000000'), throwsA(isA<AppException>()));
+      await auth.confirmCode(auth.pendingVerification!.demoCode);
+
+      final marta = server.utilizadores.firstWhere((u) => u['email'] == 'marta@iade.pt');
+      expect(marta['curso'], 'Design');
+      expect(marta['instituicao'], 'IADE');
+      expect(auth.currentUser?.firstName, 'Marta');
+      expect(server.api.token, isNotNull);
     });
 
-    test('não cria duas contas com o mesmo email', () {
-      expect(
-        () => _newAuth().startRegistration(
-          name: 'Outro',
-          email: _email,
-          phone: '914000111',
-          password: 'segredo123',
-          course: 'Design · IADE',
-          channel: VerificationChannel.email,
-        ),
-        throwsA(isA<AppException>()),
+    test('não cria contas com um email que já existe', () async {
+      final auth = _newAuth(FakeServer());
+
+      auth.startRegistration(
+        name: 'Outro Rodrigo',
+        email: _email,
+        phone: '912 345 678',
+        password: 'segredo123',
+        course: 'Design · IADE',
+        channel: VerificationChannel.email,
       );
+
+      await expectLater(
+        auth.confirmCode(auth.pendingVerification!.demoCode),
+        throwsA(isA<AppException>().having((e) => e.message, 'message', 'Já existe uma conta com este email.')),
+      );
+      expect(auth.currentUser, isNull);
     });
   });
 
@@ -250,16 +286,14 @@ void main() {
   });
 
   group('Mensagens', () {
-    MessageController loggedInAs(String email, String password) {
+    Future<MessageController> loggedInAs(String email, String password) async {
       final dataService = DataService();
-      final auth = AuthController(dataService, VerificationService());
-      auth.startLogin(email, password);
-      auth.confirmCode(auth.pendingVerification!.demoCode);
+      final auth = await _loggedIn(FakeServer(), dataService: dataService, email: email, password: password);
       return MessageController(dataService, auth);
     }
 
-    test('mostra as conversas do utilizador, a mais recente primeiro', () {
-      final messages = loggedInAs(_email, _password);
+    test('mostra as conversas do utilizador, a mais recente primeiro', () async {
+      final messages = await loggedInAs(_email, _password);
 
       final conversations = messages.conversations;
 
@@ -268,8 +302,8 @@ void main() {
       expect(messages.unreadCount, 1);
     });
 
-    test('abrir a conversa marca as mensagens como lidas', () {
-      final messages = loggedInAs(_email, _password);
+    test('abrir a conversa marca as mensagens como lidas', () async {
+      final messages = await loggedInAs(_email, _password);
       final ana = messages.conversations.first.contact;
 
       messages.markAsRead(ana);
@@ -277,8 +311,8 @@ void main() {
       expect(messages.unreadCount, 0);
     });
 
-    test('enviar uma mensagem acrescenta-a à conversa', () {
-      final messages = loggedInAs(_email, _password);
+    test('enviar uma mensagem acrescenta-a à conversa', () async {
+      final messages = await loggedInAs(_email, _password);
       final ana = messages.conversations.first.contact;
       final before = messages.messagesWith(ana).length;
 
@@ -289,8 +323,8 @@ void main() {
       expect(conversation.last.text, 'Claro, já partilhei!');
     });
 
-    test('não envia mensagens vazias', () {
-      final messages = loggedInAs(_email, _password);
+    test('não envia mensagens vazias', () async {
+      final messages = await loggedInAs(_email, _password);
       final ana = messages.conversations.first.contact;
       final before = messages.messagesWith(ana).length;
 
@@ -323,6 +357,36 @@ void main() {
   });
 
   group('Projetos novos', () {
+    test('com sessão, o diário mostra só os registos dos meus projetos', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: 'diogomartins@myday.pt', password: 'myday123');
+      final (projects, diary) = await _loaded(server);
+      projects.setUser(auth.currentUser);
+
+      // O Diogo ainda não tem projetos: os registos dos outros não aparecem no diário.
+      expect(diary.entries, isEmpty);
+      expect(diary.projectNames, isEmpty);
+      expect(diary.canEdit(diary.entriesForProject('Cálculo I').first), isFalse);
+
+      final project = await projects.createProject(
+        name: 'Física I',
+        description: '',
+        visibility: EntryVisibility.private,
+      );
+      expect(project.ownerId, 8);
+      expect(diary.projectNames, ['Física I']);
+
+      final entry = await diary.addEntry(
+        title: 'Movimento uniforme',
+        text: 'x = x0 + v·t',
+        project: project.name,
+        visibility: EntryVisibility.private,
+        tags: const [],
+      );
+      expect(diary.entries.map((e) => e.id), [entry.id]);
+      expect(diary.canEdit(entry), isTrue);
+    });
+
     test('criar um projeto e adicionar-lhe registos', () async {
       final (projects, diary) = await _loaded(FakeServer());
 
@@ -375,10 +439,9 @@ void main() {
   group('Notificações', () {
     test('mostra mensagens por ler e deixa marcar todas como lidas', () async {
       final dataService = DataService();
-      final auth = AuthController(dataService, VerificationService());
-      auth.startLogin(_email, _password);
-      auth.confirmCode(auth.pendingVerification!.demoCode);
-      final (projects, diary) = await _loaded(FakeServer(), dataService);
+      final server = FakeServer();
+      final auth = await _loggedIn(server, dataService: dataService);
+      final (projects, diary) = await _loaded(server, dataService);
       final notifications = NotificationController(
         dataService,
         auth,

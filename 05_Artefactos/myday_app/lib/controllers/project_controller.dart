@@ -7,7 +7,6 @@ import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../services/data_service.dart';
-import '../utils/api_config.dart';
 import '../utils/app_exception.dart';
 import '../utils/text_search.dart';
 
@@ -25,6 +24,32 @@ class ProjectController extends ChangeNotifier {
 
   /// null significa "Todos".
   EntryVisibility? _filter;
+
+  /// Utilizador com sessão iniciada (definido pela app quando entra ou sai).
+  User? _user;
+
+  User? get currentUser => _user;
+
+  void setUser(User? user) {
+    if (identical(user, _user)) return;
+    _user = user;
+    notifyListeners();
+  }
+
+  /// Projetos do utilizador: só nestes pode criar registos. Sem sessão da
+  /// base de dados (testes, dados de exemplo) são todos.
+  List<Project> get myProjects {
+    final userId = _user?.id;
+    if (userId == null) return allProjects;
+    return _projects.where((project) => project.ownerId == userId).toList();
+  }
+
+  /// O dono do projeto e os administradores podem alterar os registos.
+  bool canEdit(Project project) {
+    final user = _user;
+    if (user == null || user.id == null) return true;
+    return user.isAdmin || project.ownerId == user.id;
+  }
 
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
@@ -77,6 +102,9 @@ class ProjectController extends ChangeNotifier {
     if (cleanName.isEmpty) {
       throw const AppException('Dá um nome ao projeto.', title: 'Falta o nome');
     }
+    if (_user?.isGuest ?? false) {
+      throw const AppException('Precisas de uma conta para criar projetos.', title: 'Sem conta');
+    }
     final exists = _projects.any(
       (project) => TextSearch.normalize(project.name) == TextSearch.normalize(cleanName),
     );
@@ -88,7 +116,6 @@ class ProjectController extends ChangeNotifier {
       name: cleanName,
       description: description.trim(),
       visibility: visibility,
-      ownerId: ApiConfig.demoUserId,
       disciplineId: discipline?.id,
     );
     // A capa escolhida ainda não vai para o servidor: fica só na app.
@@ -96,6 +123,7 @@ class ProjectController extends ChangeNotifier {
         ? created
         : Project(
             id: created.id,
+            ownerId: created.ownerId,
             name: created.name,
             coverImage: coverImage,
             visibility: created.visibility,

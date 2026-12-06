@@ -263,12 +263,12 @@ class _AdminPanel extends StatelessWidget {
     );
   }
 
-  void _unlock(BuildContext context, User user) {
+  Future<void> _unlock(BuildContext context, User user) async {
     try {
-      authController.unlockUser(user);
-      showMessage(context, 'A conta de ${user.firstName} foi desbloqueada.');
+      await authController.unlockUser(user);
+      if (context.mounted) showMessage(context, 'A conta de ${user.firstName} foi desbloqueada.');
     } on AppException catch (error) {
-      showErrorAlert(context, error);
+      if (context.mounted) showErrorAlert(context, error);
     }
   }
 }

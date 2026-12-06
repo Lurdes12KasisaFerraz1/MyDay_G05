@@ -2,10 +2,11 @@ import 'enums.dart';
 
 class User {
   User({
+    this.id,
     required this.name,
     required this.email,
-    required this.password,
-    required this.phone,
+    this.password = '',
+    this.phone = '',
     required this.course,
     required this.avatarPath,
     this.entriesCount = 0,
@@ -14,6 +15,8 @@ class User {
     this.role = UserRole.student,
   });
 
+  /// uti_id na base de dados (null nos utilizadores de exemplo e no convidado).
+  int? id;
   final String name;
   final String email;
   String password;
@@ -25,7 +28,7 @@ class User {
   int followers;
   int following;
 
-  /// Tentativas de login falhadas seguidas. Volta a 0 quando entra.
+  /// Tentativas de login falhadas seguidas (uti_tentativas). Volta a 0 quando entra.
   int failedLoginAttempts = 0;
 
   String get firstName => name.split(' ').first;

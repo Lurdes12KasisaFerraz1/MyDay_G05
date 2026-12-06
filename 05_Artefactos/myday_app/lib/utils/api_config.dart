@@ -16,8 +16,4 @@ class ApiConfig {
   }
 
   static const Duration timeout = Duration(seconds: 10);
-
-  /// Enquanto o login ainda não usa a API, os projetos criados na app ficam
-  /// em nome deste utilizador da base de dados (1 – Carla Sebastião).
-  static const int demoUserId = 1;
 }

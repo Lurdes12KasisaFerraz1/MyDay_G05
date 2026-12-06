@@ -22,6 +22,15 @@ function paraJson(linha) {
   };
 }
 
+// Só o dono do projeto (ou um administrador) escreve nas notas desse projeto.
+async function exigirDono(req, projetoId) {
+  const projeto = await projetoModel.obter(projetoId);
+  if (!projeto) throw new ErroApi(400, 'O projeto indicado não existe.');
+  if (projeto.prj_uti_id !== req.utilizador.id && !req.utilizador.admin) {
+    throw new ErroApi(403, 'Só podes alterar registos dos teus projetos.');
+  }
+}
+
 function lerId(req) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) throw new ErroApi(400, 'O id tem de ser um número inteiro positivo.');
@@ -95,9 +104,8 @@ async function criar(req, res, next) {
   try {
     const dados = validar(req.body);
     const projetoId = Number(req.body.projetoId);
-    if (!Number.isInteger(projetoId) || !(await projetoModel.existe(projetoId))) {
-      throw new ErroApi(400, 'O projeto indicado não existe.');
-    }
+    if (!Number.isInteger(projetoId)) throw new ErroApi(400, 'O projeto indicado não existe.');
+    await exigirDono(req, projetoId);
 
     const nota = await notaModel.criar({ ...dados, projetoId });
     res.status(201).json(paraJson(nota));
@@ -109,8 +117,10 @@ async function criar(req, res, next) {
 async function atualizar(req, res, next) {
   try {
     const id = lerId(req);
+    const atual = await notaModel.obter(id);
+    if (!atual) throw new ErroApi(404, 'Nota não encontrada.');
+    await exigirDono(req, atual.nta_prj_id);
     const nota = await notaModel.atualizar(id, validar(req.body));
-    if (!nota) throw new ErroApi(404, 'Nota não encontrada.');
     res.json(paraJson(nota));
   } catch (error) {
     next(error);
@@ -119,8 +129,11 @@ async function atualizar(req, res, next) {
 
 async function apagar(req, res, next) {
   try {
-    const apagada = await notaModel.apagar(lerId(req));
-    if (!apagada) throw new ErroApi(404, 'Nota não encontrada.');
+    const id = lerId(req);
+    const atual = await notaModel.obter(id);
+    if (!atual) throw new ErroApi(404, 'Nota não encontrada.');
+    await exigirDono(req, atual.nta_prj_id);
+    await notaModel.apagar(id);
     res.status(204).end();
   } catch (error) {
     next(error);

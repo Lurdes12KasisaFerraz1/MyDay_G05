@@ -37,7 +37,14 @@ class DiaryController extends ChangeNotifier {
     StreakReward(days: 100, title: 'Lenda do MyDay', description: '100 dias seguidos'),
   ];
 
-  List<Entry> get entries => List.unmodifiable(_entries);
+  /// O diário mostra só os registos dos projetos do utilizador com sessão
+  /// iniciada. As notas de outros continuam acessíveis pelos projetos deles.
+  List<Entry> get entries {
+    final userId = _projectController.currentUser?.id;
+    if (userId == null) return List.unmodifiable(_entries);
+    final mine = {for (final project in _projectController.myProjects) project.id};
+    return List.unmodifiable(_entries.where((entry) => mine.contains(entry.projectId)));
+  }
 
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
@@ -77,7 +84,7 @@ class DiaryController extends ChangeNotifier {
 
 
   List<String> get projectNames {
-    return _projectController.allProjects.map((project) => project.name).toList();
+    return _projectController.myProjects.map((project) => project.name).toList();
   }
 
   int get entriesThisWeek {
@@ -192,7 +199,8 @@ class DiaryController extends ChangeNotifier {
   List<Entry> entriesOn(DateTime day) => _entriesOn(day);
 
   List<Entry> entriesForProject(String projectName) {
-    return entries.where((entry) => entry.project == projectName).toList();
+    // Todos os registos do projeto, mesmo que não seja do utilizador.
+    return _entries.where((entry) => entry.project == projectName).toList();
   }
 
   /// Texto curto da última atividade de um projeto: "hoje", "ontem", "há 3 dias".
@@ -224,6 +232,14 @@ class DiaryController extends ChangeNotifier {
   }
 
   Project? projectNamed(String name) => _projectController.projectNamed(name);
+
+  /// Se o utilizador pode editar e apagar este registo (é dono do projeto).
+  bool canEdit(Entry entry) {
+    final project = projectNamed(entry.project);
+    return project == null || _projectController.canEdit(project);
+  }
+
+  bool canEditProject(Project project) => _projectController.canEdit(project);
 
   /// Dias (sem horas) em que existe pelo menos um registo.
   Set<DateTime> get activeDays => {for (final entry in entries) _dateOnly(entry.createdAt)};

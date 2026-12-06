@@ -73,7 +73,7 @@ class FakeServer {
           if (entry.key != 'password' && entry.key != 'tentativas') entry.key: entry.value,
       };
 
-  /// Utilizador do token "Bearer token-<id>", ou null.
+  /// Utilizador do token `Bearer token-<id>`, ou null.
   Map<String, dynamic>? _sessao(http.Request request) {
     final header = request.headers['Authorization'];
     if (header == null || !header.startsWith('Bearer token-')) return null;

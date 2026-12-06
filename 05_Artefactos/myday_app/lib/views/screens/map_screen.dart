@@ -67,7 +67,7 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                 ],
               ),
-              const SimpleAttributionWidget(source: Text('OpenStreetMap')),
+              SimpleAttributionLayer.singleLink(text: 'OpenStreetMap'),
             ],
           ),
           SafeArea(

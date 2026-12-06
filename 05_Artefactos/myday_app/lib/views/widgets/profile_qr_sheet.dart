@@ -1,6 +1,6 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
@@ -27,17 +27,35 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
   String get _handle => widget.user.email.split('@').first;
   String get _profileLink => 'myday://perfil/$_handle';
 
+  /// PNG do QR com fundo branco e margem, para se ler bem em qualquer app.
+  Future<ByteData?> _qrPng() async {
+    const qrSize = 600.0;
+    const margin = 40.0;
+    const total = qrSize + 2 * margin;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..drawRect(const Rect.fromLTWH(0, 0, total, total), Paint()..color = Colors.white);
+    canvas.translate(margin, margin);
+    QrPainter(
+      data: _profileLink,
+      version: QrVersions.auto,
+      gapless: true,
+      eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: _qrColor),
+      dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _qrColor),
+    ).paint(canvas, const Size(qrSize, qrSize));
+
+    final picture = recorder.endRecording();
+    final rendered = await picture.toImage(total.toInt(), total.toInt());
+    picture.dispose();
+    final bytes = await rendered.toByteData(format: ui.ImageByteFormat.png);
+    rendered.dispose();
+    return bytes;
+  }
+
   Future<void> _share(Rect origin) async {
     setState(() => _isSharing = true);
     try {
-      final image = await QrPainter(
-        data: _profileLink,
-        version: QrVersions.auto,
-        gapless: true,
-        eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: _qrColor),
-        dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _qrColor),
-        emptyColor: Colors.white,
-      ).toImageData(600, format: ui.ImageByteFormat.png);
+      final image = await _qrPng();
       if (image == null) throw Exception('QR sem dados');
 
       await SharePlus.instance.share(

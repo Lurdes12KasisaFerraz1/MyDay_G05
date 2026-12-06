@@ -104,8 +104,8 @@ class _NotificationTile extends StatelessWidget {
   static (IconData, Color) _style(NotificationType type) {
     return switch (type) {
       NotificationType.message => (Icons.chat_bubble_outline_rounded, AppColors.link),
-      NotificationType.comment => (Icons.mode_comment_outlined, Color(0xFF5EEAD4)),
-      NotificationType.groupReminder => (Icons.groups_rounded, Color(0xFFC4B5FD)),
+      NotificationType.comment => (Icons.mode_comment_outlined, const Color(0xFF5EEAD4)),
+      NotificationType.groupReminder => (Icons.groups_rounded, const Color(0xFFC4B5FD)),
       NotificationType.challenge => (Icons.emoji_events_outlined, AppColors.gold),
       NotificationType.streak => (Icons.local_fire_department_rounded, AppColors.gold),
     };

@@ -33,13 +33,10 @@ class MyDayApi {
   final String _baseUrl;
 
   /// Token da sessão (JWT). Vai no cabeçalho Authorization de todos os pedidos.
-  String? _token;
-
-  String? get token => _token;
-  set token(String? value) => _token = value;
+  String? token;
 
   Map<String, String> get _headers => {
-        if (_token != null) 'Authorization': 'Bearer $_token',
+        if (token != null) 'Authorization': 'Bearer $token',
       };
 
   Map<String, String> get _jsonHeaders => {..._headers, 'Content-Type': 'application/json; charset=utf-8'};

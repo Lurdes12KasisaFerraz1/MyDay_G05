@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/auth_controller.dart';
+import '../../controllers/settings_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_images.dart';
 import '../../utils/app_routes.dart';
 import '../widgets/gradient_button.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, required this.authController});
+  const WelcomeScreen({super.key, required this.authController, required this.settingsController});
 
   final AuthController authController;
+  final SettingsController settingsController;
 
   void _continueAsGuest(BuildContext context) {
     authController.continueAsGuest();
@@ -39,7 +41,20 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _Logo(),
+                  Row(
+                    children: [
+                      const _Logo(),
+                      const Spacer(),
+                      // Globo com a língua atual: abre o ecrã Língua.
+                      ListenableBuilder(
+                        listenable: settingsController,
+                        builder: (context, _) => _LanguageChip(
+                          code: settingsController.language.code,
+                          onTap: () => Navigator.pushNamed(context, AppRoutes.language),
+                        ),
+                      ),
+                    ],
+                  ),
                   const Spacer(),
                   const _Headline(),
                   const SizedBox(height: 16),
@@ -96,6 +111,41 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LanguageChip extends StatelessWidget {
+  const _LanguageChip({required this.code, required this.onTap});
+
+  final String code;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Escolher a língua',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.glass,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: AppColors.glassBorder),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.language_rounded, size: 16, color: Colors.white),
+              const SizedBox(width: 6),
+              Text(code, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+              const Icon(Icons.expand_more_rounded, size: 16, color: Colors.white),
+            ],
+          ),
+        ),
       ),
     );
   }

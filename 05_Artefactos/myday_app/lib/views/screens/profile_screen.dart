@@ -5,7 +5,6 @@ import '../../controllers/diary_controller.dart';
 import '../../controllers/settings_controller.dart';
 import '../../models/user.dart';
 import '../../utils/app_colors.dart';
-import '../../utils/app_exception.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/messages.dart';
 import '../widgets/gradient_button.dart';
@@ -74,10 +73,8 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 16),
         _StatsCard(user: user),
         if (user.isAdmin) ...[
-          const SizedBox(height: 22),
-          const SectionHeader(title: 'Gestão de contas'),
-          const SizedBox(height: 12),
-          _AdminPanel(authController: authController),
+          const SizedBox(height: 16),
+          _AdminShortcut(onTap: () => Navigator.pushNamed(context, AppRoutes.admin)),
         ],
         const SizedBox(height: 22),
         const SectionHeader(title: 'Conquistas'),
@@ -93,6 +90,7 @@ class ProfileScreen extends StatelessWidget {
           listenable: settingsController,
           builder: (context, _) => _SettingsCard(
             settings: settingsController,
+            onLanguage: () => Navigator.pushNamed(context, AppRoutes.language),
             onExport: () => showNotAvailable(context, 'A exportação de dados'),
             onDeleteAccount: () => _confirmDeleteAccount(context),
           ),
@@ -215,61 +213,52 @@ class _GuestProfile extends StatelessWidget {
   }
 }
 
-/// Lista das contas, visível só para o administrador, com opção de desbloquear.
-class _AdminPanel extends StatelessWidget {
-  const _AdminPanel({required this.authController});
+/// Atalho para o ecrã de administração (só para administradores).
+class _AdminShortcut extends StatelessWidget {
+  const _AdminShortcut({required this.onTap});
 
-  final AuthController authController;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: authController,
-      builder: (context, _) => Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.surfaceBorder),
-        ),
-        child: Column(
-          children: [
-            for (final user in authController.managedUsers)
-              ListTile(
-                leading: CircleAvatar(backgroundImage: AssetImage(user.avatarPath)),
-                title: Text(
-                  user.name,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.gold),
+          ),
+          child: const Row(
+            children: [
+              Icon(Icons.admin_panel_settings_outlined, color: AppColors.gold, size: 28),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Administração',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Totais, contas bloqueadas e desafios',
+                      style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                    ),
+                  ],
                 ),
-                subtitle: Text(
-                  authController.isLocked(user) ? '${user.email} · bloqueada' : user.email,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: authController.isLocked(user) ? AppColors.error : AppColors.textMuted,
-                  ),
-                ),
-                trailing: authController.isLocked(user)
-                    ? TextButton(
-                        onPressed: () => _unlock(context, user),
-                        child: const Text(
-                          'Desbloquear',
-                          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.link),
-                        ),
-                      )
-                    : const Icon(Icons.check_circle_outline_rounded, color: AppColors.success),
               ),
-          ],
+              Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+            ],
+          ),
         ),
       ),
     );
-  }
-
-  Future<void> _unlock(BuildContext context, User user) async {
-    try {
-      await authController.unlockUser(user);
-      if (context.mounted) showMessage(context, 'A conta de ${user.firstName} foi desbloqueada.');
-    } on AppException catch (error) {
-      if (context.mounted) showErrorAlert(context, error);
-    }
   }
 }
 
@@ -408,11 +397,13 @@ class _Achievement extends StatelessWidget {
 class _SettingsCard extends StatelessWidget {
   const _SettingsCard({
     required this.settings,
+    required this.onLanguage,
     required this.onExport,
     required this.onDeleteAccount,
   });
 
   final SettingsController settings;
+  final VoidCallback onLanguage;
   final VoidCallback onExport;
   final VoidCallback onDeleteAccount;
 
@@ -445,6 +436,16 @@ class _SettingsCard extends StatelessWidget {
             value: settings.remindersEnabled,
             onChanged: settings.setReminders,
           ),
+          ListTile(
+            title: const Text(
+              'Língua',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+            ),
+            subtitle: Text(settings.language.nativeName, style: Theme.of(context).textTheme.bodySmall),
+            trailing: const Icon(Icons.language_rounded, color: AppColors.textMuted),
+            onTap: onLanguage,
+          ),
+          const Divider(height: 1, color: AppColors.surfaceBorder),
           ListTile(
             title: const Text(
               'Exportar os meus dados',

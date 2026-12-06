@@ -19,7 +19,13 @@ class CommunityScreen extends StatelessWidget {
     required this.onParticipate,
     required this.messageController,
     required this.onOpenMessages,
+    this.isGuest = false,
+    this.onCreateAccount,
   });
+
+  /// O convidado vê este separador como "Explorar", com a faixa do modo convidado.
+  final bool isGuest;
+  final VoidCallback? onCreateAccount;
 
   final CommunityController communityController;
   final VoidCallback onBack;
@@ -39,22 +45,29 @@ class CommunityScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
-                const SizedBox(width: 12),
-                const Expanded(child: ScreenTitle('Comunidade')),
+                if (!isGuest) ...[
+                  RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(child: ScreenTitle(isGuest ? 'Explorar' : 'Comunidade')),
                 // O ponto azul aparece quando há mensagens por ler.
-                ListenableBuilder(
-                  listenable: messageController,
-                  builder: (context, _) => RoundIconButton(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    tooltip: 'Mensagens',
-                    showBadge: messageController.unreadCount > 0,
-                    onPressed: onOpenMessages,
+                if (!isGuest)
+                  ListenableBuilder(
+                    listenable: messageController,
+                    builder: (context, _) => RoundIconButton(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      tooltip: 'Mensagens',
+                      showBadge: messageController.unreadCount > 0,
+                      onPressed: onOpenMessages,
+                    ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 16),
+            if (isGuest) ...[
+              _GuestBanner(onCreateAccount: onCreateAccount),
+              const SizedBox(height: 14),
+            ],
             TextField(
               onChanged: communityController.search,
               style: const TextStyle(color: Colors.white),
@@ -103,6 +116,53 @@ class CommunityScreen extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Faixa do modo convidado (ecrã 04b do mockup).
+class _GuestBanner extends StatelessWidget {
+  const _GuestBanner({required this.onCreateAccount});
+
+  final VoidCallback? onCreateAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      decoration: BoxDecoration(
+        color: const Color(0x1FF2B33D),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x59F2B33D)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.person_outline_rounded, color: Color(0xFFF2B33D)),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Estás como convidado',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                ),
+                SizedBox(height: 2),
+                Text('Só vês conteúdo público.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+          FilledButton(
+            onPressed: onCreateAccount,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+            ),
+            child: const Text('Criar conta', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -17,18 +17,22 @@ class BottomNavBar extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     this.onCreateEntry,
+    this.isGuest = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final VoidCallback? onCreateEntry;
 
-  static const List<_NavItem> _items = [
-    _NavItem('Diário', Icons.menu_book_rounded),
-    _NavItem('Projetos', Icons.folder_outlined),
-    _NavItem('Comunidade', Icons.groups_outlined),
-    _NavItem('Perfil', Icons.person_outline_rounded),
-  ];
+  /// O convidado vê "Explorar" no lugar de "Comunidade".
+  final bool isGuest;
+
+  List<_NavItem> get _items => [
+        const _NavItem('Diário', Icons.menu_book_rounded),
+        const _NavItem('Projetos', Icons.folder_outlined),
+        isGuest ? const _NavItem('Explorar', Icons.explore_outlined) : const _NavItem('Comunidade', Icons.groups_outlined),
+        const _NavItem('Perfil', Icons.person_outline_rounded),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -44,10 +48,10 @@ class BottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              for (var i = 0; i < _items.length; i++) ...[
+              for (final (i, item) in _items.indexed) ...[
                 if (i == 2 && onCreateEntry != null) _CreateButton(onPressed: onCreateEntry!),
                 _NavButton(
-                  item: _items[i],
+                  item: item,
                   isActive: i == currentIndex,
                   onTap: () => onTap(i),
                 ),

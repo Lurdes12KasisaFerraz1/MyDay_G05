@@ -13,6 +13,7 @@ class User {
     this.followers = 0,
     this.following = 0,
     this.role = UserRole.student,
+    this.createdAt,
   });
 
   /// uti_id na base de dados (null nos utilizadores de exemplo e no convidado).
@@ -24,6 +25,9 @@ class User {
   final String course;
   final String avatarPath;
   final UserRole role;
+
+  /// Data em que a conta foi criada (uti_dt_criacao).
+  final DateTime? createdAt;
   int entriesCount;
   int followers;
   int following;

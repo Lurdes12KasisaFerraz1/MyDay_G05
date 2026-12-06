@@ -42,6 +42,17 @@ class DateFormatter {
     return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
   }
 
+  /// Exemplo: "28 set".
+  static String dayMonth(DateTime date) => '${date.day} ${_months[date.month - 1].substring(0, 3)}';
+
+  /// Exemplo: "1–31 dez" ou "28 nov – 5 dez".
+  static String range(DateTime start, DateTime end) {
+    if (start.month == end.month && start.year == end.year) {
+      return '${start.day}–${end.day} ${_months[end.month - 1].substring(0, 3)}';
+    }
+    return '${dayMonth(start)} – ${dayMonth(end)}';
+  }
+
   /// Exemplo: "Novembro 2026".
   static String monthYear(DateTime date) {
     final month = _months[date.month - 1];

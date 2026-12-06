@@ -59,6 +59,9 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `d
 | GET | `/auth/eu` 🔒 | Dados de quem tem a sessão | 200, 401 |
 | GET | `/utilizadores` 🔒 | Lista das contas com `bloqueado` (só administradores) | 200, 401, 403 |
 | PATCH | `/utilizadores/:id/desbloquear` 🔒 | Põe `uti_tentativas` a 0 (só administradores) | 204, 403, 404 |
+| GET | `/admin/resumo` 🔒 | Totais de utilizadores, projetos e notas (só administradores) | 200, 401, 403 |
+| GET | `/desafios` | Lista os desafios, com o criador e o estado (`agendado`, `ativo`, `terminado`) | 200 |
+| POST | `/desafios` 🔒 | Cria um desafio (`titulo`, `descricao`, `inicio` e `fim` em AAAA-MM-DD; só administradores) | 201, 400, 401, 403 |
 | GET | `/projetos` | Lista os projetos, com dono e disciplina | 200 |
 | POST | `/projetos` 🔒 | Cria um projeto de quem tem a sessão (`nome`, `descricao`, `visibilidade`, `disciplinaId` opcional) | 201, 400, 401 |
 | GET | `/disciplinas` | Lista as disciplinas (para escolher ao criar um projeto) | 200 |

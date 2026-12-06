@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'controllers/admin_controller.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/community_controller.dart';
 import 'controllers/diary_controller.dart';
@@ -17,12 +18,14 @@ import 'services/location_service.dart';
 import 'services/verification_service.dart';
 import 'utils/app_routes.dart';
 import 'utils/app_theme.dart';
+import 'views/screens/admin_screen.dart';
 import 'views/screens/calendar_screen.dart';
 import 'views/screens/chat_screen.dart';
 import 'views/screens/entry_detail_screen.dart';
 import 'views/screens/forgot_password_screen.dart';
 import 'views/screens/group_detail_screen.dart';
 import 'views/screens/groups_screen.dart';
+import 'views/screens/language_screen.dart';
 import 'views/screens/login_screen.dart';
 import 'views/screens/main_screen.dart';
 import 'views/screens/map_screen.dart';
@@ -49,6 +52,7 @@ class _MyDayAppState extends State<MyDayApp> {
   final MyDayApi _api = MyDayApi();
 
   late final AuthController _authController = AuthController(_dataService, VerificationService(), _api);
+  late final AdminController _adminController = AdminController(_api, _authController);
   late final ProjectController _projectController = ProjectController(_dataService, _api);
   late final DiaryController _diaryController = DiaryController(_api, LocationService(), _projectController);
   late final CommunityController _communityController = CommunityController(_dataService);
@@ -69,13 +73,17 @@ class _MyDayAppState extends State<MyDayApp> {
   }
 
   /// Os projetos e o diário precisam de saber quem entrou (o dono dos projetos).
-  void _onAuthChanged() => _projectController.setUser(_authController.currentUser);
+  void _onAuthChanged() {
+    _projectController.setUser(_authController.currentUser);
+    if (!_authController.isLoggedIn) _adminController.clear();
+  }
 
   @override
   void dispose() {
     _authController.removeListener(_onAuthChanged);
     // Primeiro o das notificações, porque está a ouvir os outros controladores.
     _notificationController.dispose();
+    _adminController.dispose();
     _authController.dispose();
     _diaryController.dispose();
     _projectController.dispose();
@@ -98,7 +106,9 @@ class _MyDayAppState extends State<MyDayApp> {
 
   Route<void> _onGenerateRoute(RouteSettings settings) {
     final Widget page = switch (settings.name) {
-      AppRoutes.welcome => WelcomeScreen(authController: _authController),
+      AppRoutes.welcome => WelcomeScreen(authController: _authController, settingsController: _settingsController),
+      AppRoutes.language => LanguageScreen(settingsController: _settingsController),
+      AppRoutes.admin => AdminScreen(adminController: _adminController, authController: _authController),
       AppRoutes.login => LoginScreen(authController: _authController),
       AppRoutes.signup => SignupScreen(authController: _authController),
       AppRoutes.verifyCode => VerifyCodeScreen(authController: _authController),

@@ -47,6 +47,20 @@ Authorization: Bearer {{admin.response.body.token}}
 PATCH http://localhost:3000/utilizadores/1/desbloquear
 Authorization: Bearer {{admin.response.body.token}}
 
+### Administrador: totais
+GET http://localhost:3000/admin/resumo
+Authorization: Bearer {{admin.response.body.token}}
+
+### Desafios
+GET http://localhost:3000/desafios
+
+### Administrador: criar desafio
+POST http://localhost:3000/desafios
+Content-Type: application/json
+Authorization: Bearer {{admin.response.body.token}}
+
+{ "titulo": "Janeiro de revisões", "descricao": "Uma nota por dia", "inicio": "2027-01-04", "fim": "2027-01-31" }
+
 ### ---------- Projetos (a Carla é dona do projeto 1) ----------
 
 ### Projetos

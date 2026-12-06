@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 
 const db = require('./config/db');
+const adminRoutes = require('./routes/adminRoutes');
+const desafioRoutes = require('./routes/desafioRoutes');
 const authRoutes = require('./routes/authRoutes');
 const disciplinaRoutes = require('./routes/disciplinaRoutes');
 const notaRoutes = require('./routes/notaRoutes');
@@ -30,6 +32,8 @@ app.use('/disciplinas', disciplinaRoutes);
 app.use('/projetos', projetoRoutes);
 app.use('/notas', notaRoutes);
 app.use('/utilizadores', utilizadorRoutes);
+app.use('/admin', adminRoutes);
+app.use('/desafios', desafioRoutes);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);

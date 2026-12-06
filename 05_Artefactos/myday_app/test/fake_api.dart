@@ -42,6 +42,17 @@ class FakeServer {
     {'id': 2, 'nome': 'Bases de Dados', 'area': 'Informática'},
   ];
   final List<Map<String, dynamic>> _notas = [];
+  final List<Map<String, dynamic>> _desafios = [
+    {
+      'id': 1,
+      'titulo': 'Dezembro produtivo',
+      'descricao': 'Registar três notas por semana',
+      'inicio': '2026-12-01',
+      'fim': '2026-12-31',
+      'criador': 'Rodrigo Rodrigues',
+      'estado': 'ativo',
+    },
+  ];
   int _nextNota = 1;
 
   /// Contas da "base de dados". Os dois primeiros emails também existem nos
@@ -113,6 +124,25 @@ class FakeServer {
       };
       utilizadores.add(u);
       return _json({'token': 'token-${u['id']}', 'utilizador': _publico(u)}, 201);
+    }
+    if (path == '/admin/resumo') {
+      if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode fazer isto.'}, 403);
+      return _json({'utilizadores': utilizadores.length, 'projetos': _projetos.length, 'notas': _notas.length});
+    }
+    if (path == '/desafios' && request.method == 'GET') return _json(_desafios);
+    if (path == '/desafios' && request.method == 'POST') {
+      if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode fazer isto.'}, 403);
+      final desafio = {
+        'id': _desafios.length + 1,
+        'titulo': body!['titulo'],
+        'descricao': body['descricao'],
+        'inicio': body['inicio'],
+        'fim': body['fim'],
+        'criador': sessao!['nome'],
+        'estado': 'agendado',
+      };
+      _desafios.insert(0, desafio);
+      return _json(desafio, 201);
     }
     if (segments.isNotEmpty && segments.first == 'utilizadores') {
       if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);

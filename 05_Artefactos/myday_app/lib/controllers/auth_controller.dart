@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
@@ -60,7 +58,6 @@ class AuthController extends ChangeNotifier {
 
   User? _currentUser;
   PendingVerification? _pending;
-  List<User> _managedUsers = [];
 
   User? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
@@ -152,8 +149,6 @@ class AuthController extends ChangeNotifier {
     _currentUser = user;
     _pending = null;
     notifyListeners();
-    // A lista de contas do administrador carrega em segundo plano.
-    if (user.isAdmin) unawaited(loadManagedUsers());
   }
 
   void requestPasswordReset(String email) {
@@ -204,38 +199,10 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Contas que o administrador pode gerir (todas exceto a dele), vindas da
-  /// base de dados.
-  List<User> get managedUsers => List.unmodifiable(_managedUsers);
-
-  Future<void> loadManagedUsers() async {
-    if (!(_currentUser?.isAdmin ?? false)) return;
-    try {
-      final users = await _api.fetchUsers();
-      _managedUsers = users.where((user) => user.id != _currentUser?.id).toList();
-    } on AppException {
-      _managedUsers = [];
-    }
-    notifyListeners();
-  }
-
-  bool isLocked(User user) => user.failedLoginAttempts >= maxLoginAttempts;
-
-  Future<void> unlockUser(User user) async {
-    final id = user.id;
-    if (!(_currentUser?.isAdmin ?? false) || id == null) {
-      throw const AppException('Só o administrador pode desbloquear contas.', title: 'Sem permissão');
-    }
-    await _api.unlockUser(id);
-    user.failedLoginAttempts = 0;
-    notifyListeners();
-  }
-
   void logout() {
     _api.token = null;
     _currentUser = null;
     _pending = null;
-    _managedUsers = [];
     notifyListeners();
   }
 

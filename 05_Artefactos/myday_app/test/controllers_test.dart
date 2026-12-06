@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:myday_app/controllers/admin_controller.dart';
 import 'package:myday_app/controllers/auth_controller.dart';
 import 'package:myday_app/controllers/diary_controller.dart';
 import 'package:myday_app/controllers/message_controller.dart';
 import 'package:myday_app/controllers/notification_controller.dart';
 import 'package:myday_app/controllers/project_controller.dart';
 import 'package:myday_app/models/app_notification.dart';
+import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/enums.dart';
 import 'package:myday_app/models/project.dart';
 import 'package:myday_app/services/data_service.dart';
@@ -122,29 +124,53 @@ void main() {
       expect(auth.pendingVerification, isNull);
     });
 
-    test('o administrador desbloqueia uma conta bloqueada', () async {
+    test('o administrador vê os totais e desbloqueia uma conta bloqueada', () async {
       final server = FakeServer();
       final student = _newAuth(server);
       for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
         await expectLater(student.startLogin(_email, 'errada'), throwsA(isA<AppException>()));
       }
 
-      final admin = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
-      await admin.loadManagedUsers();
-      final rodrigo = admin.managedUsers.firstWhere((user) => user.email == _email);
-      expect(admin.isLocked(rodrigo), isTrue);
+      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final admin = AdminController(server.api, auth);
+      await admin.load();
+
+      expect(admin.status, LoadStatus.success);
+      expect(admin.summary?.users, 3);
+      expect(admin.users.any((user) => user.isAdmin), isFalse, reason: 'a própria conta não aparece');
+      final rodrigo = admin.lockedUsers.single;
+      expect(rodrigo.email, _email);
 
       await admin.unlockUser(rodrigo);
-      expect(admin.isLocked(rodrigo), isFalse);
+      expect(admin.lockedUsers, isEmpty);
       await student.startLogin(_email, _password);
       expect(student.pendingVerification?.purpose, VerificationPurpose.login);
     });
 
-    test('um estudante não pode desbloquear contas', () async {
-      final auth = await _loggedIn(FakeServer());
+    test('o administrador cria desafios; um estudante não', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final admin = AdminController(server.api, auth);
+      await admin.load();
+      expect(admin.challenges.first.status, ChallengeStatus.active);
 
-      expect(auth.managedUsers, isEmpty);
-      await expectLater(auth.unlockUser(auth.currentUser!), throwsA(isA<AppException>()));
+      await admin.createChallenge(
+        title: 'Janeiro de revisões',
+        description: 'Uma nota por dia',
+        start: DateTime(2027, 1, 4),
+        end: DateTime(2027, 1, 31),
+      );
+      expect(admin.challenges.first.title, 'Janeiro de revisões');
+      expect(admin.challenges.first.creator, 'Admin MyDay');
+
+      final studentAuth = await _loggedIn(FakeServer());
+      final notAdmin = AdminController(server.api, studentAuth);
+      await notAdmin.load();
+      expect(notAdmin.status, LoadStatus.error);
+      await expectLater(
+        notAdmin.createChallenge(title: 'x', description: '', start: DateTime(2027), end: DateTime(2027)),
+        throwsA(isA<AppException>()),
+      );
     });
   });
 

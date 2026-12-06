@@ -25,13 +25,15 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 | Mensagens (lista de conversas) | `lib/views/screens/messages_screen.dart` |
 | Chat | `lib/views/screens/chat_screen.dart` |
 | Projetos | `lib/views/screens/projects_screen.dart` |
-| Comunidade | `lib/views/screens/community_screen.dart` |
+| Comunidade (para o convidado: *Explorar*) | `lib/views/screens/community_screen.dart` |
 | Perfil | `lib/views/screens/profile_screen.dart` |
+| Língua | `lib/views/screens/language_screen.dart` |
+| Administração | `lib/views/screens/admin_screen.dart` |
 
 ## Segurança e validação
 
 - **Login na base de dados:** o email e a palavra-passe são confirmados pela API na tabela `utilizador` (palavras-passe com bcrypt). A API devolve um token de sessão, que a app envia em todos os pedidos.
-- **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). Um administrador desbloqueia-a no Perfil → *Gestão de contas*.
+- **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). Um administrador desbloqueia-a em Perfil → *Administração*.
 - **Confirmação do registo:** a conta só é criada depois de introduzir o código de 6 dígitos enviado por email ou SMS (à escolha).
 - **Login com 2 fatores:** depois da palavra-passe é pedido um código enviado por email; pode ser reenviado ou pedido por SMS.
 - **Recuperar palavra-passe:** email → código → nova palavra-passe.
@@ -53,7 +55,7 @@ Os **projetos**, as **disciplinas** e os **registos** (notas) vêm da base de da
 | Apagar (caixote no detalhe, com confirmação) | `DELETE /notas/:id` |
 | Criar projeto | `POST /projetos` |
 | Entrar / criar conta | `POST /auth/login`, `POST /auth/registo` |
-| Gestão de contas (administrador) | `GET /utilizadores`, `PATCH /utilizadores/:id/desbloquear` |
+| Administração | `GET /admin/resumo`, `GET /utilizadores`, `PATCH /utilizadores/:id/desbloquear`, `GET /desafios`, `POST /desafios` |
 
 O **Diário** mostra só os registos dos projetos de quem entrou, e só nesses projetos se podem criar, editar ou apagar registos (o administrador pode alterar todos). Os projetos dos outros continuam visíveis em *Projetos*.
 
@@ -158,10 +160,11 @@ Contas (da base de dados, com a API a correr). Todas usam a palavra-passe `myday
 | Estudante | diogomartins@myday.pt | Conta nova, sem projetos: criar o primeiro projeto e registos |
 | Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina* com 5 registos |
 | Estudante | carlasebastiao@myday.pt | Projeto *Preparação para o teste de BD* |
-| Administradora | lurdesferraz@myday.pt | *Gestão de contas* no Perfil |
+| Administradora | lurdesferraz@myday.pt | Cartão *Administração* no Perfil |
 
-- **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Pode ver a app, mas para guardar registos, comentar ou favoritar é convidado a criar conta.
-- **Administrador:** no Perfil aparece *Gestão de contas*, com a lista de contas e o botão *Desbloquear* para as que foram bloqueadas.
+- **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Abre o separador *Explorar*, com a faixa *Estás como convidado*. Diário, Projetos, Perfil e o botão + pedem para criar conta.
+- **Administrador:** no Perfil aparece o cartão *Administração*, que abre o ecrã com os totais da base de dados, as contas bloqueadas (botão *Desbloquear*), os desafios (botão *Novo*) e os utilizadores recentes.
+- **Língua:** no Perfil (*Língua*) ou no globo das Boas-vindas. A escolha fica guardada, mas por agora a app só está traduzida em português de Portugal.
 
 As contas, os registos e os projetos ficam na base de dados. Os grupos, as mensagens e a comunidade ainda são dados de exemplo em memória e voltam ao estado inicial sempre que a app é reiniciada.
 

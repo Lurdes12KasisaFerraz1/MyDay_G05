@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../models/challenge.dart';
 import '../models/comment.dart';
 import '../models/discipline.dart';
 import '../models/entry.dart';
@@ -85,6 +86,34 @@ class MyDayApi {
 
   Future<void> unlockUser(int id) async {
     await _send(() => _client.patch(_uri('/utilizadores/$id/desbloquear'), headers: _headers));
+  }
+
+  // ---------- Administração e desafios ----------
+
+  Future<AdminSummary> fetchAdminSummary() async {
+    final data = await _send(() => _client.get(_uri('/admin/resumo'), headers: _headers)) as Map<String, dynamic>;
+    return AdminSummary(
+      users: data['utilizadores'] as int,
+      projects: data['projetos'] as int,
+      entries: data['notas'] as int,
+    );
+  }
+
+  Future<List<Challenge>> fetchChallenges() async {
+    final data = await _send(() => _client.get(_uri('/desafios'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => _challengeFromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  Future<Challenge> createChallenge({
+    required String title,
+    required String description,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    String day(DateTime date) => date.toIso8601String().substring(0, 10);
+    final body = jsonEncode({'titulo': title, 'descricao': description, 'inicio': day(start), 'fim': day(end)});
+    final data = await _send(() => _client.post(_uri('/desafios'), headers: _jsonHeaders, body: body));
+    return _challengeFromJson(data as Map<String, dynamic>);
   }
 
   // ---------- Notas (registos) ----------
@@ -217,6 +246,18 @@ class MyDayApi {
     );
   }
 
+  Challenge _challengeFromJson(Map<String, dynamic> json) {
+    return Challenge(
+      id: json['id'] as int,
+      title: json['titulo'] as String,
+      description: json['descricao'] as String? ?? '',
+      start: DateTime.parse(json['inicio'] as String),
+      end: DateTime.parse(json['fim'] as String),
+      creator: json['criador'] as String? ?? 'Administrador',
+      status: ChallengeStatus.fromApi(json['estado'] as String?),
+    );
+  }
+
   User _userFromJson(Map<String, dynamic> json) {
     final name = json['nome'] as String;
     final course = [json['curso'], json['instituicao']].whereType<String>().join(' · ');
@@ -228,6 +269,7 @@ class MyDayApi {
       // As fotos (uti_foto) ainda não são servidas pela API.
       avatarPath: AppImages.avatarFor(name),
       role: json['admin'] == true ? UserRole.admin : UserRole.student,
+      createdAt: DateTime.tryParse(json['dataCriacao'] as String? ?? ''),
     );
   }
 

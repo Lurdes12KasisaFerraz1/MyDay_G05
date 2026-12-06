@@ -45,8 +45,14 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   static const int _diaryTab = 0;
+  static const int _communityTab = 2;
 
-  late int _currentTab = widget.initialTab;
+  bool get _isGuest => widget.authController.isGuest;
+
+  /// O convidado começa (e fica) no separador Explorar.
+  int get _homeTab => _isGuest ? _communityTab : _diaryTab;
+
+  late int _currentTab = _isGuest ? _communityTab : widget.initialTab;
 
   @override
   void initState() {
@@ -78,13 +84,23 @@ class _MainScreenState extends State<MainScreen> {
     Navigator.pushNamed(context, AppRoutes.messages);
   }
 
-  void _backToDiary() => setState(() => _currentTab = _diaryTab);
+  void _backToDiary() => setState(() => _currentTab = _homeTab);
+
+  /// O convidado só pode usar o Explorar: os outros separadores pedem conta.
+  Future<void> _selectTab(int index) async {
+    if (_isGuest && index != _communityTab) {
+      const actions = ['ter o teu diário', 'criar projetos', '', 'ter perfil'];
+      await ensureAccount(context, widget.authController, actions[index]);
+      return;
+    }
+    setState(() => _currentTab = index);
+  }
 
   @override
   Widget build(BuildContext context) {
     // O botão "voltar" do sistema regressa primeiro ao Diário antes de sair.
     return PopScope(
-      canPop: _currentTab == _diaryTab,
+      canPop: _currentTab == _homeTab,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _backToDiary();
       },
@@ -112,6 +128,8 @@ class _MainScreenState extends State<MainScreen> {
                 onNewProject: _openNewProject,
               ),
               CommunityScreen(
+                isGuest: _isGuest,
+                onCreateAccount: () => Navigator.pushNamed(context, AppRoutes.signup),
                 communityController: widget.communityController,
                 onBack: _backToDiary,
                 onParticipate: _openNewEntry,
@@ -130,8 +148,10 @@ class _MainScreenState extends State<MainScreen> {
       ),
       bottomNavigationBar: BottomNavBar(
         currentIndex: _currentTab,
-        onTap: (index) => setState(() => _currentTab = index),
-        onCreateEntry: _currentTab == _diaryTab ? _openNewEntry : null,
+        isGuest: _isGuest,
+        onTap: _selectTab,
+        // Como no mockup, o "+" está sempre na barra.
+        onCreateEntry: _openNewEntry,
       ),
     );
   }

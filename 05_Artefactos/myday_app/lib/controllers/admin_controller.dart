@@ -3,12 +3,13 @@ import 'package:flutter/foundation.dart';
 import '../data/myday_api.dart';
 import '../models/challenge.dart';
 import '../models/enums.dart';
+import '../models/post.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
 import 'auth_controller.dart';
 
-/// Ecrã de administração: totais da base de dados, contas bloqueadas,
-/// desafios e utilizadores recentes. Tudo vem da API.
+/// Área do administrador: totais da base de dados, contas (bloquear e
+/// desbloquear), desafios e moderação das publicações. Tudo vem da API.
 class AdminController extends ChangeNotifier {
   AdminController(this._api, this._authController);
 
@@ -18,6 +19,8 @@ class AdminController extends ChangeNotifier {
   AdminSummary? _summary;
   List<User> _users = [];
   List<Challenge> _challenges = [];
+  List<Post> _posts = [];
+  String _search = '';
   LoadStatus _status = LoadStatus.idle;
   String? _errorMessage;
 
@@ -25,6 +28,24 @@ class AdminController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   AdminSummary? get summary => _summary;
   List<Challenge> get challenges => List.unmodifiable(_challenges);
+
+  /// Publicações recentes (públicas e "só amigos") para moderar.
+  List<Post> get posts => List.unmodifiable(_posts);
+
+  String get searchText => _search;
+
+  void search(String text) {
+    _search = text.trim().toLowerCase();
+    notifyListeners();
+  }
+
+  /// Contas pela pesquisa (nome, email ou curso), as mais recentes primeiro.
+  List<User> get filteredUsers {
+    if (_search.isEmpty) return recentUsers;
+    return recentUsers
+        .where((user) => '${user.name} ${user.email} ${user.course}'.toLowerCase().contains(_search))
+        .toList();
+  }
 
   /// Todas as contas exceto a de quem está a administrar.
   List<User> get users {
@@ -58,6 +79,7 @@ class AdminController extends ChangeNotifier {
       _summary = await _api.fetchAdminSummary();
       _users = await _api.fetchUsers();
       _challenges = await _api.fetchChallenges();
+      _posts = await _api.fetchAdminPosts();
       _status = LoadStatus.success;
     } on AppException catch (error) {
       _errorMessage = error.message;
@@ -72,6 +94,36 @@ class AdminController extends ChangeNotifier {
     if (id == null) throw const AppException('Esta conta não existe na base de dados.');
     await _api.unlockUser(id);
     user.failedLoginAttempts = 0;
+    await _refreshSummary();
+  }
+
+  /// Bloqueia uma conta (a pessoa deixa de conseguir entrar até ser desbloqueada).
+  Future<void> blockUser(User user) async {
+    _requireAdmin();
+    final id = user.id;
+    if (id == null) throw const AppException('Esta conta não existe na base de dados.');
+    if (user.isAdmin) {
+      throw const AppException('Não é possível bloquear um administrador.', title: 'Sem permissão');
+    }
+    await _api.blockUser(id);
+    user.failedLoginAttempts = AuthController.maxLoginAttempts;
+    await _refreshSummary();
+  }
+
+  /// Remove uma publicação que não cumpre as regras (apaga a nota).
+  Future<void> removePost(Post post) async {
+    _requireAdmin();
+    await _api.deleteEntry('${post.id}');
+    _posts = _posts.where((item) => item.id != post.id).toList();
+    await _refreshSummary();
+  }
+
+  Future<void> _refreshSummary() async {
+    try {
+      _summary = await _api.fetchAdminSummary();
+    } on AppException {
+      // Os totais ficam como estavam.
+    }
     notifyListeners();
   }
 
@@ -104,6 +156,8 @@ class AdminController extends ChangeNotifier {
     _summary = null;
     _users = [];
     _challenges = [];
+    _posts = [];
+    _search = '';
     _status = LoadStatus.idle;
     notifyListeners();
   }

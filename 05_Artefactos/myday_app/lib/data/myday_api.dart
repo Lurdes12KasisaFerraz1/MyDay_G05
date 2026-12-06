@@ -88,6 +88,10 @@ class MyDayApi {
     await _send(() => _client.patch(_uri('/utilizadores/$id/desbloquear'), headers: _headers));
   }
 
+  Future<void> blockUser(int id) async {
+    await _send(() => _client.patch(_uri('/utilizadores/$id/bloquear'), headers: _headers));
+  }
+
   // ---------- Administração e desafios ----------
 
   Future<AdminSummary> fetchAdminSummary() async {
@@ -96,7 +100,15 @@ class MyDayApi {
       users: data['utilizadores'] as int,
       projects: data['projetos'] as int,
       entries: data['notas'] as int,
+      blocked: data['bloqueadas'] as int? ?? 0,
+      activeChallenges: data['desafiosAtivos'] as int? ?? 0,
     );
+  }
+
+  /// Publicações recentes de toda a app, para o administrador moderar.
+  Future<List<Post>> fetchAdminPosts() async {
+    final data = await _send(() => _client.get(_uri('/admin/publicacoes'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => _postFromJson(json as Map<String, dynamic>)).toList();
   }
 
   Future<List<Challenge>> fetchChallenges() async {
@@ -376,6 +388,7 @@ class MyDayApi {
       end: DateTime.parse(json['fim'] as String),
       creator: json['criador'] as String? ?? 'Administrador',
       status: ChallengeStatus.fromApi(json['estado'] as String?),
+      participants: json['participantes'] as int? ?? 0,
     );
   }
 

@@ -5,7 +5,9 @@ async function resumo() {
   const [rows] = await db.query(
     `select (select count(*) from utilizador) as utilizadores,
             (select count(*) from projeto) as projetos,
-            (select count(*) from nota) as notas`,
+            (select count(*) from nota) as notas,
+            (select count(*) from utilizador where uti_tentativas >= 3) as bloqueadas,
+            (select count(*) from desafio where curdate() between des_dt_inicio and des_dt_fim) as desafios_ativos`,
   );
   return rows[0];
 }
@@ -16,7 +18,8 @@ async function desafios() {
     `select des_id, des_titulo, des_descricao, des_dt_inicio, des_dt_fim, uti_name as criador,
             case when curdate() < des_dt_inicio then 'agendado'
                  when curdate() > des_dt_fim then 'terminado'
-                 else 'ativo' end as estado
+                 else 'ativo' end as estado,
+            (select count(*) from utilizador_desafio where ude_des_id = des_id) as participantes
        from desafio, admin, utilizador
       where des_adm_id = adm_id and adm_uti_id = uti_id
       order by des_dt_inicio desc`,
@@ -68,4 +71,18 @@ async function participar(desafioId, utilizadorId) {
   );
 }
 
-module.exports = { resumo, desafios, adminIdDe, criarDesafio, desafioAtual, desafioExiste, participar };
+// Publicações mais recentes de toda a app (para o administrador moderar).
+async function publicacoesRecentes() {
+  const [rows] = await db.query(
+    `select nta_id, nta_titulo, nta_texto, nta_visibilidade, nta_dt_nota, prj_name as projeto,
+            uti_id, uti_name, uti_foto, uti_curso, uti_instituicao,
+            (select count(*) from comentario where com_nta_id = nta_id) as num_comentarios
+       from nota, projeto, utilizador
+      where nta_prj_id = prj_id and prj_uti_id = uti_id and nta_visibilidade <> 'privado'
+      order by nta_dt_nota desc
+      limit 20`,
+  );
+  return rows;
+}
+
+module.exports = { publicacoesRecentes, resumo, desafios, adminIdDe, criarDesafio, desafioAtual, desafioExiste, participar };

@@ -51,6 +51,7 @@ class FakeServer {
       'fim': '2026-12-31',
       'criador': 'Rodrigo Rodrigues',
       'estado': 'ativo',
+      'participantes': 4,
     },
   ];
   int _nextNota = 1;
@@ -235,7 +236,17 @@ class FakeServer {
     }
     if (path == '/admin/resumo') {
       if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode fazer isto.'}, 403);
-      return _json({'utilizadores': utilizadores.length, 'projetos': _projetos.length, 'notas': _notas.length});
+      return _json({
+        'utilizadores': utilizadores.length,
+        'projetos': _projetos.length,
+        'notas': _notas.length,
+        'bloqueadas': utilizadores.where((u) => (u['tentativas'] as int) >= 3).length,
+        'desafiosAtivos': 1,
+      });
+    }
+    if (path == '/admin/publicacoes') {
+      if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode fazer isto.'}, 403);
+      return _json(_publicacoes);
     }
     if (path == '/desafios' && request.method == 'GET') return _json(_desafios);
     if (path == '/desafios' && request.method == 'POST') {
@@ -259,7 +270,12 @@ class FakeServer {
         return _json([for (final u in utilizadores) {..._publico(u), 'bloqueado': (u['tentativas'] as int) >= 3}]);
       }
       final u = utilizadores.firstWhere((x) => x['id'] == int.parse(segments[1]));
-      u['tentativas'] = 0;
+      if (segments[2] == 'bloquear') {
+        if (u['admin'] == true) return _json({'erro': 'Não é possível bloquear um administrador.'}, 400);
+        u['tentativas'] = 3;
+      } else {
+        u['tentativas'] = 0;
+      }
       return http.Response('', 204);
     }
 
@@ -446,6 +462,11 @@ class FakeServer {
       final publicacao = _publicacoes.where((p) => p['id'] == id).firstOrNull;
       if (publicacao != null && request.method == 'GET') {
         return _json({'comentarios': <Map<String, dynamic>>[], ...publicacao});
+      }
+      if (publicacao != null && request.method == 'DELETE') {
+        if (sessao?['admin'] != true) return _json({'erro': 'Só podes alterar registos dos teus projetos.'}, 403);
+        _publicacoes.remove(publicacao);
+        return http.Response('', 204);
       }
       final index = _notas.indexWhere((n) => n['id'] == id);
       if (index == -1) return _json({'erro': 'Nota não encontrada.'}, 404);

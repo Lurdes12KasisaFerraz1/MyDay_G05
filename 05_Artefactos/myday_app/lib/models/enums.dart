@@ -86,17 +86,6 @@ enum GroupRole {
   final String label;
 }
 
-enum VerificationChannel {
-  email('email'),
-  sms('SMS');
-
-  const VerificationChannel(this.label);
-
-  final String label;
-}
-
-enum VerificationPurpose { signup, login, passwordReset }
-
 enum ImageCategory {
   mathematics('Matemática'),
   databases('Bases de Dados'),

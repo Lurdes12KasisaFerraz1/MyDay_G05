@@ -1,5 +1,6 @@
 const adminModel = require('../models/adminModel');
 const { ErroApi } = require('../middleware/erros');
+const { pessoaJson } = require('../utils/pessoas');
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -16,6 +17,7 @@ function desafioJson(d) {
     fim: d.des_dt_fim,
     criador: d.criador,
     estado: d.estado,
+    participantes: Number(d.participantes ?? 0),
     ...(d.participo === undefined ? {} : { participo: Boolean(d.participo) }),
   };
 }
@@ -23,7 +25,14 @@ function desafioJson(d) {
 async function resumo(req, res, next) {
   try {
     exigirAdmin(req);
-    res.json(await adminModel.resumo());
+    const r = await adminModel.resumo();
+    res.json({
+      utilizadores: Number(r.utilizadores),
+      projetos: Number(r.projetos),
+      notas: Number(r.notas),
+      bloqueadas: Number(r.bloqueadas),
+      desafiosAtivos: Number(r.desafios_ativos),
+    });
   } catch (error) {
     next(error);
   }
@@ -86,4 +95,24 @@ async function participar(req, res, next) {
   }
 }
 
-module.exports = { resumo, listarDesafios, criarDesafio, desafioAtual, participar };
+// Publicações recentes de toda a app, para o administrador moderar.
+async function publicacoes(req, res, next) {
+  try {
+    exigirAdmin(req);
+    const lista = await adminModel.publicacoesRecentes();
+    res.json(lista.map((n) => ({
+      id: n.nta_id,
+      titulo: n.nta_titulo,
+      texto: n.nta_texto ?? '',
+      visibilidade: n.nta_visibilidade,
+      data: n.nta_dt_nota,
+      projeto: n.projeto,
+      numComentarios: Number(n.num_comentarios),
+      autor: pessoaJson(n),
+    })));
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { publicacoes, resumo, listarDesafios, criarDesafio, desafioAtual, participar };

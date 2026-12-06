@@ -13,7 +13,6 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 | Diário | `lib/views/screens/diary_screen.dart` |
 | Novo registo | `lib/views/screens/new_entry_screen.dart` |
 | Detalhe do registo | `lib/views/screens/entry_detail_screen.dart` |
-| Código de confirmação / 2 fatores | `lib/views/screens/verify_code_screen.dart` |
 | Recuperar palavra-passe | `lib/views/screens/forgot_password_screen.dart` |
 | Detalhe do projeto | `lib/views/screens/project_detail_screen.dart` |
 | Mapa | `lib/views/screens/map_screen.dart` |
@@ -28,19 +27,17 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 | Comunidade (para o convidado: *Explorar*) | `lib/views/screens/community_screen.dart` |
 | Perfil | `lib/views/screens/profile_screen.dart` |
 | Língua | `lib/views/screens/language_screen.dart` |
-| Administração | `lib/views/screens/admin_screen.dart` |
+| Administração (o ecrã principal do administrador) | `lib/views/screens/admin_screen.dart` |
 
 ## Segurança e validação
 
 - **Login na base de dados:** o email e a palavra-passe são confirmados pela API na tabela `utilizador` (palavras-passe com bcrypt). A API devolve um token de sessão, que a app envia em todos os pedidos.
-- **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). Um administrador desbloqueia-a em Perfil → *Administração*.
-- **Confirmação do registo:** a conta só é criada depois de introduzir o código de 6 dígitos enviado por email ou SMS (à escolha).
-- **Login com 2 fatores:** depois da palavra-passe é pedido um código enviado por email; pode ser reenviado ou pedido por SMS.
-- **Recuperar palavra-passe:** email → código → nova palavra-passe.
-- Os códigos têm 6 dígitos, valem 10 minutos e só podem ser usados uma vez.
+- **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). O administrador desbloqueia-a no painel dele.
+- **Entrar e criar conta:** sem código de confirmação — com a palavra-passe certa (ou a conta criada) a sessão começa logo. O administrador vai diretamente para o painel de administração; os estudantes para o Diário.
+- **Recuperar palavra-passe:** email → código → nova palavra-passe (também desbloqueia a conta). O código tem 6 dígitos e vale 10 minutos.
 - Os erros aparecem num popup e os campos obrigatórios (*) em falta ou inválidos ficam a vermelho.
 
-> **Modo demonstração:** ainda não há servidor para enviar emails e SMS, por isso o código aparece num aviso no próprio ecrã. Quando existir backend, basta que o `VerificationService` peça ao servidor para gerar e enviar o código.
+> **Modo demonstração:** ainda não há envio de emails, por isso o código de recuperação aparece num aviso no próprio ecrã.
 
 ## Ligação à API (CRUD dos registos)
 
@@ -55,7 +52,7 @@ Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Arte
 | Apagar (caixote no detalhe, com confirmação) | `DELETE /notas/:id` |
 | Criar projeto | `POST /projetos` |
 | Entrar / criar conta | `POST /auth/login`, `POST /auth/registo` |
-| Administração | `GET /admin/resumo`, `GET /utilizadores`, `PATCH /utilizadores/:id/desbloquear`, `GET /desafios`, `POST /desafios` |
+| Administração | `GET /admin/resumo`, `GET /utilizadores`, `PATCH /utilizadores/:id/bloquear` e `/desbloquear`, `GET` e `POST /desafios`, `GET /admin/publicacoes`, `DELETE /notas/:id` |
 | Comunidade (A seguir, Descobrir, Grupos, pesquisa) | `GET /comunidade?feed=…&q=…` |
 | Desafio da semana e *Participar* | `GET /desafios/atual`, `POST /desafios/:id/participar` |
 | Comentar / favoritar um registo | `POST /notas/:id/comentarios`, `PUT` e `DELETE /notas/:id/favorito` |
@@ -168,10 +165,10 @@ Contas (da base de dados, com a API a correr e os três scripts SQL executados).
 | Estudante | diogomartins@myday.pt | O mockup: Diário com 12 dias seguidos, 4 projetos, grupo *Estudo de Bases de Dados*, Inês Fonseca em *A seguir*, mensagens |
 | Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina* com 5 registos |
 | Estudante | inesfonseca@myday.pt | Publicação *Titulação ácido-base* na Comunidade |
-| Administradora | lurdesferraz@myday.pt | Cartão *Administração* no Perfil (o Bruno Tavares aparece bloqueado) |
+| Administradora | lurdesferraz@myday.pt | Painel de administração (o Bruno Tavares aparece bloqueado) |
 
 - **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Abre o separador *Explorar*, com a faixa *Estás como convidado*. Diário, Projetos, Perfil e o botão + pedem para criar conta.
-- **Administrador:** no Perfil aparece o cartão *Administração*, que abre o ecrã com os totais da base de dados, as contas bloqueadas (botão *Desbloquear*), os desafios (botão *Novo*) e os utilizadores recentes.
+- **Administrador:** não tem diário, projetos nem dias seguidos — só gere a app. Ao entrar vai diretamente para o painel com os totais da base de dados, as contas bloqueadas (*Desbloquear*), os desafios com o número de participantes (*Novo* para lançar um desafio), todas as contas com pesquisa (*Bloquear* / *Desbloquear*) e as publicações recentes (*Remover* para moderar). No topo tem a Língua e *Terminar sessão*.
 - **Língua:** no Perfil (*Língua*) ou no globo das Boas-vindas. A escolha fica guardada, mas por agora a app só está traduzida em português de Portugal.
 
 Tudo o que se faz na app fica na base de dados: registos, projetos, comentários, favoritos, grupos, mensagens, seguidores e inscrições nos desafios.

@@ -77,10 +77,6 @@ class ProfileScreen extends StatelessWidget {
           listenable: authController,
           builder: (context, _) => _StatsCard(user: user),
         ),
-        if (user.isAdmin) ...[
-          const SizedBox(height: 16),
-          _AdminShortcut(onTap: () => Navigator.pushNamed(context, AppRoutes.admin)),
-        ],
         const SizedBox(height: 22),
         const SectionHeader(title: 'Conquistas'),
         const SizedBox(height: 12),
@@ -217,55 +213,6 @@ class _GuestProfile extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Atalho para o ecrã de administração (só para administradores).
-class _AdminShortcut extends StatelessWidget {
-  const _AdminShortcut({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.gold),
-          ),
-          child: const Row(
-            children: [
-              Icon(Icons.admin_panel_settings_outlined, color: AppColors.gold, size: 28),
-              SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Administração',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Totais, contas bloqueadas e desafios',
-                      style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

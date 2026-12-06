@@ -11,7 +11,6 @@ import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/enums.dart';
 import 'package:myday_app/models/project.dart';
 import 'package:myday_app/services/location_service.dart';
-import 'package:myday_app/services/verification_service.dart';
 import 'package:myday_app/utils/app_exception.dart';
 import 'package:myday_app/utils/app_images.dart';
 import 'package:myday_app/utils/validators.dart';
@@ -24,17 +23,16 @@ const _password = 'myday2026';
 const _diogo = 'diogomartins@myday.pt';
 const _diogoPassword = 'myday123';
 
-AuthController _newAuth(FakeServer server) => AuthController(VerificationService(), server.api);
+AuthController _newAuth(FakeServer server) => AuthController(server.api);
 
-/// Login completo: palavra-passe confirmada pela "API" e depois o código.
+/// Login: a palavra-passe é confirmada pela "API" e a sessão começa logo.
 Future<AuthController> _loggedIn(
   FakeServer server, {
   String email = _email,
   String password = _password,
 }) async {
   final auth = _newAuth(server);
-  await auth.startLogin(email, password);
-  await auth.confirmCode(auth.pendingVerification!.demoCode);
+  await auth.login(email, password);
   return auth;
 }
 
@@ -63,30 +61,26 @@ void main() {
     });
   });
 
-  group('Login com 2 fatores (API)', () {
-    test('só inicia sessão depois do código e guarda o token', () async {
+  group('Login (API)', () {
+    test('entra logo com a palavra-passe certa e guarda o token', () async {
       final server = FakeServer();
       final auth = _newAuth(server);
 
-      await auth.startLogin(_email, _password);
-      expect(auth.currentUser, isNull);
-      expect(server.api.token, isNull);
+      final user = await auth.login(_email, _password);
 
-      await auth.confirmCode(auth.pendingVerification!.demoCode);
-      expect(auth.currentUser?.firstName, 'Rodrigo');
+      expect(user.firstName, 'Rodrigo');
       expect(auth.currentUser?.id, 3);
       expect(server.api.token, 'token-3');
-
       await server.api.fetchProjects();
       expect(server.lastAuthorization, 'Bearer token-3');
     });
 
     test('entra com uma conta que só existe na base de dados', () async {
-      final auth = await _loggedIn(FakeServer(), email: 'diogomartins@myday.pt', password: 'myday123');
+      final auth = await _loggedIn(FakeServer(), email: _diogo, password: _diogoPassword);
 
       expect(auth.currentUser?.name, 'Diogo Martins');
       expect(auth.currentUser?.course, 'Engenharia Informática · IADE');
-      expect(auth.currentUser?.isAdmin, isFalse);
+      expect(auth.isAdmin, isFalse);
     });
 
     test('a API bloqueia a conta à 3.ª palavra-passe errada', () async {
@@ -95,12 +89,13 @@ void main() {
 
       for (var attempt = 1; attempt <= 3; attempt++) {
         await expectLater(
-          auth.startLogin(_email, 'errada'),
+          auth.login(_email, 'errada'),
           throwsA(isA<AppException>().having((e) => e.title, 'title', 'Não foi possível entrar')),
         );
       }
       // Mesmo com a palavra-passe certa continua bloqueada.
-      await expectLater(auth.startLogin(_email, _password), throwsA(isA<AppException>()));
+      await expectLater(auth.login(_email, _password), throwsA(isA<AppException>()));
+      expect(auth.currentUser, isNull);
       expect(server.utilizadores.first['tentativas'], 3);
     });
 
@@ -116,44 +111,76 @@ void main() {
   });
 
   group('Convidado e administrador', () {
-    test('o convidado entra sem conta e sem código', () {
+    test('o convidado entra sem conta', () {
       final auth = _newAuth(FakeServer());
 
       auth.continueAsGuest();
 
       expect(auth.isGuest, isTrue);
-      expect(auth.pendingVerification, isNull);
+      expect(auth.currentUser?.id, isNull);
     });
 
     test('o administrador vê os totais e desbloqueia uma conta bloqueada', () async {
       final server = FakeServer();
       final student = _newAuth(server);
       for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
-        await expectLater(student.startLogin(_email, 'errada'), throwsA(isA<AppException>()));
+        await expectLater(student.login(_email, 'errada'), throwsA(isA<AppException>()));
       }
 
       final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      expect(auth.isAdmin, isTrue);
       final admin = AdminController(server.api, auth);
       await admin.load();
 
       expect(admin.status, LoadStatus.success);
       expect(admin.summary?.users, server.utilizadores.length);
+      expect(admin.summary?.blocked, 1);
       expect(admin.users.any((user) => user.isAdmin), isFalse, reason: 'a própria conta não aparece');
       final rodrigo = admin.lockedUsers.single;
       expect(rodrigo.email, _email);
 
       await admin.unlockUser(rodrigo);
       expect(admin.lockedUsers, isEmpty);
-      await student.startLogin(_email, _password);
-      expect(student.pendingVerification?.purpose, VerificationPurpose.login);
+      expect(admin.summary?.blocked, 0);
+      await student.login(_email, _password);
+      expect(student.currentUser?.id, 3);
     });
 
-    test('o administrador cria desafios; um estudante não', () async {
+    test('o administrador bloqueia uma conta e pesquisa contas', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final admin = AdminController(server.api, auth);
+      await admin.load();
+
+      admin.search('diogo');
+      final diogo = admin.filteredUsers.single;
+      await admin.blockUser(diogo);
+
+      expect(admin.isLocked(diogo), isTrue);
+      await expectLater(_newAuth(server).login(_diogo, _diogoPassword), throwsA(isA<AppException>()));
+    });
+
+    test('o administrador remove uma publicação', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final admin = AdminController(server.api, auth);
+      await admin.load();
+      final before = admin.posts.length;
+      final post = admin.posts.first;
+
+      await admin.removePost(post);
+
+      expect(admin.posts.length, before - 1);
+      expect(admin.posts.any((p) => p.id == post.id), isFalse);
+    });
+
+    test('o administrador lança desafios; um estudante não', () async {
       final server = FakeServer();
       final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
       final admin = AdminController(server.api, auth);
       await admin.load();
       expect(admin.challenges.first.status, ChallengeStatus.active);
+      expect(admin.challenges.first.participants, 4);
 
       await admin.createChallenge(
         title: 'Janeiro de revisões',
@@ -176,22 +203,16 @@ void main() {
   });
 
   group('Registo', () {
-    test('a conta só é criada na base de dados depois de confirmar o código', () async {
+    test('cria a conta na base de dados e entra logo', () async {
       final server = FakeServer();
       final auth = _newAuth(server);
 
-      auth.startRegistration(
+      await auth.register(
         name: 'Marta Silva',
-        email: 'marta@iade.pt',
-        phone: '914 000 111',
+        email: 'Marta@iade.pt',
         password: 'segredo123',
         course: 'Design · IADE',
-        channel: VerificationChannel.sms,
       );
-      expect(server.utilizadores.any((u) => u['email'] == 'marta@iade.pt'), isFalse);
-
-      await expectLater(auth.confirmCode('000000'), throwsA(isA<AppException>()));
-      await auth.confirmCode(auth.pendingVerification!.demoCode);
 
       final marta = server.utilizadores.firstWhere((u) => u['email'] == 'marta@iade.pt');
       expect(marta['curso'], 'Design');
@@ -203,17 +224,8 @@ void main() {
     test('não cria contas com um email que já existe', () async {
       final auth = _newAuth(FakeServer());
 
-      auth.startRegistration(
-        name: 'Outro Rodrigo',
-        email: _email,
-        phone: '912 345 678',
-        password: 'segredo123',
-        course: 'Design · IADE',
-        channel: VerificationChannel.email,
-      );
-
       await expectLater(
-        auth.confirmCode(auth.pendingVerification!.demoCode),
+        auth.register(name: 'Outro Rodrigo', email: _email, password: 'segredo123', course: 'Design · IADE'),
         throwsA(isA<AppException>().having((e) => e.message, 'message', 'Já existe uma conta com este email.')),
       );
       expect(auth.currentUser, isNull);
@@ -469,16 +481,17 @@ void main() {
       final server = FakeServer();
       final auth = _newAuth(server);
       for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
-        await expectLater(auth.startLogin(_email, 'errada'), throwsA(isA<AppException>()));
+        await expectLater(auth.login(_email, 'errada'), throwsA(isA<AppException>()));
       }
 
       await auth.requestPasswordReset(_email);
-      expect(auth.pendingVerification?.demoCode, '246810');
+      expect(auth.passwordReset?.demoCode, '246810');
+      expect(auth.passwordReset?.destination, 'r***@iade.pt');
       await expectLater(auth.resetPassword('000000', 'novapass123'), throwsA(isA<AppException>()));
       await auth.resetPassword('246810', 'novapass123');
 
-      await auth.startLogin(_email, 'novapass123');
-      expect(auth.pendingVerification?.purpose, VerificationPurpose.login);
+      await auth.login(_email, 'novapass123');
+      expect(auth.currentUser?.id, 3);
     });
 
     test('avisa quando o email não existe', () async {

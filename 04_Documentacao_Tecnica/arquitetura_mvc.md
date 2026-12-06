@@ -17,7 +17,6 @@ Classes simples que descrevem os dados, sem lógica de ecrã.
 
 ## Serviços – `lib/services`
 
-- `VerificationService` – gera os códigos de 6 dígitos (válidos 10 minutos, uso único) e confirma-os.
 - `LocationService` – pede a permissão e lê a posição do GPS com o pacote `geolocator`.
 
 Os erros previstos (palavra-passe errada, conta bloqueada, GPS desligado…) são lançados como `AppException` com título e mensagem, e os ecrãs mostram-nos num popup.
@@ -28,13 +27,13 @@ Cada controlador estende `ChangeNotifier` e chama `notifyListeners()` quando o e
 
 | Controlador | Responsabilidade |
 | --- | --- |
-| `AuthController` | login em 2 passos (palavra-passe na API + código), bloqueio ao fim de 3 tentativas, registo, recuperação da palavra-passe, sessão e contadores do perfil |
+| `AuthController` | login (palavra-passe confirmada na API), bloqueio ao fim de 3 tentativas, registo, recuperação da palavra-passe, sessão e contadores do perfil |
 | `DiaryController` | registos de hoje e de ontem, estatísticas da semana, criar registo, localização atual, favoritos e comentários |
 | `ProjectController` | projetos (criar, filtrar, pesquisar) e grupos de estudo (entrar, sair, lembrete) |
 | `CommunityController` | feed escolhido, pesquisa, favoritos e desafio da semana |
 | `MessageController` | conversas, mensagens por ler, enviar e marcar como lidas |
 | `NotificationController` | junta as notificações (mensagens, comentários, lembretes, desafio, sequência) e guarda as lidas |
-| `AdminController` | totais da base de dados, contas bloqueadas, desafios e utilizadores recentes |
+| `AdminController` | totais da base de dados, contas (pesquisar, bloquear, desbloquear), desafios e moderação das publicações |
 | `SettingsController` | permissões de localização e microfone, lembretes |
 
 As operações que podem falhar lançam uma `AppException`; o ecrã apanha-a e decide como a mostrar.
@@ -52,21 +51,20 @@ As rotas estão em `lib/utils/app_routes.dart` e são resolvidas em `app.dart` (
 
 ```
 Abertura ──► Boas-vindas ──► Criar conta ◄──► Entrar ──► Recuperar palavra-passe
-                                   │              │
-                                   ▼              ▼
-                        Código do registo   Código (2.º fator)
-                                   └──────┬───────┘
-                                          ▼
-                    MainScreen (barra inferior)
+                  │                │              │
+                  │                └──────┬───────┤
+                  ▼                       ▼       ▼ (administrador)
+        Explorar (convidado)   MainScreen    Administração ──► Língua
+                                (barra inferior)       └──► Terminar sessão ► Boas-vindas
           Diário │ Projetos │ Comunidade │ Perfil
              │                   │           │
              ├─ + ─► Novo registo ◄─ Participar
              │            │
              └──► Detalhe do registo ──► Projetos
-                                           Perfil ──► Terminar sessão ► Boas-vindas
+                                           Perfil ──► Língua / Terminar sessão
 ```
 
 - A `MainScreen` usa um `IndexedStack`, por isso cada separador mantém o seu estado (scroll, filtros) ao trocar.
-- O botão `+` só aparece no separador Diário.
+- O botão `+` aparece em todos os separadores.
 - Depois de guardar, o novo registo abre logo no ecrã de detalhe.
 - Os botões de funcionalidades que ainda não existem (mapa, notificações, exportar PDF…) mostram uma mensagem a avisar que ficam para uma próxima versão.

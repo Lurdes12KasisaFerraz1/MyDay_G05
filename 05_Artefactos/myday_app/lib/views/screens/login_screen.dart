@@ -47,9 +47,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = true);
     try {
-      // A palavra-passe é confirmada pela API na base de dados.
-      await widget.authController.startLogin(_emailController.text, _passwordController.text);
-      if (mounted) Navigator.pushNamed(context, AppRoutes.verifyCode);
+      // A palavra-passe é confirmada pela API na base de dados. O
+      // administrador vai para o painel dele; os estudantes para o Diário.
+      final user = await widget.authController.login(_emailController.text, _passwordController.text);
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, user.isAdmin ? AppRoutes.admin : AppRoutes.home, (_) => false);
     } on AppException catch (error) {
       _passwordController.clear();
       if (mounted) showErrorAlert(context, error);

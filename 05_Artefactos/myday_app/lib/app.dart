@@ -14,7 +14,6 @@ import 'models/project.dart';
 import 'models/study_group.dart';
 import 'models/user.dart';
 import 'services/location_service.dart';
-import 'services/verification_service.dart';
 import 'utils/app_routes.dart';
 import 'utils/app_theme.dart';
 import 'views/screens/admin_screen.dart';
@@ -36,7 +35,6 @@ import 'views/screens/project_detail_screen.dart';
 import 'views/screens/search_screen.dart';
 import 'views/screens/signup_screen.dart';
 import 'views/screens/splash_screen.dart';
-import 'views/screens/verify_code_screen.dart';
 import 'views/screens/welcome_screen.dart';
 
 class MyDayApp extends StatefulWidget {
@@ -49,7 +47,7 @@ class MyDayApp extends StatefulWidget {
 class _MyDayAppState extends State<MyDayApp> {
   final MyDayApi _api = MyDayApi();
 
-  late final AuthController _authController = AuthController(VerificationService(), _api);
+  late final AuthController _authController = AuthController(_api);
   late final AdminController _adminController = AdminController(_api, _authController);
   late final ProjectController _projectController = ProjectController(_api);
   late final DiaryController _diaryController = DiaryController(_api, LocationService(), _projectController);
@@ -113,7 +111,6 @@ class _MyDayAppState extends State<MyDayApp> {
       AppRoutes.admin => AdminScreen(adminController: _adminController, authController: _authController),
       AppRoutes.login => LoginScreen(authController: _authController),
       AppRoutes.signup => SignupScreen(authController: _authController),
-      AppRoutes.verifyCode => VerifyCodeScreen(authController: _authController),
       AppRoutes.forgotPassword => ForgotPasswordScreen(authController: _authController),
       AppRoutes.home => MainScreen(
           initialTab: settings.arguments as int? ?? 0,

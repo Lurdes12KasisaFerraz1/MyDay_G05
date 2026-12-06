@@ -42,6 +42,10 @@ async function limparTentativas(id) {
   await db.query('update utilizador set uti_tentativas = 0 where uti_id = ?', [id]);
 }
 
+async function bloquear(id, tentativas) {
+  await db.query('update utilizador set uti_tentativas = ? where uti_id = ?', [tentativas, id]);
+}
+
 async function mudarPassword(id, hash) {
   await db.query('update utilizador set uti_password = ? where uti_id = ?', [hash, id]);
 }
@@ -64,6 +68,7 @@ module.exports = {
   nomeUtilizadorExiste,
   registarFalha,
   limparTentativas,
+  bloquear,
   mudarPassword,
   criar,
 };

@@ -31,4 +31,20 @@ async function desbloquear(req, res, next) {
   }
 }
 
-module.exports = { listar, desbloquear };
+// Bloqueia a conta (como se tivesse errado a palavra-passe 3 vezes).
+// Um administrador não pode ser bloqueado.
+async function bloquear(req, res, next) {
+  try {
+    exigirAdmin(req);
+    const id = Number(req.params.id);
+    const utilizador = Number.isInteger(id) ? await utilizadorModel.obter(id) : null;
+    if (!utilizador) throw new ErroApi(404, 'Utilizador não encontrado.');
+    if (utilizador.admin > 0) throw new ErroApi(400, 'Não é possível bloquear um administrador.');
+    await utilizadorModel.bloquear(id, MAX_TENTATIVAS);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listar, desbloquear, bloquear };

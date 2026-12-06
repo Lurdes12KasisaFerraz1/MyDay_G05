@@ -89,7 +89,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pending = widget.authController.pendingVerification;
+    final pending = widget.authController.passwordReset;
 
     return Scaffold(
       body: AppBackground(

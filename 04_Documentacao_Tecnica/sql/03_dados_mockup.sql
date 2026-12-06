@@ -155,6 +155,13 @@ insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_l
 insert into desafio (des_adm_id, des_titulo, des_descricao, des_dt_inicio, des_dt_fim)
 values (1, 'Explica um conceito em 60 segundos de vídeo', 'Grava um vídeo curto sobre o que aprendeste',
         curdate() - interval weekday(curdate()) day, curdate() - interval weekday(curdate()) day + interval 6 day);
+set @desafio_semana = last_insert_id();
+
+-- Três pessoas já participam (aparece no ecrã de Administração).
+insert into utilizador_desafio (ude_uti_id, ude_des_id, ude_dt_inscricao, ude_concluido) values
+  (9, @desafio_semana, now() - interval 1 day, false),
+  (14, @desafio_semana, now() - interval 1 day, false),
+  (7, @desafio_semana, now() - interval 5 hour, true);
 
 -- ---------- Conta bloqueada (ecrã de Administração) ----------
 -- O Bruno Tavares errou a palavra-passe 3 vezes.

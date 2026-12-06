@@ -62,8 +62,10 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `d
 | GET | `/auth/eu` 🔒 | Dados de quem tem a sessão | 200, 401 |
 | GET | `/utilizadores` 🔒 | Lista das contas com `bloqueado` (só administradores) | 200, 401, 403 |
 | PATCH | `/utilizadores/:id/desbloquear` 🔒 | Põe `uti_tentativas` a 0 (só administradores) | 204, 403, 404 |
-| GET | `/admin/resumo` 🔒 | Totais de utilizadores, projetos e notas (só administradores) | 200, 401, 403 |
-| GET | `/desafios` | Lista os desafios, com o criador e o estado (`agendado`, `ativo`, `terminado`) | 200 |
+| PATCH | `/utilizadores/:id/bloquear` 🔒 | Bloqueia a conta (`uti_tentativas` = 3); um administrador não pode ser bloqueado | 204, 400, 403, 404 |
+| GET | `/admin/publicacoes` 🔒 | As 20 publicações mais recentes (públicas e "só amigos") para moderar; remover com `DELETE /notas/:id` | 200, 403 |
+| GET | `/admin/resumo` 🔒 | Totais de utilizadores, projetos, notas, contas bloqueadas e desafios a decorrer (só administradores) | 200, 401, 403 |
+| GET | `/desafios` | Lista os desafios, com o criador, o estado (`agendado`, `ativo`, `terminado`) e o número de participantes | 200 |
 | POST | `/desafios` 🔒 | Cria um desafio (`titulo`, `descricao`, `inicio` e `fim` em AAAA-MM-DD; só administradores) | 201, 400, 401, 403 |
 | GET | `/comunidade` | Feed: `?feed=seguir` (quem sigo), `descobrir` (públicas de quem não sigo) ou `grupos`, e `&q=` para pesquisar. Sem sessão, só públicas | 200 |
 | POST | `/notas/:id/comentarios` 🔒 | Comenta (`texto`); devolve os comentários da nota | 201, 400, 401, 404 |

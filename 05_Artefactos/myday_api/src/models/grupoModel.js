@@ -1,0 +1,67 @@
+const db = require('../config/db');
+
+// Grupos com o número de projetos partilhados entre membros: projetos de um
+// membro que foram partilhados (tabela partilha) com outro membro do grupo.
+async function listar() {
+  const [rows] = await db.query(
+    `select gru_id, gru_nome, gru_descricao, gru_dt_criacao, gru_criador_id,
+            (select count(distinct prj_id)
+               from projeto, partilha, utilizador_grupo dono, utilizador_grupo outro
+              where par_prj_id = prj_id
+                and dono.ugr_gru_id = gru_id and dono.ugr_uti_id = prj_uti_id
+                and outro.ugr_gru_id = gru_id and outro.ugr_uti_id = par_uti_id
+                and par_uti_id <> prj_uti_id) as projetos_partilhados
+       from grupo
+      order by gru_dt_criacao desc`,
+  );
+  return rows;
+}
+
+async function membros() {
+  const [rows] = await db.query(
+    `select ugr_gru_id, ugr_papel, ugr_dt_entrada, uti_id, uti_name, uti_foto, uti_curso, uti_instituicao
+       from utilizador_grupo, utilizador
+      where ugr_uti_id = uti_id
+      order by ugr_gru_id, ugr_papel = 'dono' desc, ugr_dt_entrada, ugr_id`,
+  );
+  return rows;
+}
+
+async function lembretes() {
+  const [rows] = await db.query(
+    `select lem_id, lem_gru_id, lem_titulo, lem_hora, lem_dias_semana, lem_ativo
+       from lembrete
+      where lem_gru_id is not null`,
+  );
+  return rows;
+}
+
+async function existe(id) {
+  const [rows] = await db.query('select gru_id from grupo where gru_id = ?', [id]);
+  return rows.length > 0;
+}
+
+async function papel(grupoId, utilizadorId) {
+  const [rows] = await db.query(
+    'select ugr_papel from utilizador_grupo where ugr_gru_id = ? and ugr_uti_id = ?',
+    [grupoId, utilizadorId],
+  );
+  return rows[0]?.ugr_papel ?? null;
+}
+
+async function entrar(grupoId, utilizadorId) {
+  await db.query(
+    "insert into utilizador_grupo (ugr_uti_id, ugr_gru_id, ugr_papel, ugr_dt_entrada) values (?, ?, 'membro', now())",
+    [utilizadorId, grupoId],
+  );
+}
+
+async function sair(grupoId, utilizadorId) {
+  await db.query('delete from utilizador_grupo where ugr_gru_id = ? and ugr_uti_id = ?', [grupoId, utilizadorId]);
+}
+
+async function ativarLembrete(grupoId, ativo) {
+  await db.query('update lembrete set lem_ativo = ? where lem_gru_id = ?', [ativo, grupoId]);
+}
+
+module.exports = { listar, membros, lembretes, existe, papel, entrar, sair, ativarLembrete };

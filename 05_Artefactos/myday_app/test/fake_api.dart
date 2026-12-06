@@ -60,8 +60,116 @@ class FakeServer {
   final List<Map<String, dynamic>> utilizadores = [
     {'id': 3, 'nome': 'Rodrigo Rodrigues', 'email': 'rodrigo@iade.pt', 'password': 'myday2026', 'tentativas': 0, 'admin': false, 'curso': 'Eng. Informática', 'instituicao': 'IADE'},
     {'id': 2, 'nome': 'Admin MyDay', 'email': 'admin@iade.pt', 'password': 'admin2026', 'tentativas': 0, 'admin': true, 'curso': null, 'instituicao': null},
-    {'id': 8, 'nome': 'Diogo Martins', 'email': 'diogomartins@myday.pt', 'password': 'myday123', 'tentativas': 0, 'admin': false, 'curso': 'Engenharia Informática', 'instituicao': 'IADE'},
+    {'id': 8, 'nome': 'Diogo Martins', 'email': 'diogomartins@myday.pt', 'password': 'myday123', 'tentativas': 0, 'admin': false, 'curso': 'Engenharia Informática', 'instituicao': 'IADE', 'foto': '/uploads/fotos/diogomartins.jpg'},
+    {'id': 1, 'nome': 'Carla Sebastião', 'email': 'carlasebastiao@myday.pt', 'password': 'myday123', 'tentativas': 0, 'admin': false, 'curso': 'Engenharia Informática', 'instituicao': 'IADE'},
+    {'id': 9, 'nome': 'Inês Fonseca', 'email': 'inesfonseca@myday.pt', 'password': 'myday123', 'tentativas': 0, 'admin': false, 'curso': 'Química', 'instituicao': 'FCUL', 'foto': '/uploads/fotos/inesfonseca.jpg'},
+    {'id': 14, 'nome': 'Tiago Moreira', 'email': 'tiagomoreira@myday.pt', 'password': 'myday123', 'tentativas': 0, 'admin': false, 'curso': 'Química', 'instituicao': 'FCUL', 'foto': '/uploads/fotos/tiagomoreira.jpg'},
   ];
+
+  Map<String, dynamic> _pessoa(int id) => {
+        for (final entry in utilizadores.firstWhere((u) => u['id'] == id).entries)
+          if (['id', 'nome', 'foto', 'curso', 'instituicao'].contains(entry.key)) entry.key: entry.value,
+      };
+
+  // ---------- Comunidade: publicações de outras pessoas ----------
+  late final List<Map<String, dynamic>> _publicacoes = [
+    {
+      'id': 100,
+      'projetoId': 10,
+      'titulo': 'Titulação ácido-base',
+      'texto': 'Registei a mudança de cor no ponto de equivalência.',
+      'visibilidade': 'publico',
+      'data': _formatDate(DateTime.now().subtract(const Duration(hours: 2))),
+      'projeto': 'Titulações',
+      'disciplina': 'Química Analítica',
+      'tags': ['titulação'],
+      'autor': _pessoa(9),
+      'favoritos': 2,
+      'numComentarios': 4,
+      'favorito': false,
+    },
+    {
+      'id': 101,
+      'projetoId': 11,
+      'titulo': 'Só para amigos',
+      'texto': 'Não aparece ao convidado.',
+      'visibilidade': 'amigos',
+      'data': _formatDate(DateTime.now().subtract(const Duration(days: 1))),
+      'projeto': 'Laboratório',
+      'disciplina': 'Química Analítica',
+      'tags': <String>[],
+      'autor': _pessoa(14),
+      'favoritos': 0,
+      'numComentarios': 0,
+      'favorito': false,
+    },
+  ];
+
+  /// Quem segue quem (ids). O Diogo e o Rodrigo seguem a Inês.
+  final Map<int, Set<int>> sigo = {
+    8: {9},
+    3: {9},
+  };
+
+  /// Quem favoritou cada nota.
+  final Map<int, Set<int>> _favoritos = {};
+
+  /// Inscrições nos desafios.
+  final Set<(int, int)> participacoes = {};
+
+  // ---------- Grupos ----------
+  late final List<Map<String, dynamic>> _grupos = [
+    {
+      'id': 2,
+      'nome': 'Estudo de Bases de Dados',
+      'descricao': 'Sessões de estudo para o teste de BD',
+      'dataCriacao': '2026-10-18 18:00:00',
+      'projetosPartilhados': 3,
+      'membros': [
+        {..._pessoa(1), 'papel': 'dono', 'dataEntrada': '2026-10-20 12:00:00'},
+        {..._pessoa(8), 'papel': 'membro', 'dataEntrada': '2026-10-21 18:00:00'},
+        {..._pessoa(3), 'papel': 'membro', 'dataEntrada': '2026-10-21 18:00:00'},
+      ],
+      'lembrete': {'titulo': 'Sessão de estudo de BD', 'horario': 'Dias úteis · 18:30', 'ativo': true},
+    },
+    {
+      'id': 1,
+      'nome': 'Laboratório de Química Orgânica',
+      'descricao': 'Preparação das aulas práticas de laboratório',
+      'dataCriacao': '2026-10-15 12:00:00',
+      'projetosPartilhados': 2,
+      'membros': [
+        {..._pessoa(14), 'papel': 'dono', 'dataEntrada': '2026-10-17 12:00:00'},
+        {..._pessoa(9), 'papel': 'membro', 'dataEntrada': '2026-10-18 18:00:00'},
+      ],
+      'lembrete': null,
+    },
+  ];
+
+  // ---------- Mensagens ----------
+  final List<Map<String, dynamic>> _mensagens = [
+    {'id': 1, 'de': 1, 'para': 8, 'texto': 'Partilhei contigo o projeto.', 'envio': DateTime(2026, 12, 5, 19), 'leitura': DateTime(2026, 12, 5, 20)},
+    {'id': 2, 'de': 8, 'para': 1, 'texto': 'Obrigado!', 'envio': DateTime(2026, 12, 5, 20, 5), 'leitura': DateTime(2026, 12, 5, 21)},
+    {'id': 3, 'de': 14, 'para': 8, 'texto': 'Tens a resolução do exercício 5?', 'envio': DateTime(2026, 12, 6, 18), 'leitura': null},
+    {'id': 4, 'de': 9, 'para': 3, 'texto': 'Gostei do teu registo!', 'envio': DateTime(2026, 12, 6, 9), 'leitura': null},
+  ];
+
+  List<Map<String, dynamic>> _mensagensDe(int id) => [
+        for (final m in _mensagens)
+          if (m['de'] == id || m['para'] == id)
+            {
+              'id': m['id'],
+              'remetenteId': m['de'],
+              'destinatarioId': m['para'],
+              'texto': m['texto'],
+              'dataEnvio': _formatDate(m['envio'] as DateTime),
+              'dataLeitura': m['leitura'] == null ? null : _formatDate(m['leitura'] as DateTime),
+              'contacto': _pessoa(m['de'] == id ? m['para'] as int : m['de'] as int),
+            },
+      ];
+
+  /// Códigos de recuperação da palavra-passe pedidos (email → código).
+  final Map<String, String> codigosRecuperacao = {};
 
   /// Cabeçalho Authorization do último pedido (para confirmar que o token vai).
   String? lastAuthorization;
@@ -155,6 +263,142 @@ class FakeServer {
       return http.Response('', 204);
     }
 
+    // ---------- Recuperar a palavra-passe ----------
+    if (path == '/auth/recuperar') {
+      final email = (body!['email'] as String).toLowerCase();
+      if (!utilizadores.any((u) => u['email'] == email)) {
+        return _json({'erro': 'Não existe nenhuma conta com este email.'}, 404);
+      }
+      codigosRecuperacao[email] = '246810';
+      return _json({'enviado': true, 'codigoDemo': '246810'});
+    }
+    if (path == '/auth/recuperar/confirmar') {
+      final email = (body!['email'] as String).toLowerCase();
+      if (codigosRecuperacao[email] != body['codigo']) {
+        return _json({'erro': 'O código está errado ou já expirou.'}, 400);
+      }
+      final u = utilizadores.firstWhere((x) => x['email'] == email);
+      u['password'] = body['password'];
+      u['tentativas'] = 0;
+      return http.Response('', 204);
+    }
+
+    // ---------- Comunidade e desafio da semana ----------
+    if (path == '/comunidade') {
+      final feed = request.url.queryParameters['feed'];
+      final q = (request.url.queryParameters['q'] ?? '').toLowerCase();
+      final me = sessao?['id'] as int?;
+      final lista = _publicacoes.where((p) {
+        final autor = (p['autor'] as Map)['id'] as int;
+        if (me == null) return p['visibilidade'] == 'publico';
+        final segue = sigo[me]?.contains(autor) ?? false;
+        if (feed == 'descobrir') return !segue && p['visibilidade'] == 'publico';
+        if (feed == 'grupos') return false;
+        return segue;
+      }).where((p) => q.isEmpty || (p['titulo'] as String).toLowerCase().contains(q));
+      return _json([for (final p in lista) {...p, 'favorito': me != null && (_favoritos[p['id']]?.contains(me) ?? false)}]);
+    }
+    if (path == '/desafios/atual') {
+      return _json({
+        'id': 3,
+        'titulo': 'Explica um conceito em 60 segundos de vídeo',
+        'descricao': 'Grava um vídeo curto.',
+        'inicio': '2026-11-30',
+        'fim': '2026-12-06',
+        'criador': 'Lurdes Ferraz',
+        'estado': 'ativo',
+      });
+    }
+    if (segments.length == 3 && segments.first == 'desafios' && segments[2] == 'participar') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      participacoes.add((sessao['id'] as int, int.parse(segments[1])));
+      return http.Response('', 204);
+    }
+
+    // ---------- Favoritos e comentários ----------
+    if (segments.length == 3 && segments.first == 'notas') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final id = int.parse(segments[1]);
+      final nota = [..._notas, ..._publicacoes].where((n) => n['id'] == id).firstOrNull;
+      if (nota == null) return _json({'erro': 'Nota não encontrada.'}, 404);
+      final me = sessao['id'] as int;
+      if (segments[2] == 'favorito') {
+        final quem = _favoritos.putIfAbsent(id, () => <int>{});
+        if (request.method == 'PUT') {
+          quem.add(me);
+        } else {
+          quem.remove(me);
+        }
+        return _json({...nota, 'favoritos': quem.length, 'favorito': quem.contains(me)});
+      }
+      if (segments[2] == 'comentarios') {
+        final comentarios = nota.putIfAbsent('comentarios', () => <Map<String, dynamic>>[]) as List;
+        comentarios.add({
+          'id': comentarios.length + 1,
+          'texto': body!['texto'],
+          'data': _formatDate(DateTime.now()),
+          'autor': _pessoa(me),
+        });
+        return _json(comentarios, 201);
+      }
+    }
+
+    // ---------- Grupos ----------
+    if (segments.isNotEmpty && segments.first == 'grupos') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      if (segments.length == 1) return _json(_grupos);
+      final grupo = _grupos.firstWhere((g) => g['id'] == int.parse(segments[1]));
+      final membros = grupo['membros'] as List;
+      final me = sessao['id'] as int;
+      if (segments[2] == 'membros' && request.method == 'POST') {
+        membros.add({..._pessoa(me), 'papel': 'membro', 'dataEntrada': _formatDate(DateTime.now())});
+      } else if (segments[2] == 'membros' && request.method == 'DELETE') {
+        final papel = membros.firstWhere((m) => m['id'] == me)['papel'];
+        if (papel == 'dono') return _json({'erro': 'O dono não pode sair do grupo.'}, 400);
+        membros.removeWhere((m) => m['id'] == me);
+      } else if (segments[2] == 'lembrete') {
+        (grupo['lembrete'] as Map)['ativo'] = body!['ativo'];
+      }
+      return _json(grupo);
+    }
+
+    // ---------- Mensagens e pessoas ----------
+    if (segments.isNotEmpty && segments.first == 'mensagens') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final me = sessao['id'] as int;
+      if (request.method == 'GET') return _json(_mensagensDe(me));
+      if (request.method == 'POST') {
+        _mensagens.add({
+          'id': _mensagens.length + 1,
+          'de': me,
+          'para': body!['destinatarioId'],
+          'texto': body['texto'],
+          'envio': DateTime.now(),
+          'leitura': null,
+        });
+        return _json(_mensagensDe(me), 201);
+      }
+      final contacto = int.parse(segments[2]);
+      for (final m in _mensagens) {
+        if (m['de'] == contacto && m['para'] == me) m['leitura'] ??= DateTime.now();
+      }
+      return http.Response('', 204);
+    }
+    if (segments.isNotEmpty && segments.first == 'pessoas') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      Map<String, dynamic> perfil(int id) => {
+            ..._pessoa(id),
+            'registos': id == sessao['id'] ? 7 : 1,
+            'seguidores': sigo.values.where((s) => s.contains(id)).length,
+            'aSeguir': sigo[id]?.length ?? 0,
+            'sigo': sigo[sessao['id']]?.contains(id) ?? false,
+          };
+      if (segments.length == 1) {
+        return _json([for (final u in utilizadores) if (u['admin'] != true) perfil(u['id'] as int)]);
+      }
+      return _json(perfil(int.parse(segments[1])));
+    }
+
     if (path == '/projetos' && request.method == 'GET') return _json(_projetos);
     if (path == '/disciplinas') return _json(_disciplinas);
     if (path == '/projetos' && request.method == 'POST') {
@@ -199,6 +443,10 @@ class FakeServer {
 
     if (segments.length == 2 && segments.first == 'notas') {
       final id = int.parse(segments[1]);
+      final publicacao = _publicacoes.where((p) => p['id'] == id).firstOrNull;
+      if (publicacao != null && request.method == 'GET') {
+        return _json({'comentarios': <Map<String, dynamic>>[], ...publicacao});
+      }
       final index = _notas.indexWhere((n) => n['id'] == id);
       if (index == -1) return _json({'erro': 'Nota não encontrada.'}, 404);
 
@@ -229,8 +477,7 @@ class FakeServer {
       'id': 1,
       'texto': texto,
       'data': _formatDate(DateTime.now()),
-      'autor': autor,
-      'autorFoto': null,
+      'autor': {'id': 99, 'nome': autor, 'foto': null},
     });
   }
 

@@ -6,6 +6,7 @@ import '../../controllers/notification_controller.dart';
 import '../../models/entry.dart';
 import '../../models/enums.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_images.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/date_formatter.dart';
 import '../widgets/entry_card.dart';
@@ -46,7 +47,6 @@ class DiaryScreen extends StatelessWidget {
             children: [
               _Header(
                 firstName: user?.firstName ?? 'estudante',
-                avatarPath: user?.avatarPath,
                 notificationController: notificationController,
               ),
               const SizedBox(height: 18),
@@ -132,21 +132,17 @@ class DiaryScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.firstName, required this.avatarPath, required this.notificationController});
+  const _Header({required this.firstName, required this.notificationController});
 
   final String firstName;
-  final String? avatarPath;
   final NotificationController notificationController;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        CircleAvatar(
-          radius: 22,
-          backgroundColor: AppColors.glass,
-          backgroundImage: avatarPath == null ? null : AssetImage(avatarPath!),
-        ),
+        // Como no mockup, o logótipo do MyDay abre o Diário.
+        Image.asset(AppImages.logoIcon, height: 34, semanticLabel: 'MyDay'),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

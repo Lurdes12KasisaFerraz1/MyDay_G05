@@ -1,6 +1,7 @@
 const notaModel = require('../models/notaModel');
 const projetoModel = require('../models/projetoModel');
 const { ErroApi } = require('../middleware/erros');
+const { pessoaJson } = require('../utils/pessoas');
 
 const VISIBILIDADES = ['privado', 'amigos', 'publico'];
 
@@ -19,7 +20,15 @@ function paraJson(linha) {
     projeto: linha.projeto,
     disciplina: linha.disciplina,
     tags: linha.tags ? linha.tags.split(',') : [],
+    autor: pessoaJson(linha),
+    favoritos: Number(linha.favoritos ?? 0),
+    numComentarios: Number(linha.num_comentarios ?? 0),
+    favorito: Boolean(linha.favorito),
   };
+}
+
+function comentarioJson(c) {
+  return { id: c.com_id, texto: c.com_texto, data: c.com_dt_criacao, autor: pessoaJson(c) };
 }
 
 // Só o dono do projeto (ou um administrador) escreve nas notas desse projeto.
@@ -71,33 +80,76 @@ function validar(body) {
 async function listar(req, res, next) {
   try {
     const projetoId = req.query.projeto ? Number(req.query.projeto) : null;
-    const notas = await notaModel.listar(projetoId);
+    const notas = await notaModel.listar({ projetoId, quem: req.utilizador });
     res.json(notas.map(paraJson));
   } catch (error) {
     next(error);
   }
 }
 
+// Só se vê uma nota que se pode ver (senão é como se não existisse).
+async function notaVisivel(req) {
+  const id = lerId(req);
+  const nota = await notaModel.obter(id, req.utilizador);
+  if (!nota) throw new ErroApi(404, 'Nota não encontrada.');
+  return nota;
+}
+
 async function obter(req, res, next) {
   try {
-    const id = lerId(req);
-    const nota = await notaModel.obter(id);
-    if (!nota) throw new ErroApi(404, 'Nota não encontrada.');
-
-    const comentarios = await notaModel.comentarios(id);
-    res.json({
-      ...paraJson(nota),
-      comentarios: comentarios.map((c) => ({
-        id: c.com_id,
-        texto: c.com_texto,
-        data: c.com_dt_criacao,
-        autor: c.autor,
-        autorFoto: c.autor_foto,
-      })),
-    });
+    const nota = await notaVisivel(req);
+    const comentarios = await notaModel.comentarios(nota.nta_id);
+    res.json({ ...paraJson(nota), comentarios: comentarios.map(comentarioJson) });
   } catch (error) {
     next(error);
   }
+}
+
+const FEEDS = ['seguir', 'descobrir', 'grupos'];
+
+async function comunidade(req, res, next) {
+  try {
+    const feed = FEEDS.includes(req.query.feed) ? req.query.feed : 'seguir';
+    const pesquisa = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    const notas = await notaModel.comunidade({ quem: req.utilizador, feed, pesquisa });
+    res.json(notas.map(paraJson));
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function comentar(req, res, next) {
+  try {
+    const nota = await notaVisivel(req);
+    const texto = typeof req.body.texto === 'string' ? req.body.texto.trim() : '';
+    if (!texto) throw new ErroApi(400, 'Escreve o comentário.');
+    if (texto.length > 1000) throw new ErroApi(400, 'O comentário tem no máximo 1000 caracteres.');
+
+    await notaModel.comentar({
+      notaId: nota.nta_id,
+      projetoId: nota.nta_prj_id,
+      utilizadorId: req.utilizador.id,
+      texto,
+    });
+    const comentarios = await notaModel.comentarios(nota.nta_id);
+    res.status(201).json(comentarios.map(comentarioJson));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// PUT marca como favorito e DELETE tira; ambos devolvem a nota atualizada.
+function favorito(marcar) {
+  return async (req, res, next) => {
+    try {
+      const nota = await notaVisivel(req);
+      if (marcar) await notaModel.favoritar(nota.nta_id, req.utilizador.id);
+      else await notaModel.desfavoritar(nota.nta_id, req.utilizador.id);
+      res.json(paraJson(await notaModel.obter(nota.nta_id, req.utilizador)));
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 async function criar(req, res, next) {
@@ -140,4 +192,14 @@ async function apagar(req, res, next) {
   }
 }
 
-module.exports = { listar, obter, criar, atualizar, apagar };
+module.exports = {
+  listar,
+  obter,
+  comunidade,
+  comentar,
+  favoritar: favorito(true),
+  desfavoritar: favorito(false),
+  criar,
+  atualizar,
+  apagar,
+};

@@ -1,51 +1,135 @@
 const db = require('../config/db');
+const { idDe, segue, podeVerNota } = require('../utils/visibilidade');
 
-// Campos devolvidos em todas as consultas de notas, com o projeto, a
-// disciplina e as tags (separadas por vírgula).
-const CAMPOS = `
-  nta_id, nta_prj_id, nta_titulo, nta_texto, nta_latitude, nta_longitude,
-  nta_local, nta_visibilidade, nta_dt_nota,
-  prj_name as projeto,
-  (select dis_nome from disciplina where dis_id = prj_dis_id) as disciplina,
-  (select group_concat(tag_nome order by tag_nome separator ',')
-     from nota_tag, tag
-    where ntg_tag_id = tag_id and ntg_nta_id = nta_id) as tags`;
+// Campos devolvidos em todas as consultas de notas: o projeto, a disciplina,
+// o autor (dono do projeto), as tags, os contadores e se "quem" a favoritou.
+function campos(quem) {
+  const v = idDe(quem);
+  return `
+    nta_id, nta_prj_id, nta_titulo, nta_texto, nta_latitude, nta_longitude,
+    nta_local, nta_visibilidade, nta_dt_nota,
+    prj_name as projeto, prj_uti_id,
+    uti_id, uti_name, uti_foto, uti_curso, uti_instituicao,
+    (select dis_nome from disciplina where dis_id = prj_dis_id) as disciplina,
+    (select group_concat(tag_nome order by tag_nome separator ',')
+       from nota_tag, tag
+      where ntg_tag_id = tag_id and ntg_nta_id = nta_id) as tags,
+    (select count(*) from favorito where fav_nta_id = nta_id) as favoritos,
+    (select count(*) from comentario where com_nta_id = nta_id) as num_comentarios,
+    exists (select 1 from favorito where fav_nta_id = nta_id and fav_uti_id = ${v}) as favorito`;
+}
 
-async function listar(projetoId) {
-  let sql = `select ${CAMPOS}
-               from nota, projeto
-              where nta_prj_id = prj_id`;
+const ORIGEM = 'from nota, projeto, utilizador where nta_prj_id = prj_id and prj_uti_id = uti_id';
+
+// Notas que "quem" pode ver (opcionalmente só de um projeto).
+async function listar({ projetoId, quem }) {
+  let sql = `select ${campos(quem)} ${ORIGEM} and ${podeVerNota(quem)}`;
   const params = [];
   if (projetoId) {
     sql += ' and nta_prj_id = ?';
     params.push(projetoId);
   }
   sql += ' order by nta_dt_nota desc';
-
   const [rows] = await db.query(sql, params);
   return rows;
 }
 
-async function obter(id) {
-  const [rows] = await db.query(
-    `select ${CAMPOS}
-       from nota, projeto
-      where nta_prj_id = prj_id and nta_id = ?`,
-    [id],
-  );
+// Sem "quem" não há filtro (uso interno, ex.: depois de criar).
+async function obter(id, quem) {
+  const filtro = quem ? ` and ${podeVerNota(quem)}` : '';
+  const [rows] = await db.query(`select ${campos(quem)} ${ORIGEM} and nta_id = ?${filtro}`, [id]);
   return rows[0] ?? null;
+}
+
+// Feed da Comunidade. "seguir": de quem sigo; "descobrir": públicas de quem
+// ainda não sigo; "grupos": de quem está nos meus grupos. O convidado vê
+// todas as notas públicas.
+async function comunidade({ quem, feed, pesquisa }) {
+  const v = idDe(quem);
+  let sql = `select ${campos(quem)} ${ORIGEM} and ${podeVerNota({ id: v })}`;
+  const params = [];
+
+  if (v === 0) {
+    sql += " and nta_visibilidade = 'publico'";
+  } else {
+    sql += ` and prj_uti_id <> ${v}`;
+    if (feed === 'descobrir') {
+      sql += ` and nta_visibilidade = 'publico' and not ${segue(v, 'prj_uti_id')}`;
+    } else if (feed === 'grupos') {
+      sql += ` and prj_uti_id in (select b.ugr_uti_id
+                                    from utilizador_grupo a, utilizador_grupo b
+                                   where a.ugr_gru_id = b.ugr_gru_id and a.ugr_uti_id = ${v})`;
+    } else {
+      sql += ` and ${segue(v, 'prj_uti_id')}`;
+    }
+  }
+
+  if (pesquisa) {
+    const termo = `%${pesquisa}%`;
+    sql += ` and (nta_titulo like ? or nta_texto like ? or uti_name like ? or prj_name like ?
+                  or exists (select 1 from nota_tag, tag
+                              where ntg_tag_id = tag_id and ntg_nta_id = nta_id and tag_nome like ?))`;
+    params.push(termo, termo, termo, termo, termo);
+  }
+  sql += ' order by nta_dt_nota desc limit 50';
+  const [rows] = await db.query(sql, params);
+  return rows;
 }
 
 // O autor de um comentário é quem recebeu a partilha (UP → Comentário).
 async function comentarios(notaId) {
   const [rows] = await db.query(
-    `select com_id, com_texto, com_dt_criacao, uti_name as autor, uti_foto as autor_foto
+    `select com_id, com_texto, com_dt_criacao, uti_id, uti_name, uti_foto, uti_curso, uti_instituicao
        from comentario, partilha, utilizador
       where com_par_id = par_id and par_uti_id = uti_id and com_nta_id = ?
       order by com_dt_criacao`,
     [notaId],
   );
   return rows;
+}
+
+// Um comentário pertence a uma partilha. Se quem comenta ainda não tem
+// partilha neste projeto, cria-se uma só de leitura ("ver").
+async function comentar({ notaId, projetoId, utilizadorId, texto }) {
+  const ligacao = await db.getConnection();
+  try {
+    await ligacao.beginTransaction();
+    const [partilhas] = await ligacao.query(
+      'select par_id from partilha where par_uti_id = ? and par_prj_id = ? order by par_id limit 1',
+      [utilizadorId, projetoId],
+    );
+    let partilhaId = partilhas[0]?.par_id;
+    if (!partilhaId) {
+      const [nova] = await ligacao.query(
+        "insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (?, ?, 'ver', now())",
+        [utilizadorId, projetoId],
+      );
+      partilhaId = nova.insertId;
+    }
+    await ligacao.query(
+      'insert into comentario (com_nta_id, com_par_id, com_texto, com_dt_criacao) values (?, ?, ?, now())',
+      [notaId, partilhaId, texto],
+    );
+    await ligacao.commit();
+  } catch (error) {
+    await ligacao.rollback();
+    throw error;
+  } finally {
+    ligacao.release();
+  }
+}
+
+async function favoritar(notaId, utilizadorId) {
+  await db.query(
+    `insert into favorito (fav_uti_id, fav_nta_id, fav_dt_criacao)
+     select ?, ?, now() from dual
+      where not exists (select 1 from favorito where fav_uti_id = ? and fav_nta_id = ?)`,
+    [utilizadorId, notaId, utilizadorId, notaId],
+  );
+}
+
+async function desfavoritar(notaId, utilizadorId) {
+  await db.query('delete from favorito where fav_uti_id = ? and fav_nta_id = ?', [utilizadorId, notaId]);
 }
 
 // Cria a nota e liga-lhe as tags (tabela nota_tag). Uma tag que ainda não
@@ -113,4 +197,15 @@ async function apagar(id) {
   }
 }
 
-module.exports = { listar, obter, comentarios, criar, atualizar, apagar };
+module.exports = {
+  listar,
+  obter,
+  comunidade,
+  comentarios,
+  comentar,
+  favoritar,
+  desfavoritar,
+  criar,
+  atualizar,
+  apagar,
+};

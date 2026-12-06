@@ -6,14 +6,17 @@ A app segue o padrão MVC. Cada camada tem uma responsabilidade e só conhece a 
 
 Classes simples que descrevem os dados, sem lógica de ecrã.
 
-- `User` – nome, email, curso, avatar e contadores (registos, seguidores, dias seguidos).
+- `User` – nome, email, curso, foto (`photoUrl`, da API) e contadores (registos, seguidores, a seguir).
 - `Entry` – um registo do diário: título, texto, disciplina, projeto, visibilidade, local, tags, anexo e comentários.
-- `Comment`, `Project`, `StudyGroup`, `Post`.
+- `Comment`, `Project`, `StudyGroup`, `Post` (publicação da Comunidade), `Message`, `Challenge`.
 - `enums.dart` – `Subject`, `EntryVisibility`, `AttachmentType` e `CommunityFeed`, cada um com a etiqueta que aparece na interface.
+
+## Dados – `lib/data`
+
+- `MyDayApi` – o único sítio da app que fala com a API Node.js (`05_Artefactos/myday_api`): faz os pedidos HTTP, envia o token da sessão e converte o JSON nos modelos. Todos os dados (contas, registos, projetos, comunidade, comentários, favoritos, grupos, mensagens, desafios) vêm da base de dados.
 
 ## Serviços – `lib/services`
 
-- `DataService` – guarda os dados de exemplo em memória. É o único sítio que os controladores usam para ler e escrever. Quando a app tiver backend, basta substituir esta classe.
 - `VerificationService` – gera os códigos de 6 dígitos (válidos 10 minutos, uso único) e confirma-os.
 - `LocationService` – pede a permissão e lê a posição do GPS com o pacote `geolocator`.
 
@@ -25,12 +28,13 @@ Cada controlador estende `ChangeNotifier` e chama `notifyListeners()` quando o e
 
 | Controlador | Responsabilidade |
 | --- | --- |
-| `AuthController` | login em 2 passos, bloqueio ao fim de 3 tentativas, registo com código, recuperação da palavra-passe, sessão |
+| `AuthController` | login em 2 passos (palavra-passe na API + código), bloqueio ao fim de 3 tentativas, registo, recuperação da palavra-passe, sessão e contadores do perfil |
 | `DiaryController` | registos de hoje e de ontem, estatísticas da semana, criar registo, localização atual, favoritos e comentários |
 | `ProjectController` | projetos (criar, filtrar, pesquisar) e grupos de estudo (entrar, sair, lembrete) |
 | `CommunityController` | feed escolhido, pesquisa, favoritos e desafio da semana |
 | `MessageController` | conversas, mensagens por ler, enviar e marcar como lidas |
 | `NotificationController` | junta as notificações (mensagens, comentários, lembretes, desafio, sequência) e guarda as lidas |
+| `AdminController` | totais da base de dados, contas bloqueadas, desafios e utilizadores recentes |
 | `SettingsController` | permissões de localização e microfone, lembretes |
 
 As operações que podem falhar lançam uma `AppException`; o ecrã apanha-a e decide como a mostrar.

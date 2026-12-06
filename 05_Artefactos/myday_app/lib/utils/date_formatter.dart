@@ -42,6 +42,22 @@ class DateFormatter {
     return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
   }
 
+  /// Tempo desde [date], como no mockup: "agora", "15 min", "2 h", "ontem",
+  /// "3 dias" ou, mais antigo, "28 out".
+  static String timeAgo(DateTime date, {DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    final difference = reference.difference(date);
+    if (difference.inMinutes < 1) return 'agora';
+    if (difference.inMinutes < 60) return '${difference.inMinutes} min';
+    if (difference.inHours < 24) return '${difference.inHours} h';
+    final days = DateTime(reference.year, reference.month, reference.day)
+        .difference(DateTime(date.year, date.month, date.day))
+        .inDays;
+    if (days <= 1) return 'ontem';
+    if (days < 7) return '$days dias';
+    return dayMonth(date);
+  }
+
   /// Exemplo: "28 set".
   static String dayMonth(DateTime date) => '${date.day} ${_months[date.month - 1].substring(0, 3)}';
 

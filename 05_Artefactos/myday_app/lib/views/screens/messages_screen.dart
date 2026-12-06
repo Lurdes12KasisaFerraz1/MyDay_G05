@@ -6,6 +6,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 
@@ -31,13 +32,21 @@ class MessagesScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Text('Nova mensagem', style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
-            for (final user in messageController.contacts)
-              ListTile(
-                leading: CircleAvatar(backgroundImage: AssetImage(user.avatarPath)),
-                title: Text(user.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
-                subtitle: Text(user.course, style: Theme.of(sheetContext).textTheme.bodySmall),
-                onTap: () => Navigator.pop(sheetContext, user),
+            // Com muitas pessoas, a lista faz scroll dentro da folha.
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final user in messageController.contacts)
+                    ListTile(
+                      leading: PersonAvatar.user(user),
+                      title: Text(user.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                      subtitle: Text(user.course, style: Theme.of(sheetContext).textTheme.bodySmall),
+                      onTap: () => Navigator.pop(sheetContext, user),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),
@@ -123,13 +132,13 @@ class _ConversationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (:contact, :lastMessage, :unread) = conversation;
-    final isMine = lastMessage.sender != contact;
+    final isMine = lastMessage.senderId != contact.id;
     final hasUnread = unread > 0;
 
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      leading: CircleAvatar(radius: 24, backgroundImage: AssetImage(contact.avatarPath)),
+      leading: PersonAvatar.user(contact, radius: 24),
       title: Text(
         contact.name,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),

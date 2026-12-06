@@ -7,6 +7,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_exception.dart';
 import '../../utils/date_formatter.dart';
 import '../../utils/messages.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
 
 /// Conversa privada com outro utilizador.
@@ -36,12 +37,16 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
+    final text = _textController.text;
+    if (text.trim().isEmpty) return;
+    _textController.clear();
     try {
-      widget.messageController.send(widget.contact, _textController.text);
-      _textController.clear();
+      await widget.messageController.send(widget.contact, text);
     } on AppException catch (error) {
-      showErrorAlert(context, error);
+      // Devolve o texto para não se perder.
+      _textController.text = text;
+      if (mounted) await showErrorAlert(context, error);
     }
   }
 
@@ -85,7 +90,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           if (startsNewDay) _DayDivider(date: message.sentAt),
                           _MessageBubble(
                             message: message,
-                            isMine: message.sender != contact,
+                            isMine: message.senderId != contact.id,
                             showReadState: index == 0,
                           ),
                         ],
@@ -123,7 +128,7 @@ class _ChatHeader extends StatelessWidget {
             onPressed: () => Navigator.pop(context),
           ),
           const SizedBox(width: 12),
-          CircleAvatar(radius: 20, backgroundImage: AssetImage(contact.avatarPath)),
+          PersonAvatar.user(contact),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

@@ -39,4 +39,33 @@ async function criarDesafio(d) {
   return lista.find((x) => x.des_id === result.insertId);
 }
 
-module.exports = { resumo, desafios, adminIdDe, criarDesafio };
+// "Desafio da semana" da Comunidade: dos desafios em curso, o mais curto.
+async function desafioAtual(utilizadorId) {
+  const [rows] = await db.query(
+    `select des_id, des_titulo, des_descricao, des_dt_inicio, des_dt_fim, uti_name as criador, 'ativo' as estado,
+            exists (select 1 from utilizador_desafio where ude_des_id = des_id and ude_uti_id = ?) as participo
+       from desafio, admin, utilizador
+      where des_adm_id = adm_id and adm_uti_id = uti_id
+        and curdate() between des_dt_inicio and des_dt_fim
+      order by datediff(des_dt_fim, des_dt_inicio), des_dt_inicio desc
+      limit 1`,
+    [utilizadorId],
+  );
+  return rows[0] ?? null;
+}
+
+async function desafioExiste(id) {
+  const [rows] = await db.query('select des_id from desafio where des_id = ?', [id]);
+  return rows.length > 0;
+}
+
+async function participar(desafioId, utilizadorId) {
+  await db.query(
+    `insert into utilizador_desafio (ude_uti_id, ude_des_id, ude_dt_inscricao, ude_concluido)
+     select ?, ?, now(), false from dual
+      where not exists (select 1 from utilizador_desafio where ude_uti_id = ? and ude_des_id = ?)`,
+    [utilizadorId, desafioId, utilizadorId, desafioId],
+  );
+}
+
+module.exports = { resumo, desafios, adminIdDe, criarDesafio, desafioAtual, desafioExiste, participar };

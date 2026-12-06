@@ -32,4 +32,21 @@ function autenticar(req, res, next) {
   }
 }
 
-module.exports = { criarToken, autenticar };
+// Rotas que também servem o convidado: com token válido fica em
+// req.utilizador quem é; sem token (ou com um token inválido) fica id 0,
+// que só vê o que é público.
+function autenticacaoOpcional(req, res, next) {
+  const [tipo, token] = (req.headers.authorization ?? '').split(' ');
+  req.utilizador = { id: 0, admin: false };
+  if (tipo === 'Bearer' && token && process.env.JWT_SECRET) {
+    try {
+      const dados = jwt.verify(token, process.env.JWT_SECRET);
+      req.utilizador = { id: dados.id, admin: dados.admin === true };
+    } catch (error) {
+      // Sessão expirada: continua como convidado.
+    }
+  }
+  next();
+}
+
+module.exports = { criarToken, autenticar, autenticacaoOpcional };

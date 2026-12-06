@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { podeVerProjeto } = require('../utils/visibilidade');
 
 // A disciplina vem de uma subconsulta porque prj_dis_id pode ser nulo:
 // assim os projetos sem disciplina também aparecem.
@@ -7,11 +8,13 @@ const CAMPOS = `
   uti_name as dono,
   (select dis_nome from disciplina where dis_id = prj_dis_id) as disciplina`;
 
-async function listar() {
+// Projetos que "quem" pode ver (os seus, os públicos, os "só amigos" de quem
+// segue e os partilhados com ele).
+async function listar(quem) {
   const [rows] = await db.query(
     `select ${CAMPOS}
        from projeto, utilizador
-      where prj_uti_id = uti_id
+      where prj_uti_id = uti_id and ${podeVerProjeto(quem)}
       order by prj_dt_criacao desc`,
   );
   return rows;

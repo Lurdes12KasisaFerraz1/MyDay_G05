@@ -10,6 +10,7 @@ import '../../utils/app_routes.dart';
 import '../../utils/date_formatter.dart';
 import '../../utils/messages.dart';
 import '../widgets/guest_prompt.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/tags.dart';
 
@@ -108,14 +109,27 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   Future<void> _sendComment() async {
-    final author = widget.authController.currentUser;
-    if (author == null || _commentController.text.trim().isEmpty) return;
+    if (_commentController.text.trim().isEmpty) return;
     if (!await ensureAccount(context, widget.authController, 'comentar')) return;
     if (!mounted) return;
 
-    widget.diaryController.addComment(_entry, author, _commentController.text);
-    _commentController.clear();
-    FocusScope.of(context).unfocus();
+    try {
+      await widget.diaryController.addComment(_entry, _commentController.text);
+      if (!mounted) return;
+      _commentController.clear();
+      FocusScope.of(context).unfocus();
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (!await ensureAccount(context, widget.authController, 'guardar favoritos')) return;
+    try {
+      await widget.diaryController.toggleFavorite(_entry);
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+    }
   }
 
   void _openProject() {
@@ -170,11 +184,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                           const SizedBox(height: 14),
                           _ActionsBar(
                             entry: entry,
-                            onFavorite: () async {
-                              if (await ensureAccount(context, widget.authController, 'guardar favoritos')) {
-                                widget.diaryController.toggleFavorite(entry);
-                              }
-                            },
+                            onFavorite: _toggleFavorite,
                             onExport: () => showNotAvailable(context, 'A exportação em PDF'),
                           ),
                           const SizedBox(height: 16),
@@ -405,7 +415,7 @@ class _ActionsBar extends StatelessWidget {
             child: TextButton.icon(
               onPressed: null,
               icon: const Icon(Icons.chat_bubble_outline_rounded),
-              label: Text('${entry.comments.length}'),
+              label: Text('${entry.comments.isEmpty ? entry.commentsCount : entry.comments.length}'),
               style: TextButton.styleFrom(disabledForegroundColor: AppColors.textSecondary),
             ),
           ),
@@ -435,7 +445,12 @@ class _CommentTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(radius: 18, backgroundImage: AssetImage(comment.authorAvatar)),
+          PersonAvatar(
+            name: comment.authorName,
+            photoUrl: comment.authorPhotoUrl,
+            assetPath: comment.authorAvatar,
+            radius: 18,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Container(
@@ -453,7 +468,7 @@ class _CommentTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${comment.authorName} · ${DateFormatter.time(comment.createdAt)}',
+                    '${comment.authorName} · ${DateFormatter.timeAgo(comment.createdAt)}',
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                   const SizedBox(height: 3),

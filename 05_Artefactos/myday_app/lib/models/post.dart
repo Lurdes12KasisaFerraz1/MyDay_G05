@@ -1,29 +1,33 @@
 import 'enums.dart';
+import 'user.dart';
 
+/// Publicação na Comunidade: um registo (nota) de outra pessoa que o
+/// utilizador pode ver.
 class Post {
   Post({
-    required this.authorName,
-    required this.authorAvatar,
+    required this.id,
+    required this.author,
     required this.project,
-    required this.timeAgo,
+    required this.subject,
+    required this.createdAt,
     required this.title,
     required this.text,
-    required this.imagePath,
     required this.visibility,
     required this.commentsCount,
-    required this.feed,
+    required this.favoritesCount,
     this.isFavorite = false,
   });
 
-  final String authorName;
-  final String authorAvatar;
+  /// nta_id na base de dados.
+  final int id;
+  final User author;
   final String project;
-  final String timeAgo;
+  final Subject subject;
+  final DateTime createdAt;
   final String title;
   final String text;
-  final String imagePath;
   final EntryVisibility visibility;
   final int commentsCount;
-  final CommunityFeed feed;
+  int favoritesCount;
   bool isFavorite;
 }

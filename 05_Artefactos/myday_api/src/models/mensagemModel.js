@@ -1,0 +1,34 @@
+const db = require('../config/db');
+
+// Mensagens em que o utilizador é remetente ou destinatário, com os dados da
+// outra pessoa ("contacto").
+async function doUtilizador(id) {
+  const [rows] = await db.query(
+    `select msg_id, msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_envio, msg_dt_leitura,
+            uti_id, uti_name, uti_foto, uti_curso, uti_instituicao
+       from mensagem, utilizador
+      where (msg_remetente_id = ? and msg_destinatario_id = uti_id)
+         or (msg_destinatario_id = ? and msg_remetente_id = uti_id)
+      order by msg_dt_envio`,
+    [id, id],
+  );
+  return rows;
+}
+
+async function enviar(remetenteId, destinatarioId, texto) {
+  await db.query(
+    `insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio)
+     values (?, ?, ?, null, now())`,
+    [remetenteId, destinatarioId, texto],
+  );
+}
+
+async function marcarLidas(destinatarioId, remetenteId) {
+  await db.query(
+    `update mensagem set msg_dt_leitura = now()
+      where msg_destinatario_id = ? and msg_remetente_id = ? and msg_dt_leitura is null`,
+    [destinatarioId, remetenteId],
+  );
+}
+
+module.exports = { doUtilizador, enviar, marcarLidas };

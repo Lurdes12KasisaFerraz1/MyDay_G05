@@ -8,7 +8,10 @@ import '../models/comment.dart';
 import '../models/discipline.dart';
 import '../models/entry.dart';
 import '../models/enums.dart';
+import '../models/message.dart';
+import '../models/post.dart';
 import '../models/project.dart';
+import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/api_config.dart';
 import '../utils/app_exception.dart';
@@ -202,6 +205,127 @@ class MyDayApi {
     }).toList();
   }
 
+  // ---------- Comunidade, comentários e favoritos ----------
+
+  /// Feed da Comunidade (GET /comunidade). Sem sessão só vêm notas públicas.
+  Future<List<Post>> fetchCommunity(CommunityFeed feed, {String search = ''}) async {
+    final query = {
+      'feed': switch (feed) {
+        CommunityFeed.following => 'seguir',
+        CommunityFeed.discover => 'descobrir',
+        CommunityFeed.groups => 'grupos',
+      },
+      if (search.trim().isNotEmpty) 'q': search.trim(),
+    };
+    final uri = Uri.parse('$_baseUrl/comunidade').replace(queryParameters: query);
+    final data = await _send(() => _client.get(uri, headers: _headers)) as List<dynamic>;
+    return data.map((json) => _postFromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// Marca ou tira dos favoritos. Devolve (favoritos, se é favorito).
+  Future<({int count, bool isFavorite})> setFavorite(String entryId, bool favorite) async {
+    final uri = _uri('/notas/$entryId/favorito');
+    final data = await _send(
+      () => favorite ? _client.put(uri, headers: _headers) : _client.delete(uri, headers: _headers),
+    ) as Map<String, dynamic>;
+    return (count: data['favoritos'] as int? ?? 0, isFavorite: data['favorito'] == true);
+  }
+
+  /// Publica um comentário e devolve todos os comentários da nota.
+  Future<List<Comment>> addComment(String entryId, String text) async {
+    final body = jsonEncode({'texto': text});
+    final data = await _send(
+      () => _client.post(_uri('/notas/$entryId/comentarios'), headers: _jsonHeaders, body: body),
+    ) as List<dynamic>;
+    return data.map((json) => _commentFromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// Desafio da semana (pode não haver nenhum).
+  Future<Challenge?> fetchCurrentChallenge() async {
+    final data = await _send(() => _client.get(_uri('/desafios/atual'), headers: _headers));
+    return data == null ? null : _challengeFromJson(data as Map<String, dynamic>);
+  }
+
+  Future<void> joinChallenge(int id) async {
+    await _send(() => _client.post(_uri('/desafios/$id/participar'), headers: _headers));
+  }
+
+  // ---------- Grupos de estudo ----------
+
+  Future<List<StudyGroup>> fetchGroups() async {
+    final data = await _send(() => _client.get(_uri('/grupos'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => _groupFromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  Future<StudyGroup> joinGroup(int id) async {
+    final data = await _send(() => _client.post(_uri('/grupos/$id/membros'), headers: _headers));
+    return _groupFromJson(data as Map<String, dynamic>);
+  }
+
+  Future<StudyGroup> leaveGroup(int id) async {
+    final data = await _send(() => _client.delete(_uri('/grupos/$id/membros'), headers: _headers));
+    return _groupFromJson(data as Map<String, dynamic>);
+  }
+
+  Future<StudyGroup> setGroupReminder(int id, {required bool active}) async {
+    final body = jsonEncode({'ativo': active});
+    final data = await _send(
+      () => _client.patch(_uri('/grupos/$id/lembrete'), headers: _jsonHeaders, body: body),
+    );
+    return _groupFromJson(data as Map<String, dynamic>);
+  }
+
+  // ---------- Mensagens e pessoas ----------
+
+  Future<List<Message>> fetchMessages() async {
+    final data = await _send(() => _client.get(_uri('/mensagens'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => _messageFromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// Envia e devolve todas as mensagens do utilizador, já com a nova.
+  Future<List<Message>> sendMessage(int receiverId, String text) async {
+    final body = jsonEncode({'destinatarioId': receiverId, 'texto': text});
+    final data = await _send(
+      () => _client.post(_uri('/mensagens'), headers: _jsonHeaders, body: body),
+    ) as List<dynamic>;
+    return data.map((json) => _messageFromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  Future<void> markMessagesRead(int contactId) async {
+    await _send(() => _client.patch(_uri('/mensagens/lidas/$contactId'), headers: _headers));
+  }
+
+  /// Todas as pessoas da app (sem os administradores), com os contadores.
+  Future<List<User>> fetchPeople() async {
+    final data = await _send(() => _client.get(_uri('/pessoas'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => _userFromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// Contadores do perfil: registos, seguidores e a seguir.
+  Future<({int entries, int followers, int following})> fetchProfileStats(int userId) async {
+    final data = await _send(() => _client.get(_uri('/pessoas/$userId'), headers: _headers)) as Map<String, dynamic>;
+    return (
+      entries: data['registos'] as int? ?? 0,
+      followers: data['seguidores'] as int? ?? 0,
+      following: data['aSeguir'] as int? ?? 0,
+    );
+  }
+
+  // ---------- Recuperar a palavra-passe ----------
+
+  /// Pede o código. Enquanto não há envio de emails, a API devolve-o para a
+  /// app o mostrar em modo demonstração.
+  Future<String> requestPasswordReset(String email) async {
+    final body = jsonEncode({'email': email.trim()});
+    final data = await _send(() => _client.post(_uri('/auth/recuperar'), headers: _jsonHeaders, body: body));
+    return (data as Map<String, dynamic>)['codigoDemo'] as String? ?? '';
+  }
+
+  Future<void> confirmPasswordReset({required String email, required String code, required String password}) async {
+    final body = jsonEncode({'email': email.trim(), 'codigo': code.trim(), 'password': password});
+    await _send(() => _client.post(_uri('/auth/recuperar/confirmar'), headers: _jsonHeaders, body: body));
+  }
+
   // ---------- Pedido genérico ----------
 
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
@@ -255,18 +379,75 @@ class MyDayApi {
     );
   }
 
+  /// Serve para a conta completa (login) e para os dados públicos de uma
+  /// pessoa (autor, membro, contacto), que não trazem email.
   User _userFromJson(Map<String, dynamic> json) {
-    final name = json['nome'] as String;
     final course = [json['curso'], json['instituicao']].whereType<String>().join(' · ');
     return User(
-      id: json['id'] as int,
-      name: name,
-      email: json['email'] as String,
+      id: json['id'] as int?,
+      name: json['nome'] as String? ?? 'Utilizador',
+      email: json['email'] as String? ?? '',
       course: course.isEmpty ? 'Sem curso indicado' : course,
-      // As fotos (uti_foto) ainda não são servidas pela API.
-      avatarPath: AppImages.avatarFor(name),
+      photoUrl: json['foto'] as String?,
       role: json['admin'] == true ? UserRole.admin : UserRole.student,
       createdAt: DateTime.tryParse(json['dataCriacao'] as String? ?? ''),
+      entriesCount: json['registos'] as int? ?? 0,
+      followers: json['seguidores'] as int? ?? 0,
+      following: json['aSeguir'] as int? ?? 0,
+    );
+  }
+
+  Post _postFromJson(Map<String, dynamic> json) {
+    return Post(
+      id: json['id'] as int,
+      author: _userFromJson(json['autor'] as Map<String, dynamic>),
+      project: json['projeto'] as String? ?? '',
+      subject: Subject.fromDiscipline(json['disciplina'] as String?),
+      createdAt: DateTime.parse(json['data'] as String),
+      title: json['titulo'] as String,
+      text: json['texto'] as String? ?? '',
+      visibility: EntryVisibility.fromApi(json['visibilidade'] as String?),
+      commentsCount: json['numComentarios'] as int? ?? 0,
+      favoritesCount: json['favoritos'] as int? ?? 0,
+      isFavorite: json['favorito'] == true,
+    );
+  }
+
+  StudyGroup _groupFromJson(Map<String, dynamic> json) {
+    final reminder = json['lembrete'] as Map<String, dynamic>?;
+    return StudyGroup(
+      id: json['id'] as int,
+      name: json['nome'] as String,
+      description: json['descricao'] as String? ?? '',
+      createdAt: DateTime.parse(json['dataCriacao'] as String),
+      sharedProjects: json['projetosPartilhados'] as int? ?? 0,
+      members: [
+        for (final member in json['membros'] as List<dynamic>? ?? const [])
+          GroupMember(
+            user: _userFromJson(member as Map<String, dynamic>),
+            role: member['papel'] == 'dono' ? GroupRole.owner : GroupRole.member,
+            joinedAt: DateTime.parse(member['dataEntrada'] as String),
+          ),
+      ],
+      reminder: reminder == null
+          ? null
+          : GroupReminder(
+              title: reminder['titulo'] as String,
+              schedule: reminder['horario'] as String? ?? '',
+              isActive: reminder['ativo'] == true,
+            ),
+    );
+  }
+
+  Message _messageFromJson(Map<String, dynamic> json) {
+    return Message(
+      id: json['id'] as int,
+      senderId: json['remetenteId'] as int,
+      receiverId: json['destinatarioId'] as int,
+      contact: _userFromJson(json['contacto'] as Map<String, dynamic>),
+      text: json['texto'] as String,
+      sentAt: DateTime.parse(json['dataEnvio'] as String),
+      readAt: DateTime.tryParse(json['dataLeitura'] as String? ?? ''),
     );
   }
 
@@ -291,14 +472,18 @@ class MyDayApi {
       imagePath: AppImages.forSubject(subject),
       tags: [for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String],
       comments: comments,
+      author: json['autor'] == null ? null : _userFromJson(json['autor'] as Map<String, dynamic>),
+      isFavorite: json['favorito'] == true,
+      favoritesCount: json['favoritos'] as int? ?? 0,
+      commentsCount: json['numComentarios'] as int? ?? comments.length,
     );
   }
 
   Comment _commentFromJson(Map<String, dynamic> json) {
-    final author = json['autor'] as String? ?? 'Utilizador';
+    final author = json['autor'] as Map<String, dynamic>? ?? const {};
     return Comment(
-      authorName: author,
-      authorAvatar: AppImages.avatarFor(author),
+      authorName: author['nome'] as String? ?? 'Utilizador',
+      authorPhotoUrl: author['foto'] as String?,
       text: json['texto'] as String,
       createdAt: DateTime.parse(json['data'] as String),
     );

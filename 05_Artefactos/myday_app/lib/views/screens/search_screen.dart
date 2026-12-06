@@ -9,6 +9,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/text_search.dart';
 import '../widgets/app_background.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/guest_prompt.dart';
 import '../widgets/project_card.dart';
@@ -158,7 +159,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       const SizedBox(height: 10),
                       for (final user in people)
                         _ResultTile(
-                          image: AssetImage(user.avatarPath),
+                          person: user,
                           title: user.name,
                           subtitle: user.course,
                           trailingIcon: Icons.chat_bubble_outline_rounded,
@@ -196,14 +197,18 @@ class _SearchHint extends StatelessWidget {
 
 class _ResultTile extends StatelessWidget {
   const _ResultTile({
-    required this.image,
+    this.image,
+    this.person,
     required this.title,
     required this.subtitle,
     required this.onTap,
     this.trailingIcon = Icons.chevron_right_rounded,
   });
 
-  final ImageProvider image;
+  final ImageProvider? image;
+
+  /// Para pessoas: mostra a foto ou as iniciais.
+  final User? person;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -222,7 +227,9 @@ class _ResultTile extends StatelessWidget {
         child: ListTile(
           onTap: onTap,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          leading: CircleAvatar(radius: 22, backgroundImage: image),
+          leading: person != null
+              ? PersonAvatar.user(person!, radius: 22)
+              : CircleAvatar(radius: 22, backgroundImage: image),
           title: Text(
             title,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),

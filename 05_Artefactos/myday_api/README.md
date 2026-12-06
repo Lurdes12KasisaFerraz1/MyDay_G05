@@ -14,11 +14,11 @@ src/
 └── middleware/        erros.js (respostas de erro) e autenticacao.js (token da sessão)
 ```
 
-Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/` (`01_create.sql` e `02_inserts.sql`).
+Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create.sql`, `02_inserts.sql` e `03_dados_mockup.sql` (os dados que aparecem no mockup final: projetos e registos do Diogo, a publicação da Inês, mensagens, seguidores e o desafio da semana).
 
 ## Como correr
 
-1. **Base de dados.** No MySQL Workbench, abre e executa `01_create.sql` e depois `02_inserts.sql`.
+1. **Base de dados.** No MySQL Workbench, abre e executa `01_create.sql`, depois `02_inserts.sql` e por fim `03_dados_mockup.sql`. As datas do `03` são relativas ao dia em que o executas (o Diário mostra "Hoje"): para atualizar, volta a executar os três.
 2. **Instalar as dependências**, só na primeira vez:
    ```
    cd 05_Artefactos/myday_api
@@ -43,7 +43,10 @@ Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/` (`01_create
 - **Palavras-passe:** são guardadas com **bcrypt**. Os dados de exemplo (`02_inserts.sql`) têm `myday123` em texto simples; no primeiro login certo de cada conta, a API substitui-a pelo hash.
 - **Bloqueio:** cada palavra-passe errada soma 1 a `uti_tentativas`. À 3.ª seguida a conta fica bloqueada (423) até um administrador a desbloquear. Um login certo volta a pôr 0.
 - **Administrador:** é quem está na tabela `admin` (Lurdes Ferraz e Rodrigo Rodrigues).
-- **Permissões:** ler é livre. Criar projetos e criar, editar ou apagar notas exige sessão; as notas só podem ser alteradas pelo dono do projeto (ou por um administrador), senão a resposta é 403.
+- **Permissões:** criar projetos e criar, editar ou apagar notas exige sessão; as notas só podem ser alteradas pelo dono do projeto (ou por um administrador), senão a resposta é 403.
+- **Quem vê o quê:** sem sessão (convidado) só se veem notas e projetos públicos. Com sessão vêem-se os próprios, os públicos, os "só amigos" de quem se segue e os projetos partilhados contigo (tabela `partilha`). O administrador vê tudo.
+- **Comentários:** na base de dados um comentário pertence a uma partilha (`com_par_id`). Quem comenta um registo sem ter partilha nesse projeto recebe uma partilha "ver" automaticamente.
+- **Fotos:** `uti_foto` guarda o caminho (`uploads/fotos/diogomartins.jpg`). A API serve a pasta `uploads/` e só devolve o endereço se o ficheiro existir; sem ficheiro, a app mostra as iniciais.
 
 Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `diogomartins@myday.pt` (estudante) e `lurdesferraz@myday.pt` (administradora).
 
@@ -62,11 +65,28 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `d
 | GET | `/admin/resumo` 🔒 | Totais de utilizadores, projetos e notas (só administradores) | 200, 401, 403 |
 | GET | `/desafios` | Lista os desafios, com o criador e o estado (`agendado`, `ativo`, `terminado`) | 200 |
 | POST | `/desafios` 🔒 | Cria um desafio (`titulo`, `descricao`, `inicio` e `fim` em AAAA-MM-DD; só administradores) | 201, 400, 401, 403 |
-| GET | `/projetos` | Lista os projetos, com dono e disciplina | 200 |
+| GET | `/comunidade` | Feed: `?feed=seguir` (quem sigo), `descobrir` (públicas de quem não sigo) ou `grupos`, e `&q=` para pesquisar. Sem sessão, só públicas | 200 |
+| POST | `/notas/:id/comentarios` 🔒 | Comenta (`texto`); devolve os comentários da nota | 201, 400, 401, 404 |
+| PUT / DELETE | `/notas/:id/favorito` 🔒 | Marca / tira dos favoritos; devolve a nota com `favoritos` e `favorito` | 200, 401, 404 |
+| GET | `/desafios/atual` | Desafio da semana (o mais curto dos que estão a decorrer), com `participo` | 200 |
+| POST | `/desafios/:id/participar` 🔒 | Inscreve no desafio (`utilizador_desafio`) | 204, 401, 404 |
+| GET | `/grupos` 🔒 | Grupos com membros, lembrete e número de projetos partilhados entre membros | 200, 401 |
+| POST / DELETE | `/grupos/:id/membros` 🔒 | Entrar / sair do grupo (o dono não sai) | 200, 400, 401, 404 |
+| PATCH | `/grupos/:id/lembrete` 🔒 | Liga ou desliga o lembrete (`ativo`), só membros | 200, 403 |
+| GET | `/mensagens` 🔒 | Mensagens de quem tem a sessão, com o contacto | 200, 401 |
+| POST | `/mensagens` 🔒 | Envia (`destinatarioId`, `texto`) | 201, 400, 401 |
+| PATCH | `/mensagens/lidas/:contactoId` 🔒 | Marca como lidas as mensagens recebidas desse contacto | 204, 401 |
+| GET | `/pessoas` 🔒 | Pessoas (sem administradores) com registos, seguidores, a seguir e se as segues | 200, 401 |
+| GET | `/pessoas/:id` 🔒 | Perfil de uma pessoa com os contadores | 200, 404 |
+| PUT / DELETE | `/pessoas/:id/seguir` 🔒 | Seguir / deixar de seguir | 200, 400, 404 |
+| POST | `/auth/recuperar` | Pede o código para mudar a palavra-passe (em modo demonstração vem em `codigoDemo`) | 200, 404 |
+| POST | `/auth/recuperar/confirmar` | Muda a palavra-passe (`email`, `codigo`, `password`) e desbloqueia a conta | 204, 400 |
+| GET | `/uploads/fotos/:ficheiro` | Fotos dos utilizadores | 200, 404 |
+| GET | `/projetos` | Lista os projetos que podes ver, com dono e disciplina | 200 |
 | POST | `/projetos` 🔒 | Cria um projeto de quem tem a sessão (`nome`, `descricao`, `visibilidade`, `disciplinaId` opcional) | 201, 400, 401 |
 | GET | `/disciplinas` | Lista as disciplinas (para escolher ao criar um projeto) | 200 |
-| GET | `/notas` | Lista as notas (`?projeto=2` filtra por projeto) | 200 |
-| GET | `/notas/:id` | Uma nota, com tags e comentários | 200, 404 |
+| GET | `/notas` | Lista as notas que podes ver, com autor, favoritos e número de comentários (`?projeto=2` filtra por projeto) | 200 |
+| GET | `/notas/:id` | Uma nota, com tags e comentários (404 se não a podes ver) | 200, 404 |
 | POST | `/notas` 🔒 | Cria uma nota num projeto teu | 201, 400, 401, 403 |
 | PUT | `/notas/:id` 🔒 | Edita título, texto, local e visibilidade | 200, 400, 401, 403, 404 |
 | DELETE | `/notas/:id` 🔒 | Apaga a nota (e os seus comentários, favoritos e tags) | 204, 401, 403, 404 |

@@ -44,7 +44,7 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 
 ## Ligação à API (CRUD dos registos)
 
-Os **projetos**, as **disciplinas** e os **registos** (notas) vêm da base de dados `myday` através da API Node.js em `05_Artefactos/myday_api` (`lib/data/myday_api.dart`, pacote `http`).
+Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Artefactos/myday_api` (`lib/data/myday_api.dart`, pacote `http`): contas, projetos, disciplinas, registos, comunidade, comentários, favoritos, grupos, mensagens, desafios e fotos das pessoas.
 
 | Ação na app | Pedido |
 | --- | --- |
@@ -56,6 +56,14 @@ Os **projetos**, as **disciplinas** e os **registos** (notas) vêm da base de da
 | Criar projeto | `POST /projetos` |
 | Entrar / criar conta | `POST /auth/login`, `POST /auth/registo` |
 | Administração | `GET /admin/resumo`, `GET /utilizadores`, `PATCH /utilizadores/:id/desbloquear`, `GET /desafios`, `POST /desafios` |
+| Comunidade (A seguir, Descobrir, Grupos, pesquisa) | `GET /comunidade?feed=…&q=…` |
+| Desafio da semana e *Participar* | `GET /desafios/atual`, `POST /desafios/:id/participar` |
+| Comentar / favoritar um registo | `POST /notas/:id/comentarios`, `PUT` e `DELETE /notas/:id/favorito` |
+| Grupos de estudo (entrar, sair, lembrete) | `GET /grupos`, `POST` e `DELETE /grupos/:id/membros`, `PATCH /grupos/:id/lembrete` |
+| Mensagens | `GET /mensagens`, `POST /mensagens`, `PATCH /mensagens/lidas/:contactoId` |
+| Perfil (contadores) e pessoas | `GET /pessoas/:id`, `GET /pessoas` |
+| Recuperar a palavra-passe | `POST /auth/recuperar`, `POST /auth/recuperar/confirmar` |
+| Fotos das pessoas | `GET /uploads/fotos/…` (sem foto, a app mostra as iniciais) |
 
 O **Diário** mostra só os registos dos projetos de quem entrou, e só nesses projetos se podem criar, editar ou apagar registos (o administrador pode alterar todos). Os projetos dos outros continuam visíveis em *Projetos*.
 
@@ -63,7 +71,7 @@ Estados da interface: **a carregar** (indicador), **vazio** (mensagem e botão p
 
 Endereço da API: `http://localhost:3000` no browser e no Windows, `http://10.0.2.2:3000` no emulador Android. Para outro endereço (por exemplo um telemóvel real na mesma rede): `flutter run --dart-define=API_URL=http://192.168.1.50:3000`.
 
-Ainda ficam só na app (não vão para a base de dados): fotografia e anexo do registo, favoritos, comentários escritos na app, capa escolhida do projeto, grupos, mensagens e comunidade. A recuperação da palavra-passe ainda só funciona com as contas de exemplo antigas.
+Ainda ficam só na app (não vão para a base de dados): a fotografia e o anexo (áudio, vídeo) de cada registo e a capa escolhida do projeto — a tabela `ficheiro` liga os ficheiros ao projeto e não ao registo. Os códigos (2.º fator e recuperação) aparecem no ecrã em modo demonstração, porque ainda não há envio de emails.
 
 ## Registos
 
@@ -87,7 +95,7 @@ lib/
 ├── main.dart, app.dart   arranque, controladores e rotas
 ├── models/               dados (User, Entry, Project, Post, …)
 ├── data/                 MyDayApi – pedidos HTTP à API e conversão do JSON
-├── services/             DataService – dados de exemplo (contas, grupos, mensagens)
+├── services/             códigos de verificação e GPS
 ├── controllers/          lógica e estado (ChangeNotifier)
 ├── views/
 │   ├── screens/          um ficheiro por ecrã
@@ -153,20 +161,20 @@ flutter analyze
 flutter test
 ```
 
-Contas (da base de dados, com a API a correr). Todas usam a palavra-passe `myday123`:
+Contas (da base de dados, com a API a correr e os três scripts SQL executados). Todas usam a palavra-passe `myday123`:
 
 | Conta | Email | O que mostra |
 | --- | --- | --- |
-| Estudante | diogomartins@myday.pt | Conta nova, sem projetos: criar o primeiro projeto e registos |
+| Estudante | diogomartins@myday.pt | O mockup: Diário com 12 dias seguidos, 4 projetos, grupo *Estudo de Bases de Dados*, Inês Fonseca em *A seguir*, mensagens |
 | Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina* com 5 registos |
-| Estudante | carlasebastiao@myday.pt | Projeto *Preparação para o teste de BD* |
-| Administradora | lurdesferraz@myday.pt | Cartão *Administração* no Perfil |
+| Estudante | inesfonseca@myday.pt | Publicação *Titulação ácido-base* na Comunidade |
+| Administradora | lurdesferraz@myday.pt | Cartão *Administração* no Perfil (o Bruno Tavares aparece bloqueado) |
 
 - **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Abre o separador *Explorar*, com a faixa *Estás como convidado*. Diário, Projetos, Perfil e o botão + pedem para criar conta.
 - **Administrador:** no Perfil aparece o cartão *Administração*, que abre o ecrã com os totais da base de dados, as contas bloqueadas (botão *Desbloquear*), os desafios (botão *Novo*) e os utilizadores recentes.
 - **Língua:** no Perfil (*Língua*) ou no globo das Boas-vindas. A escolha fica guardada, mas por agora a app só está traduzida em português de Portugal.
 
-As contas, os registos e os projetos ficam na base de dados. Os grupos, as mensagens e a comunidade ainda são dados de exemplo em memória e voltam ao estado inicial sempre que a app é reiniciada.
+Tudo o que se faz na app fica na base de dados: registos, projetos, comentários, favoritos, grupos, mensagens, seguidores e inscrições nos desafios.
 
 ## Dependências
 

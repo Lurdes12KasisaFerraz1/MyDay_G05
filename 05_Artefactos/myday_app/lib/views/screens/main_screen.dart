@@ -7,7 +7,9 @@ import '../../controllers/message_controller.dart';
 import '../../controllers/notification_controller.dart';
 import '../../controllers/project_controller.dart';
 import '../../controllers/settings_controller.dart';
+import '../../utils/app_exception.dart';
 import '../../utils/app_routes.dart';
+import '../../utils/messages.dart';
 import '../widgets/app_background.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/guest_prompt.dart';
@@ -63,7 +65,26 @@ class _MainScreenState extends State<MainScreen> {
   /// Os projetos primeiro: o diário precisa deles para criar notas.
   Future<void> _loadFromApi() async {
     await widget.projectController.load();
-    await widget.diaryController.load();
+    await Future.wait([
+      widget.diaryController.load(),
+      widget.communityController.load(),
+      widget.messageController.load(),
+      widget.authController.refreshProfile(),
+    ]);
+  }
+
+  /// "Participar" no desafio da semana: inscreve na base de dados e abre um
+  /// registo novo para a resposta.
+  Future<void> _participate() async {
+    final hasAccount = await ensureAccount(context, widget.authController, 'participar nos desafios');
+    if (!hasAccount || !mounted) return;
+    try {
+      await widget.communityController.joinChallenge();
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+      return;
+    }
+    if (mounted) Navigator.pushNamed(context, AppRoutes.newEntry);
   }
 
   Future<void> _openNewEntry() async {
@@ -132,7 +153,8 @@ class _MainScreenState extends State<MainScreen> {
                 onCreateAccount: () => Navigator.pushNamed(context, AppRoutes.signup),
                 communityController: widget.communityController,
                 onBack: _backToDiary,
-                onParticipate: _openNewEntry,
+                onParticipate: _participate,
+                requireAccount: (action) => ensureAccount(context, widget.authController, action),
                 messageController: widget.messageController,
                 onOpenMessages: _openMessages,
               ),

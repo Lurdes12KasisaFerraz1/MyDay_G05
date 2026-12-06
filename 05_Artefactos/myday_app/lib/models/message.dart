@@ -4,16 +4,20 @@ import 'user.dart';
 class Message {
   Message({
     required this.id,
-    required this.sender,
-    required this.receiver,
+    required this.senderId,
+    required this.receiverId,
+    required this.contact,
     required this.text,
     required this.sentAt,
     this.readAt,
   });
 
-  final String id;
-  final User sender;
-  final User receiver;
+  final int id;
+  final int senderId;
+  final int receiverId;
+
+  /// A outra pessoa da conversa (vista por quem tem a sessão iniciada).
+  final User contact;
   final String text;
   final DateTime sentAt;
 
@@ -22,8 +26,5 @@ class Message {
 
   bool get isRead => readAt != null;
 
-  /// Devolve a outra pessoa da conversa, vista por [user].
-  User otherThan(User user) => sender == user ? receiver : sender;
-
-  bool involves(User user) => sender == user || receiver == user;
+  bool isFrom(User user) => senderId == user.id;
 }

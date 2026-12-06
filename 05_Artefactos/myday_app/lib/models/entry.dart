@@ -1,5 +1,6 @@
 import 'comment.dart';
 import 'enums.dart';
+import 'user.dart';
 
 class Entry {
   Entry({
@@ -19,6 +20,9 @@ class Entry {
     this.mediaLabel,
     this.tags = const [],
     this.isFavorite = false,
+    this.favoritesCount = 0,
+    this.commentsCount = 0,
+    this.author,
     List<Comment>? comments,
   }) : comments = comments ?? [];
 
@@ -41,6 +45,11 @@ class Entry {
   final List<String> tags;
   final List<Comment> comments;
   bool isFavorite;
+  int favoritesCount;
+  int commentsCount;
+
+  /// Dono do projeto (quem escreveu o registo).
+  final User? author;
 
   bool get hasCoordinates => latitude != null && longitude != null;
 
@@ -64,7 +73,10 @@ class Entry {
       mediaType: previous.mediaType,
       mediaLabel: previous.mediaLabel,
       tags: tags,
-      isFavorite: previous.isFavorite,
+      isFavorite: isFavorite,
+      favoritesCount: favoritesCount,
+      commentsCount: commentsCount,
+      author: author ?? previous.author,
       comments: comments.isNotEmpty ? comments : previous.comments,
     );
   }

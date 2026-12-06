@@ -118,7 +118,7 @@ class ProjectsScreen extends StatelessWidget {
               onAction: () => Navigator.pushNamed(context, AppRoutes.groups),
             ),
             const SizedBox(height: 8),
-            for (final group in projectController.groups.take(2)) ...[
+            for (final group in projectController.myGroups.take(2)) ...[
               StudyGroupCard(
                 group: group,
                 onTap: () => Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group),

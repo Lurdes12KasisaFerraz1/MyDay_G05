@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myday_app/controllers/admin_controller.dart';
 import 'package:myday_app/controllers/auth_controller.dart';
+import 'package:myday_app/controllers/community_controller.dart';
 import 'package:myday_app/controllers/diary_controller.dart';
 import 'package:myday_app/controllers/message_controller.dart';
 import 'package:myday_app/controllers/notification_controller.dart';
@@ -9,7 +10,6 @@ import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/enums.dart';
 import 'package:myday_app/models/project.dart';
-import 'package:myday_app/services/data_service.dart';
 import 'package:myday_app/services/location_service.dart';
 import 'package:myday_app/services/verification_service.dart';
 import 'package:myday_app/utils/app_exception.dart';
@@ -21,26 +21,27 @@ import 'fake_api.dart';
 const _email = 'rodrigo@iade.pt';
 const _password = 'myday2026';
 
-AuthController _newAuth(FakeServer server, [DataService? dataService]) =>
-    AuthController(dataService ?? DataService(), VerificationService(), server.api);
+const _diogo = 'diogomartins@myday.pt';
+const _diogoPassword = 'myday123';
+
+AuthController _newAuth(FakeServer server) => AuthController(VerificationService(), server.api);
 
 /// Login completo: palavra-passe confirmada pela "API" e depois o código.
 Future<AuthController> _loggedIn(
   FakeServer server, {
-  DataService? dataService,
   String email = _email,
   String password = _password,
 }) async {
-  final auth = _newAuth(server, dataService);
+  final auth = _newAuth(server);
   await auth.startLogin(email, password);
   await auth.confirmCode(auth.pendingVerification!.demoCode);
   return auth;
 }
 
 /// Controladores ligados ao servidor falso, já com os dados carregados.
-Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [DataService? dataService]) async {
+Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [AuthController? auth]) async {
   final api = server.api;
-  final projects = ProjectController(dataService ?? DataService(), api);
+  final projects = ProjectController(api)..setUser(auth?.currentUser);
   final diary = DiaryController(api, LocationService(), projects);
   await projects.load();
   await diary.load();
@@ -136,7 +137,7 @@ void main() {
       await admin.load();
 
       expect(admin.status, LoadStatus.success);
-      expect(admin.summary?.users, 3);
+      expect(admin.summary?.users, server.utilizadores.length);
       expect(admin.users.any((user) => user.isAdmin), isFalse, reason: 'a própria conta não aparece');
       final rodrigo = admin.lockedUsers.single;
       expect(rodrigo.email, _email);
@@ -311,74 +312,179 @@ void main() {
     });
   });
 
-  group('Mensagens', () {
-    Future<MessageController> loggedInAs(String email, String password) async {
-      final dataService = DataService();
-      final auth = await _loggedIn(FakeServer(), dataService: dataService, email: email, password: password);
-      return MessageController(dataService, auth);
+  group('Mensagens (API)', () {
+    Future<(MessageController, FakeServer)> diogo() async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final messages = MessageController(server.api, auth);
+      await messages.load();
+      return (messages, server);
     }
 
     test('mostra as conversas do utilizador, a mais recente primeiro', () async {
-      final messages = await loggedInAs(_email, _password);
+      final (messages, _) = await diogo();
 
       final conversations = messages.conversations;
 
-      expect(conversations.first.contact.firstName, 'Ana');
+      expect(conversations.map((c) => c.contact.name), ['Tiago Moreira', 'Carla Sebastião']);
       expect(conversations.first.unread, 1);
+      expect(conversations.first.contact.photoUrl, '/uploads/fotos/tiagomoreira.jpg');
       expect(messages.unreadCount, 1);
     });
 
-    test('abrir a conversa marca as mensagens como lidas', () async {
-      final messages = await loggedInAs(_email, _password);
-      final ana = messages.conversations.first.contact;
+    test('abrir a conversa marca as mensagens como lidas na base de dados', () async {
+      final (messages, _) = await diogo();
+      final tiago = messages.conversations.first.contact;
 
-      messages.markAsRead(ana);
+      await messages.markAsRead(tiago);
+      expect(messages.unreadCount, 0);
 
+      await messages.load();
       expect(messages.unreadCount, 0);
     });
 
     test('enviar uma mensagem acrescenta-a à conversa', () async {
-      final messages = await loggedInAs(_email, _password);
-      final ana = messages.conversations.first.contact;
-      final before = messages.messagesWith(ana).length;
+      final (messages, _) = await diogo();
+      final tiago = messages.conversations.first.contact;
+      final before = messages.messagesWith(tiago).length;
 
-      messages.send(ana, '  Claro, já partilhei!  ');
+      await messages.send(tiago, '  Tenho, envio-te já!  ');
 
-      final conversation = messages.messagesWith(ana);
+      final conversation = messages.messagesWith(tiago);
       expect(conversation.length, before + 1);
-      expect(conversation.last.text, 'Claro, já partilhei!');
+      expect(conversation.last.text, 'Tenho, envio-te já!');
     });
 
-    test('não envia mensagens vazias', () async {
-      final messages = await loggedInAs(_email, _password);
-      final ana = messages.conversations.first.contact;
-      final before = messages.messagesWith(ana).length;
+    test('não envia mensagens vazias e mostra as pessoas da base de dados', () async {
+      final (messages, _) = await diogo();
+      final tiago = messages.conversations.first.contact;
+      final before = messages.messagesWith(tiago).length;
 
-      messages.send(ana, '   ');
+      await messages.send(tiago, '   ');
 
-      expect(messages.messagesWith(ana).length, before);
+      expect(messages.messagesWith(tiago).length, before);
+      expect(messages.contacts.map((u) => u.name), contains('Inês Fonseca'));
+      expect(messages.contacts.any((u) => u.name == 'Diogo Martins'), isFalse);
     });
   });
 
-  group('Grupos de estudo', () {
-    test('entrar e sair de um grupo', () {
-      final dataService = DataService();
-      final projects = ProjectController(dataService, FakeServer().api);
-      final rodrigo = dataService.findUserByEmail(_email)!;
-      final quimica = projects.groups.firstWhere((group) => group.id == 'g3');
+  group('Grupos de estudo (API)', () {
+    test('entrar e sair de um grupo', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (projects, _) = await _loaded(server, auth);
+      final diogo = auth.currentUser!;
 
-      projects.joinGroup(quimica, rodrigo);
-      expect(quimica.hasMember(rodrigo), isTrue);
+      expect(projects.myGroups.map((g) => g.name), ['Estudo de Bases de Dados']);
+      final quimica = projects.groups.firstWhere((group) => group.id == 1);
 
-      projects.leaveGroup(quimica, rodrigo);
-      expect(quimica.hasMember(rodrigo), isFalse);
+      await projects.joinGroup(quimica, diogo);
+      expect(projects.groupById(1)!.hasMember(diogo), isTrue);
+
+      await projects.leaveGroup(projects.groupById(1)!, diogo);
+      expect(projects.groupById(1)!.hasMember(diogo), isFalse);
     });
 
-    test('o dono não pode sair do grupo', () {
-      final projects = ProjectController(DataService(), FakeServer().api);
-      final group = projects.groups.first;
+    test('o grupo mostra os projetos partilhados e o lembrete; o dono não pode sair', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (projects, _) = await _loaded(server, auth);
+      final bd = projects.groupById(2)!;
 
-      expect(() => projects.leaveGroup(group, group.owner), throwsA(isA<AppException>()));
+      expect(bd.membersCount, 3);
+      expect(bd.sharedProjects, 3);
+      expect(bd.owner.name, 'Carla Sebastião');
+      await expectLater(projects.leaveGroup(bd, bd.owner), throwsA(isA<AppException>()));
+
+      final updated = await projects.toggleReminder(bd);
+      expect(updated.reminder!.isActive, isFalse);
+    });
+
+    test('o convidado não vê grupos', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server)..continueAsGuest();
+      final (projects, _) = await _loaded(server, auth);
+
+      expect(projects.groups, isEmpty);
+    });
+  });
+
+  group('Comunidade (API)', () {
+    test('em "A seguir" aparece a publicação de quem o Diogo segue', () async {
+      final server = FakeServer();
+      await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+
+      await community.load();
+
+      expect(community.status, LoadStatus.success);
+      final post = community.posts.single;
+      expect(post.author.name, 'Inês Fonseca');
+      expect(post.author.course, 'Química · FCUL');
+      expect(post.commentsCount, 4);
+      expect(community.challenge?.title, 'Explica um conceito em 60 segundos de vídeo');
+    });
+
+    test('o convidado só vê o que é público', () async {
+      final server = FakeServer();
+      final community = CommunityController(server.api);
+
+      await community.setFeed(CommunityFeed.discover);
+
+      expect(community.posts.map((p) => p.visibility), everyElement(EntryVisibility.public));
+    });
+
+    test('favoritar e participar no desafio ficam na base de dados', () async {
+      final server = FakeServer();
+      await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+      await community.load();
+      final post = community.posts.single;
+
+      await community.toggleFavorite(post);
+      expect(post.isFavorite, isTrue);
+      expect(post.favoritesCount, 1);
+
+      await community.joinChallenge();
+      expect(server.participacoes, contains((8, 3)));
+    });
+
+    test('comentar um registo guarda o comentário com o autor', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (_, diary) = await _loaded(server, auth);
+      final entry = diary.entryById('1')!;
+
+      await diary.addComment(entry, '  Muito bem explicado!  ');
+
+      final comment = diary.entryById('1')!.comments.last;
+      expect(comment.authorName, 'Diogo Martins');
+      expect(comment.authorPhotoUrl, '/uploads/fotos/diogomartins.jpg');
+      expect(comment.text, 'Muito bem explicado!');
+    });
+  });
+
+  group('Recuperar a palavra-passe (API)', () {
+    test('muda a palavra-passe e desbloqueia a conta', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server);
+      for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
+        await expectLater(auth.startLogin(_email, 'errada'), throwsA(isA<AppException>()));
+      }
+
+      await auth.requestPasswordReset(_email);
+      expect(auth.pendingVerification?.demoCode, '246810');
+      await expectLater(auth.resetPassword('000000', 'novapass123'), throwsA(isA<AppException>()));
+      await auth.resetPassword('246810', 'novapass123');
+
+      await auth.startLogin(_email, 'novapass123');
+      expect(auth.pendingVerification?.purpose, VerificationPurpose.login);
+    });
+
+    test('avisa quando o email não existe', () async {
+      final auth = _newAuth(FakeServer());
+
+      await expectLater(auth.requestPasswordReset('ninguem@iade.pt'), throwsA(isA<AppException>()));
     });
   });
 
@@ -452,8 +558,10 @@ void main() {
   });
 
   group('Pesquisa', () {
-    test('encontra registos e projetos sem ligar a acentos', () async {
-      final (projects, diary) = await _loaded(FakeServer());
+    test('encontra registos, projetos e grupos sem ligar a acentos', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+      final (projects, diary) = await _loaded(server, auth);
 
       expect(diary.search('derivadas'), isNotEmpty);
       expect(projects.searchProjects('calculo').map((p) => p.name), contains('Cálculo I'));
@@ -463,22 +571,19 @@ void main() {
   });
 
   group('Notificações', () {
-    test('mostra mensagens por ler e deixa marcar todas como lidas', () async {
-      final dataService = DataService();
+    test('mostra mensagens por ler e o desafio da semana, e deixa marcar tudo como lido', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, dataService: dataService);
-      final (projects, diary) = await _loaded(server, dataService);
-      final notifications = NotificationController(
-        dataService,
-        auth,
-        diary,
-        MessageController(dataService, auth),
-        projects,
-      );
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (projects, diary) = await _loaded(server, auth);
+      final messages = MessageController(server.api, auth);
+      final community = CommunityController(server.api);
+      await Future.wait([messages.load(), community.load()]);
+      final notifications = NotificationController(community, auth, diary, messages, projects);
 
       final types = notifications.notifications.map((n) => n.type);
       expect(types, contains(NotificationType.message));
       expect(types, contains(NotificationType.challenge));
+      expect(types, contains(NotificationType.groupReminder));
       expect(notifications.unreadCount, greaterThan(0));
 
       notifications.markAllAsRead();

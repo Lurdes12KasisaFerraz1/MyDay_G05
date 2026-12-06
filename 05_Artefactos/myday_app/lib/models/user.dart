@@ -8,7 +8,8 @@ class User {
     this.password = '',
     this.phone = '',
     required this.course,
-    required this.avatarPath,
+    this.avatarPath,
+    this.photoUrl,
     this.entriesCount = 0,
     this.followers = 0,
     this.following = 0,
@@ -23,7 +24,12 @@ class User {
   String password;
   final String phone;
   final String course;
-  final String avatarPath;
+  /// Imagem da app (só o convidado usa o logótipo).
+  final String? avatarPath;
+
+  /// Foto que vem da API (uti_foto), por exemplo "/uploads/fotos/diogomartins.jpg".
+  /// Sem foto, a app mostra as iniciais.
+  final String? photoUrl;
   final UserRole role;
 
   /// Data em que a conta foi criada (uti_dt_criacao).
@@ -36,6 +42,17 @@ class User {
   int failedLoginAttempts = 0;
 
   String get firstName => name.split(' ').first;
+
+  /// "Diogo Martins" → "DM".
+  String get initials {
+    final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    final first = parts.first[0];
+    return parts.length == 1 ? first.toUpperCase() : (first + parts.last[0]).toUpperCase();
+  }
+
+  /// Duas contas são a mesma pessoa se tiverem o mesmo id da base de dados.
+  bool isSamePerson(User other) => identical(this, other) || (id != null && id == other.id);
   bool get isAdmin => role == UserRole.admin;
   bool get isGuest => role == UserRole.guest;
 }

@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/community_controller.dart';
 import '../../controllers/message_controller.dart';
+import '../../models/entry.dart';
 import '../../models/enums.dart';
+import '../../models/post.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_images.dart';
+import '../../utils/app_exception.dart';
+import '../../utils/app_routes.dart';
 import '../../utils/messages.dart';
 import '../widgets/choice_tabs.dart';
 import '../widgets/post_card.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
+import '../widgets/status_views.dart';
 
 class CommunityScreen extends StatelessWidget {
   const CommunityScreen({
@@ -19,9 +24,13 @@ class CommunityScreen extends StatelessWidget {
     required this.onParticipate,
     required this.messageController,
     required this.onOpenMessages,
+    required this.requireAccount,
     this.isGuest = false,
     this.onCreateAccount,
   });
+
+  /// Pede ao convidado para criar conta antes de [action]. Devolve true se já tem conta.
+  final Future<bool> Function(String action) requireAccount;
 
   /// O convidado vê este separador como "Explorar", com a faixa do modo convidado.
   final bool isGuest;
@@ -33,12 +42,42 @@ class CommunityScreen extends StatelessWidget {
   final MessageController messageController;
   final VoidCallback onOpenMessages;
 
+  Future<void> _toggleFavorite(BuildContext context, Post post) async {
+    if (!await requireAccount('favoritar publicações')) return;
+    try {
+      await communityController.toggleFavorite(post);
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
+  /// Abre a publicação no ecrã do registo, onde se veem e escrevem comentários.
+  void _openPost(BuildContext context, Post post) {
+    final entry = Entry(
+      id: '${post.id}',
+      title: post.title,
+      text: post.text,
+      subject: post.subject,
+      project: post.project,
+      createdAt: post.createdAt,
+      visibility: post.visibility,
+      imagePath: AppImages.forSubject(post.subject),
+      author: post.author,
+      isFavorite: post.isFavorite,
+      favoritesCount: post.favoritesCount,
+      commentsCount: post.commentsCount,
+    );
+    Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: entry);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: communityController,
       builder: (context, _) {
         final posts = communityController.posts;
+        final challenge = communityController.challenge;
+        final status = communityController.status;
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -95,21 +134,33 @@ class CommunityScreen extends StatelessWidget {
               onSelected: communityController.setFeed,
             ),
             const SizedBox(height: 16),
-            _ChallengeBanner(
-              challenge: communityController.weeklyChallenge,
-              onParticipate: onParticipate,
-            ),
-            const SizedBox(height: 14),
-            if (posts.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('Não há publicações para mostrar.', style: TextStyle(color: AppColors.textMuted)),
+            if (challenge != null) ...[
+              _ChallengeBanner(challenge: challenge.title, onParticipate: onParticipate),
+              const SizedBox(height: 14),
+            ],
+            if (status == LoadStatus.loading && posts.isEmpty)
+              const LoadingView(message: 'A carregar a comunidade…')
+            else if (status == LoadStatus.error && posts.isEmpty)
+              ErrorView(
+                message: communityController.errorMessage ?? 'Não foi possível carregar a comunidade.',
+                onRetry: communityController.load,
+              )
+            else if (posts.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  communityController.feed == CommunityFeed.following && !isGuest
+                      ? 'Ainda não há publicações de quem segues. Experimenta o separador Descobrir.'
+                      : 'Não há publicações para mostrar.',
+                  style: const TextStyle(color: AppColors.textMuted),
+                ),
               ),
             for (final post in posts) ...[
               PostCard(
                 post: post,
-                onFavorite: () => communityController.toggleFavorite(post),
-                onComments: () => showNotAvailable(context, 'Os comentários da comunidade'),
+                onTap: () => _openPost(context, post),
+                onFavorite: () => _toggleFavorite(context, post),
+                onComments: () => _openPost(context, post),
               ),
               const SizedBox(height: 14),
             ],

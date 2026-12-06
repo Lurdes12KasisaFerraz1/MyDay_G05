@@ -12,6 +12,7 @@ import '../../utils/date_formatter.dart';
 import '../../utils/messages.dart';
 import '../widgets/app_background.dart';
 import '../widgets/gradient_button.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_views.dart';
@@ -279,7 +280,7 @@ class _UserTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: CircleAvatar(backgroundImage: AssetImage(user.avatarPath)),
+      leading: PersonAvatar.user(user),
       title: Text(user.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
       trailing: trailing,

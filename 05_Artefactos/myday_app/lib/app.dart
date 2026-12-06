@@ -13,7 +13,6 @@ import 'models/entry.dart';
 import 'models/project.dart';
 import 'models/study_group.dart';
 import 'models/user.dart';
-import 'services/data_service.dart';
 import 'services/location_service.dart';
 import 'services/verification_service.dart';
 import 'utils/app_routes.dart';
@@ -48,17 +47,16 @@ class MyDayApp extends StatefulWidget {
 }
 
 class _MyDayAppState extends State<MyDayApp> {
-  final DataService _dataService = DataService();
   final MyDayApi _api = MyDayApi();
 
-  late final AuthController _authController = AuthController(_dataService, VerificationService(), _api);
+  late final AuthController _authController = AuthController(VerificationService(), _api);
   late final AdminController _adminController = AdminController(_api, _authController);
-  late final ProjectController _projectController = ProjectController(_dataService, _api);
+  late final ProjectController _projectController = ProjectController(_api);
   late final DiaryController _diaryController = DiaryController(_api, LocationService(), _projectController);
-  late final CommunityController _communityController = CommunityController(_dataService);
-  late final MessageController _messageController = MessageController(_dataService, _authController);
+  late final CommunityController _communityController = CommunityController(_api);
+  late final MessageController _messageController = MessageController(_api, _authController);
   late final NotificationController _notificationController = NotificationController(
-    _dataService,
+    _communityController,
     _authController,
     _diaryController,
     _messageController,
@@ -75,7 +73,11 @@ class _MyDayAppState extends State<MyDayApp> {
   /// Os projetos e o diário precisam de saber quem entrou (o dono dos projetos).
   void _onAuthChanged() {
     _projectController.setUser(_authController.currentUser);
-    if (!_authController.isLoggedIn) _adminController.clear();
+    if (!_authController.isLoggedIn) {
+      _adminController.clear();
+      _communityController.reset();
+      _messageController.clear();
+    }
   }
 
   @override

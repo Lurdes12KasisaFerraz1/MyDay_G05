@@ -6,18 +6,16 @@ import '../models/enums.dart';
 import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
-import '../services/data_service.dart';
 import '../utils/app_exception.dart';
 import '../utils/text_search.dart';
 
 class ProjectController extends ChangeNotifier {
-  ProjectController(this._dataService, this._api);
+  ProjectController(this._api);
 
-  /// Os grupos ainda vêm dos dados de exemplo; os projetos vêm da API.
-  final DataService _dataService;
   final MyDayApi _api;
 
   List<Project> _projects = [];
+  List<StudyGroup> _groups = [];
   List<Discipline> _disciplines = [];
   LoadStatus _status = LoadStatus.idle;
   String? _errorMessage;
@@ -33,6 +31,7 @@ class ProjectController extends ChangeNotifier {
   void setUser(User? user) {
     if (identical(user, _user)) return;
     _user = user;
+    if (user == null) _groups = [];
     notifyListeners();
   }
 
@@ -55,14 +54,24 @@ class ProjectController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   EntryVisibility? get filter => _filter;
   List<Discipline> get disciplines => List.unmodifiable(_disciplines);
-  List<StudyGroup> get groups => _dataService.groups;
+  /// Todos os grupos de estudo (para pesquisar e entrar).
+  List<StudyGroup> get groups => List.unmodifiable(_groups);
+
+  /// Grupos de que o utilizador é membro.
+  List<StudyGroup> get myGroups {
+    final user = _user;
+    if (user == null) return const [];
+    return _groups.where((group) => group.hasMember(user)).toList();
+  }
 
   /// Todos os projetos, sem o filtro de visibilidade.
   List<Project> get allProjects => List.unmodifiable(_projects);
 
+  /// Projetos do separador Projetos: os do utilizador, com o filtro.
   List<Project> get projects {
-    if (_filter == null) return allProjects;
-    return _projects.where((project) => project.visibility == _filter).toList();
+    final mine = myProjects;
+    if (_filter == null) return mine;
+    return mine.where((project) => project.visibility == _filter).toList();
   }
 
   /// Carrega os projetos e as disciplinas da API.
@@ -79,6 +88,33 @@ class ProjectController extends ChangeNotifier {
       _errorMessage = error.message;
       _status = LoadStatus.error;
     }
+    await _loadGroups();
+    notifyListeners();
+  }
+
+  /// Os grupos precisam de sessão: o convidado não os vê.
+  Future<void> _loadGroups() async {
+    final user = _user;
+    if (user == null || user.isGuest || user.id == null) {
+      _groups = [];
+      return;
+    }
+    try {
+      _groups = await _api.fetchGroups();
+    } on AppException {
+      _groups = [];
+    }
+  }
+
+  StudyGroup? groupById(int id) {
+    for (final group in _groups) {
+      if (group.id == id) return group;
+    }
+    return null;
+  }
+
+  void _replaceGroup(StudyGroup updated) {
+    _groups = [for (final group in _groups) group.id == updated.id ? updated : group];
     notifyListeners();
   }
 
@@ -151,29 +187,32 @@ class ProjectController extends ChangeNotifier {
     return groups.where((group) => TextSearch.matches(query, [group.name, group.description])).toList();
   }
 
-  void joinGroup(StudyGroup group, User user) {
+  Future<StudyGroup> joinGroup(StudyGroup group, User user) async {
     if (user.isGuest) {
       throw const AppException('Precisas de uma conta para entrar num grupo.', title: 'Sem conta');
     }
-    if (group.hasMember(user)) return;
-    group.members.add(GroupMember(user: user, role: GroupRole.member, joinedAt: DateTime.now()));
-    notifyListeners();
+    if (group.hasMember(user)) return group;
+    final updated = await _api.joinGroup(group.id);
+    _replaceGroup(updated);
+    return updated;
   }
 
   /// O dono não pode sair: o grupo ficaria sem ninguém a geri-lo.
-  void leaveGroup(StudyGroup group, User user) {
-    if (group.owner == user) {
+  Future<StudyGroup> leaveGroup(StudyGroup group, User user) async {
+    if (group.owner.isSamePerson(user)) {
       throw const AppException('És o dono deste grupo, por isso não podes sair.', title: 'Não é possível sair');
     }
-    group.members.removeWhere((member) => member.user == user);
-    notifyListeners();
+    final updated = await _api.leaveGroup(group.id);
+    _replaceGroup(updated);
+    return updated;
   }
 
-  void toggleReminder(StudyGroup group) {
+  Future<StudyGroup> toggleReminder(StudyGroup group) async {
     final reminder = group.reminder;
-    if (reminder == null) return;
-    reminder.isActive = !reminder.isActive;
-    notifyListeners();
+    if (reminder == null) return group;
+    final updated = await _api.setGroupReminder(group.id, active: !reminder.isActive);
+    _replaceGroup(updated);
+    return updated;
   }
 
   void setFilter(EntryVisibility? visibility) {

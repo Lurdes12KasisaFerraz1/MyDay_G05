@@ -21,8 +21,8 @@ class Validators {
   }
 
   static String? password(String? value) {
-    if (value == null || value.length < 6) {
-      return 'A palavra-passe precisa de pelo menos 6 caracteres';
+    if (value == null || value.length < 8) {
+      return 'A palavra-passe precisa de pelo menos 8 caracteres';
     }
     return null;
   }

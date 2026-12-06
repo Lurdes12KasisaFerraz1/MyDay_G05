@@ -124,7 +124,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       const SizedBox(height: 12),
                       AppTextField(
                         label: 'Palavra-passe',
-                        hint: 'Pelo menos 6 caracteres',
+                        hint: 'Pelo menos 8 caracteres',
                         icon: Icons.lock_outline_rounded,
                         controller: _passwordController,
                         isPassword: true,

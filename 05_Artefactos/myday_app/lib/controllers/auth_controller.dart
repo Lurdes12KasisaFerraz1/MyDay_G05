@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../data/myday_api.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
-import '../services/data_service.dart';
 import '../services/verification_service.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
@@ -46,13 +45,11 @@ class PendingVerification {
 }
 
 class AuthController extends ChangeNotifier {
-  AuthController(this._dataService, this._verificationService, this._api);
+  AuthController(this._verificationService, this._api);
 
   /// Igual à API: à 3.ª palavra-passe errada a conta fica bloqueada (uti_tentativas).
   static const int maxLoginAttempts = 3;
 
-  /// Os utilizadores de exemplo (mensagens, grupos) ainda vêm daqui.
-  final DataService _dataService;
   final VerificationService _verificationService;
   final MyDayApi _api;
 
@@ -74,7 +71,7 @@ class AuthController extends ChangeNotifier {
     } on AppException catch (error) {
       throw AppException(error.message, title: 'Não foi possível entrar');
     }
-    _sendCode(VerificationPurpose.login, _withSampleData(session.user), VerificationChannel.email, token: session.token);
+    _sendCode(VerificationPurpose.login, session.user, VerificationChannel.email, token: session.token);
   }
 
   /// Primeiro passo do registo: a conta só é criada na base de dados depois
@@ -92,7 +89,6 @@ class AuthController extends ChangeNotifier {
       email: email.trim().toLowerCase(),
       phone: phone.replaceAll(' ', ''),
       course: course,
-      avatarPath: AppImages.avatarFor(name.trim()),
     );
     _sendCode(VerificationPurpose.signup, user, channel, password: password);
   }
@@ -151,38 +147,55 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void requestPasswordReset(String email) {
-    final user = _dataService.findUserByEmail(email);
-    if (user == null) {
-      throw const AppException(
-        'A recuperação da palavra-passe ainda não está ligada à base de dados. '
-        'Se a conta ficou bloqueada, pede a um administrador para a desbloquear.',
-        title: 'Ainda não disponível',
-      );
+  /// Pede à API o código para mudar a palavra-passe. Ainda não há envio de
+  /// emails, por isso o código aparece no ecrã (modo demonstração).
+  Future<void> requestPasswordReset(String email) async {
+    final normalized = email.trim().toLowerCase();
+    final String code;
+    try {
+      code = await _api.requestPasswordReset(normalized);
+    } on AppException catch (error) {
+      throw AppException(error.message, title: 'Não foi possível recuperar');
     }
-    _sendCode(VerificationPurpose.passwordReset, user, VerificationChannel.email);
+    _pending = PendingVerification(
+      purpose: VerificationPurpose.passwordReset,
+      user: User(name: '', email: normalized, course: ''),
+      channel: VerificationChannel.email,
+      demoCode: code,
+    );
+    notifyListeners();
   }
 
-  /// Muda a palavra-passe de um utilizador de exemplo.
-  void resetPassword(String code, String newPassword) {
+  /// Muda a palavra-passe na base de dados (também desbloqueia a conta).
+  Future<void> resetPassword(String code, String newPassword) async {
     final pending = _pending;
     if (pending == null || pending.purpose != VerificationPurpose.passwordReset) {
       throw const AppException('O pedido expirou. Pede um novo código.');
     }
-    final isValid = _verificationService.verify(
-      purpose: VerificationPurpose.passwordReset,
-      email: pending.user.email,
-      code: code,
-    );
-    if (!isValid) {
-      throw const AppException('O código está errado ou já expirou.', title: 'Código inválido');
+    try {
+      await _api.confirmPasswordReset(email: pending.user.email, code: code, password: newPassword);
+    } on AppException catch (error) {
+      throw AppException(error.message, title: 'Código inválido');
     }
-
-    pending.user
-      ..password = newPassword
-      ..failedLoginAttempts = 0;
     _pending = null;
     notifyListeners();
+  }
+
+  /// Atualiza os contadores do perfil (registos, seguidores, a seguir).
+  Future<void> refreshProfile() async {
+    final user = _currentUser;
+    final id = user?.id;
+    if (user == null || id == null || user.isGuest) return;
+    try {
+      final stats = await _api.fetchProfileStats(id);
+      user
+        ..entriesCount = stats.entries
+        ..followers = stats.followers
+        ..following = stats.following;
+      notifyListeners();
+    } on AppException {
+      // Sem ligação: ficam os números anteriores.
+    }
   }
 
   /// Entra sem conta: pode explorar a app, mas não guarda registos nem comenta.
@@ -204,14 +217,6 @@ class AuthController extends ChangeNotifier {
     _currentUser = null;
     _pending = null;
     notifyListeners();
-  }
-
-  /// Se o email também existe nos dados de exemplo, usa esse utilizador (com
-  /// o id da base de dados) para manter as mensagens e os grupos de exemplo.
-  User _withSampleData(User fromApi) {
-    final sample = _dataService.findUserByEmail(fromApi.email);
-    if (sample == null || sample.role != fromApi.role) return fromApi;
-    return sample..id = fromApi.id;
   }
 
   void _sendCode(

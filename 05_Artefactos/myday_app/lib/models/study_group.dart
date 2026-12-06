@@ -16,7 +16,7 @@ class GroupReminder {
 
   final String title;
 
-  /// Dias e hora, por exemplo "Quintas · 18:00".
+  /// Dias e hora, por exemplo "Dias úteis · 18:30".
   final String schedule;
   bool isActive;
 }
@@ -29,24 +29,32 @@ class StudyGroup {
     required this.description,
     required this.createdAt,
     required this.members,
-    required this.sharedEntries,
+    required this.sharedProjects,
     this.reminder,
   });
 
-  final String id;
+  /// gru_id na base de dados.
+  final int id;
   final String name;
   final String description;
   final DateTime createdAt;
   final List<GroupMember> members;
-  final int sharedEntries;
+
+  /// Projetos de um membro partilhados com outro membro do grupo.
+  final int sharedProjects;
   final GroupReminder? reminder;
 
   int get membersCount => members.length;
 
-  User get owner => members.firstWhere((member) => member.role == GroupRole.owner).user;
+  User get owner {
+    for (final member in members) {
+      if (member.role == GroupRole.owner) return member.user;
+    }
+    return members.first.user;
+  }
 
-  /// Fotos mostradas no cartão do grupo (no máximo duas).
-  List<String> get memberAvatars => [for (final member in members.take(2)) member.user.avatarPath];
+  /// Pessoas mostradas no cartão do grupo (no máximo três).
+  List<User> get previewMembers => [for (final member in members.take(3)) member.user];
 
-  bool hasMember(User user) => members.any((member) => member.user == user);
+  bool hasMember(User user) => members.any((member) => member.user.isSamePerson(user));
 }

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../models/project.dart';
 import '../../models/study_group.dart';
+import '../../models/user.dart';
 import '../../utils/app_colors.dart';
+import 'person_avatar.dart';
 import 'tags.dart';
 
 class ProjectCard extends StatelessWidget {
@@ -80,7 +82,8 @@ class StudyGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final extraMembers = group.membersCount - group.memberAvatars.length;
+    final preview = group.previewMembers;
+    final extraMembers = group.membersCount - preview.length;
 
     return Material(
       color: AppColors.surface,
@@ -96,15 +99,15 @@ class StudyGroupCard extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(
-                width: 12 + 26.0 * group.memberAvatars.length + (extraMembers > 0 ? 26 : 0),
+                width: 12 + 26.0 * preview.length + (extraMembers > 0 ? 26 : 0),
                 height: 38,
                 child: Stack(
                   children: [
-                    for (var i = 0; i < group.memberAvatars.length; i++)
-                      Positioned(left: 26.0 * i, child: _MemberAvatar(imagePath: group.memberAvatars[i])),
+                    for (var i = 0; i < preview.length; i++)
+                      Positioned(left: 26.0 * i, child: _MemberAvatar(user: preview[i])),
                     if (extraMembers > 0)
                       Positioned(
-                        left: 26.0 * group.memberAvatars.length,
+                        left: 26.0 * preview.length,
                         child: _MemberAvatar(label: '+$extraMembers'),
                       ),
                   ],
@@ -118,7 +121,7 @@ class StudyGroupCard extends StatelessWidget {
                     Text(group.name, style: textTheme.titleMedium),
                     const SizedBox(height: 2),
                     Text(
-                      '${group.membersCount} membros · ${group.sharedEntries} registos partilhados',
+                      '${group.membersCount} membros · ${group.sharedProjects} projetos partilhados',
                       style: textTheme.bodySmall,
                     ),
                   ],
@@ -134,13 +137,14 @@ class StudyGroupCard extends StatelessWidget {
 }
 
 class _MemberAvatar extends StatelessWidget {
-  const _MemberAvatar({this.imagePath, this.label});
+  const _MemberAvatar({this.user, this.label});
 
-  final String? imagePath;
+  final User? user;
   final String? label;
 
   @override
   Widget build(BuildContext context) {
+    final person = user;
     return Container(
       width: 38,
       height: 38,
@@ -148,15 +152,12 @@ class _MemberAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         color: const Color(0xFF26272E),
         border: Border.all(color: AppColors.surface, width: 2),
-        image: imagePath == null
-            ? null
-            : DecorationImage(image: AssetImage(imagePath!), fit: BoxFit.cover),
       ),
       alignment: Alignment.center,
-      child: label == null
-          ? null
+      child: person != null
+          ? PersonAvatar.user(person, radius: 17)
           : Text(
-              label!,
+              label ?? '',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textSecondary),
             ),
     );

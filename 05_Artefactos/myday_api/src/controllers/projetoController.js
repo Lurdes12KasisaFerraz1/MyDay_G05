@@ -20,7 +20,7 @@ function paraJson(linha) {
 
 async function listar(req, res, next) {
   try {
-    const projetos = await projetoModel.listar();
+    const projetos = await projetoModel.listar(req.utilizador);
     res.json(projetos.map(paraJson));
   } catch (error) {
     next(error);

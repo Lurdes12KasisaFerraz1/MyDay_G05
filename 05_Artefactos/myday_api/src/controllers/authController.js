@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const utilizadorModel = require('../models/utilizadorModel');
 const { criarToken } = require('../middleware/autenticacao');
 const { ErroApi } = require('../middleware/erros');
+const { fotoUrl } = require('../utils/pessoas');
 
 // Igual à app: à 3.ª palavra-passe errada seguida a conta fica bloqueada.
 const MAX_TENTATIVAS = 3;
@@ -15,7 +16,7 @@ function paraJson(u) {
     nome: u.uti_name,
     nomeUtilizador: u.uti_nome_utilizador,
     email: u.uti_email,
-    foto: u.uti_foto,
+    foto: fotoUrl(u.uti_foto),
     instituicao: u.uti_instituicao,
     curso: u.uti_curso,
     admin: u.admin > 0,
@@ -108,4 +109,51 @@ async function eu(req, res, next) {
   }
 }
 
-module.exports = { login, registo, eu, paraJson, MAX_TENTATIVAS };
+// ---------- Recuperar a palavra-passe ----------
+// Ainda não há envio de emails: o código fica em memória 10 minutos e, em
+// modo demonstração, vai na resposta para a app o mostrar (como no 2.º fator).
+const codigos = new Map();
+const VALIDADE_MS = 10 * 60 * 1000;
+
+async function pedirRecuperacao(req, res, next) {
+  try {
+    const email = texto(req.body.email).toLowerCase();
+    const utilizador = await utilizadorModel.porEmail(email);
+    if (!utilizador) throw new ErroApi(404, 'Não existe nenhuma conta com este email.');
+    const codigo = String(Math.floor(100000 + Math.random() * 900000));
+    codigos.set(email, { codigo, expira: Date.now() + VALIDADE_MS });
+    res.json({ enviado: true, codigoDemo: codigo });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function confirmarRecuperacao(req, res, next) {
+  try {
+    const email = texto(req.body.email).toLowerCase();
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+    const pedido = codigos.get(email);
+    if (!pedido || pedido.expira < Date.now() || pedido.codigo !== texto(req.body.codigo)) {
+      throw new ErroApi(400, 'O código está errado ou já expirou.');
+    }
+    if (password.length < 8) throw new ErroApi(400, 'A palavra-passe tem de ter pelo menos 8 caracteres.');
+    const utilizador = await utilizadorModel.porEmail(email);
+    await utilizadorModel.mudarPassword(utilizador.uti_id, await bcrypt.hash(password, 10));
+    // Mudar a palavra-passe também desbloqueia a conta.
+    await utilizadorModel.limparTentativas(utilizador.uti_id);
+    codigos.delete(email);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  login,
+  registo,
+  eu,
+  pedirRecuperacao,
+  confirmarRecuperacao,
+  paraJson,
+  MAX_TENTATIVAS,
+};

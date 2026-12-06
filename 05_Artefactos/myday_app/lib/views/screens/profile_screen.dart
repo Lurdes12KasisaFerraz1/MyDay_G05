@@ -8,6 +8,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/messages.dart';
 import '../widgets/gradient_button.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/profile_qr_sheet.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
@@ -71,7 +72,11 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 12),
         _ProfileHeader(user: user),
         const SizedBox(height: 16),
-        _StatsCard(user: user),
+        // Os números vêm da API (refreshProfile) e podem chegar depois.
+        ListenableBuilder(
+          listenable: authController,
+          builder: (context, _) => _StatsCard(user: user),
+        ),
         if (user.isAdmin) ...[
           const SizedBox(height: 16),
           _AdminShortcut(onTap: () => Navigator.pushNamed(context, AppRoutes.admin)),
@@ -81,7 +86,10 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 12),
         ListenableBuilder(
           listenable: diaryController,
-          builder: (context, _) => _Achievements(streakDays: diaryController.bestStreak),
+          builder: (context, _) => _Achievements(
+            streakDays: diaryController.bestStreak,
+            hasPublicProject: diaryController.hasPublicProject,
+          ),
         ),
         const SizedBox(height: 22),
         const SectionHeader(title: 'Privacidade e permissões'),
@@ -122,7 +130,7 @@ class _ProfileHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(3),
           decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-          child: CircleAvatar(radius: 31, backgroundImage: AssetImage(user.avatarPath)),
+          child: PersonAvatar.user(user, radius: 31),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -314,9 +322,10 @@ class _Stat extends StatelessWidget {
 }
 
 class _Achievements extends StatelessWidget {
-  const _Achievements({required this.streakDays});
+  const _Achievements({required this.streakDays, required this.hasPublicProject});
 
   final int streakDays;
+  final bool hasPublicProject;
 
   @override
   Widget build(BuildContext context) {
@@ -329,11 +338,11 @@ class _Achievements extends StatelessWidget {
           unlocked: streakDays >= 7,
         ),
         const SizedBox(width: 10),
-        const _Achievement(
+        _Achievement(
           icon: Icons.public_rounded,
           label: '1.º projeto público',
           color: AppColors.link,
-          unlocked: true,
+          unlocked: hasPublicProject,
         ),
         const SizedBox(width: 10),
         _Achievement(

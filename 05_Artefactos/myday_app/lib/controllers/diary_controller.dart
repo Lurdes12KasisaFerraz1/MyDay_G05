@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
-import '../models/comment.dart';
 import '../models/entry.dart';
 import '../models/enums.dart';
 import '../models/project.dart';
 import '../models/streak_reward.dart';
-import '../models/user.dart';
 import '../services/location_service.dart';
 import '../utils/app_exception.dart';
 import '../utils/date_formatter.dart';
@@ -182,11 +180,15 @@ class DiaryController extends ChangeNotifier {
   /// Vai buscar os comentários de uma nota (GET /notas/:id).
   Future<void> loadComments(Entry entry) async {
     final detail = await _api.fetchEntry(entry.id);
-    final current = entryById(entry.id);
-    if (current == null) return;
+    // O registo pode não estar no diário (ex.: aberto da Comunidade).
+    final current = entryById(entry.id) ?? entry;
     current.comments
       ..clear()
       ..addAll(detail.comments);
+    current
+      ..commentsCount = detail.comments.length
+      ..favoritesCount = detail.favoritesCount
+      ..isFavorite = detail.isFavorite;
     notifyListeners();
   }
 
@@ -236,10 +238,18 @@ class DiaryController extends ChangeNotifier {
   /// Se o utilizador pode editar e apagar este registo (é dono do projeto).
   bool canEdit(Entry entry) {
     final project = projectNamed(entry.project);
-    return project == null || _projectController.canEdit(project);
+    if (project != null) return _projectController.canEdit(project);
+    // Registo de um projeto que não está na lista (ex.: aberto da Comunidade).
+    final me = _projectController.currentUser;
+    if (me == null || me.id == null) return true;
+    return me.isAdmin || (entry.author?.isSamePerson(me) ?? false);
   }
 
   bool canEditProject(Project project) => _projectController.canEdit(project);
+
+  /// Conquista "1.º projeto público".
+  bool get hasPublicProject =>
+      _projectController.myProjects.any((project) => project.visibility == EntryVisibility.public);
 
   /// Dias (sem horas) em que existe pelo menos um registo.
   Set<DateTime> get activeDays => {for (final entry in entries) _dateOnly(entry.createdAt)};
@@ -280,21 +290,27 @@ class DiaryController extends ChangeNotifier {
     return null;
   }
 
-  void toggleFavorite(Entry entry) {
-    entry.isFavorite = !entry.isFavorite;
+  /// Favorito na base de dados (tabela favorito).
+  Future<void> toggleFavorite(Entry entry) async {
+    final result = await _api.setFavorite(entry.id, !entry.isFavorite);
+    entry
+      ..isFavorite = result.isFavorite
+      ..favoritesCount = result.count;
     notifyListeners();
   }
 
-  void addComment(Entry entry, User author, String text) {
-    if (text.trim().isEmpty) return;
-    entry.comments.add(
-      Comment(
-        authorName: author.name,
-        authorAvatar: author.avatarPath,
-        text: text.trim(),
-        createdAt: DateTime.now(),
-      ),
-    );
+  /// Publica o comentário na base de dados e atualiza a lista do registo.
+  Future<void> addComment(Entry entry, String text) async {
+    final content = text.trim();
+    if (content.isEmpty) return;
+    if (content.length > 1000) {
+      throw const AppException('O comentário tem no máximo 1000 caracteres.', title: 'Comentário demasiado longo');
+    }
+    final comments = await _api.addComment(entry.id, content);
+    entry.comments
+      ..clear()
+      ..addAll(comments);
+    entry.commentsCount = comments.length;
     notifyListeners();
   }
 

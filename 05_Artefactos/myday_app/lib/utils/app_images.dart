@@ -18,11 +18,6 @@ class AppImages {
   static const String chemistryLab = 'assets/images/chemistry_lab.jpg';
   static const String classroom = 'assets/images/classroom.jpg';
 
-  static const String avatarRodrigo = 'assets/images/avatar_rodrigo.jpg';
-  static const String avatarAna = 'assets/images/avatar_ana.jpg';
-  static const String avatarInes = 'assets/images/avatar_ines.jpg';
-  static const String avatarTiago = 'assets/images/avatar_tiago.jpg';
-
   /// Fotografias que o estudante pode escolher para um registo, por categoria.
   static const Map<ImageCategory, List<String>> byCategory = {
     ImageCategory.mathematics: [derivatives],
@@ -42,14 +37,5 @@ class AppImages {
       Subject.biology => classroom,
       Subject.design => welcome,
     };
-  }
-
-  static const List<String> _avatars = [avatarAna, avatarRodrigo, avatarInes, avatarTiago];
-
-  /// Avatar para pessoas que vêm da API sem foto na app. O mesmo nome dá
-  /// sempre o mesmo avatar.
-  static String avatarFor(String name) {
-    final sum = name.codeUnits.fold<int>(0, (total, unit) => total + unit);
-    return _avatars[sum % _avatars.length];
   }
 }

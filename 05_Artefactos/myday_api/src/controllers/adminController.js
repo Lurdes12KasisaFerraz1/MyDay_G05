@@ -16,6 +16,7 @@ function desafioJson(d) {
     fim: d.des_dt_fim,
     criador: d.criador,
     estado: d.estado,
+    ...(d.participo === undefined ? {} : { participo: Boolean(d.participo) }),
   };
 }
 
@@ -63,4 +64,26 @@ async function criarDesafio(req, res, next) {
   }
 }
 
-module.exports = { resumo, listarDesafios, criarDesafio };
+async function desafioAtual(req, res, next) {
+  try {
+    const desafio = await adminModel.desafioAtual(req.utilizador.id);
+    res.json(desafio ? desafioJson(desafio) : null);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function participar(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || !(await adminModel.desafioExiste(id))) {
+      throw new ErroApi(404, 'Desafio não encontrado.');
+    }
+    await adminModel.participar(id, req.utilizador.id);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { resumo, listarDesafios, criarDesafio, desafioAtual, participar };

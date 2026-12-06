@@ -27,6 +27,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _confirmController = TextEditingController();
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   bool _codeSent = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -44,28 +45,38 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return false;
   }
 
-  void _sendCode() {
-    if (!_validateForm()) return;
+  Future<void> _sendCode() async {
+    if (_isLoading || !_validateForm()) return;
+    setState(() => _isLoading = true);
     try {
-      widget.authController.requestPasswordReset(_emailController.text);
+      await widget.authController.requestPasswordReset(_emailController.text);
+      if (!mounted) return;
       setState(() {
         _codeSent = true;
         _autovalidate = AutovalidateMode.disabled;
       });
     } on AppException catch (error) {
-      showErrorAlert(context, error);
+      if (mounted) await showErrorAlert(context, error);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _resetPassword() async {
-    if (!_validateForm()) return;
+    if (_isLoading || !_validateForm()) return;
+    setState(() => _isLoading = true);
     try {
-      widget.authController.resetPassword(_codeController.text, _passwordController.text);
+      await widget.authController.resetPassword(_codeController.text, _passwordController.text);
     } on AppException catch (error) {
       _codeController.clear();
-      showErrorAlert(context, error);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        await showErrorAlert(context, error);
+      }
       return;
     }
+    if (!mounted) return;
+    setState(() => _isLoading = false);
 
     await showAlert(
       context,
@@ -108,7 +119,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     validator: Validators.email,
                   ),
                   const SizedBox(height: 20),
-                  GradientButton(label: 'Enviar código', showArrow: true, onPressed: _sendCode),
+                  GradientButton(label: 'Enviar código', showArrow: true, isLoading: _isLoading, onPressed: _sendCode),
                 ] else ...[
                   if (pending != null) ...[
                     DemoCodeNotice(code: pending.demoCode),
@@ -127,7 +138,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   const SizedBox(height: 14),
                   AppTextField(
                     label: 'Nova palavra-passe',
-                    hint: 'Pelo menos 6 caracteres',
+                    hint: 'Pelo menos 8 caracteres',
                     icon: Icons.lock_outline_rounded,
                     controller: _passwordController,
                     isPassword: true,
@@ -145,7 +156,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     validator: (value) => Validators.confirmPassword(value, _passwordController.text),
                   ),
                   const SizedBox(height: 20),
-                  GradientButton(label: 'Mudar palavra-passe', showArrow: true, onPressed: _resetPassword),
+                  GradientButton(label: 'Mudar palavra-passe', showArrow: true, isLoading: _isLoading, onPressed: _resetPassword),
                 ],
               ],
             ),

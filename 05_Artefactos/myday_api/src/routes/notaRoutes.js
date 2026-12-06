@@ -1,12 +1,16 @@
 const router = require('express').Router();
-const { autenticar } = require('../middleware/autenticacao');
+const { autenticar, autenticacaoOpcional } = require('../middleware/autenticacao');
 const notas = require('../controllers/notaController');
 
-router.get('/', notas.listar);
-router.get('/:id', notas.obter);
-// Ler é livre; escrever exige sessão iniciada.
+// Ler serve também o convidado (só vê o que é público); escrever exige sessão.
+router.get('/', autenticacaoOpcional, notas.listar);
+router.get('/:id', autenticacaoOpcional, notas.obter);
 router.post('/', autenticar, notas.criar);
 router.put('/:id', autenticar, notas.atualizar);
 router.delete('/:id', autenticar, notas.apagar);
+
+router.post('/:id/comentarios', autenticar, notas.comentar);
+router.put('/:id/favorito', autenticar, notas.favoritar);
+router.delete('/:id/favorito', autenticar, notas.desfavoritar);
 
 module.exports = router;

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/app_notification.dart';
-import '../services/data_service.dart';
 import 'auth_controller.dart';
+import 'community_controller.dart';
 import 'diary_controller.dart';
 import 'message_controller.dart';
 import 'project_controller.dart';
@@ -11,7 +11,7 @@ import 'project_controller.dart';
 /// calculadas a partir dos dados; aqui só se guarda quais já foram lidas.
 class NotificationController extends ChangeNotifier {
   NotificationController(
-    this._dataService,
+    this._communityController,
     this._authController,
     this._diaryController,
     this._messageController,
@@ -23,28 +23,30 @@ class NotificationController extends ChangeNotifier {
     }
   }
 
-  final DataService _dataService;
+  final CommunityController _communityController;
   final AuthController _authController;
   final DiaryController _diaryController;
   final MessageController _messageController;
   final ProjectController _projectController;
   final Set<String> _readIds = {};
 
-  List<ChangeNotifier> get _sources => [_diaryController, _messageController, _projectController];
+  List<ChangeNotifier> get _sources => [_diaryController, _messageController, _projectController, _communityController];
 
   List<AppNotification> get notifications {
     final me = _authController.currentUser;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
+    final challenge = _communityController.challenge;
     final result = <AppNotification>[
-      AppNotification(
-        id: 'challenge-${today.difference(DateTime(2026)).inDays ~/ 7}',
-        type: NotificationType.challenge,
-        title: 'Desafio da semana',
-        body: _dataService.weeklyChallenge,
-        date: today.subtract(Duration(days: today.weekday - 1)),
-      ),
+      if (challenge != null)
+        AppNotification(
+          id: 'challenge-${challenge.id}',
+          type: NotificationType.challenge,
+          title: 'Desafio da semana',
+          body: challenge.title,
+          date: challenge.start,
+        ),
     ];
     if (me == null || me.isGuest) return result;
 
@@ -79,9 +81,9 @@ class NotificationController extends ChangeNotifier {
       }
     }
 
-    for (final group in _projectController.groups) {
+    for (final group in _projectController.myGroups) {
       final reminder = group.reminder;
-      if (reminder == null || !reminder.isActive || !group.hasMember(me)) continue;
+      if (reminder == null || !reminder.isActive) continue;
       result.add(
         AppNotification(
           id: 'reminder-${group.id}-${today.toIso8601String()}',

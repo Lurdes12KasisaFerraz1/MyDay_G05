@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../models/post.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/app_images.dart';
+import '../../utils/date_formatter.dart';
+import 'person_avatar.dart';
 import 'tags.dart';
 
 /// Publicação de um colega na Comunidade.
@@ -11,9 +14,13 @@ class PostCard extends StatelessWidget {
     required this.post,
     required this.onFavorite,
     required this.onComments,
+    this.onTap,
   });
 
   final Post post;
+
+  /// Abre a publicação (o registo, com os comentários).
+  final VoidCallback? onTap;
   final VoidCallback onFavorite;
   final VoidCallback onComments;
 
@@ -35,17 +42,21 @@ class PostCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
             child: Row(
               children: [
-                CircleAvatar(radius: 20, backgroundImage: AssetImage(post.authorAvatar)),
+                PersonAvatar.user(post.author),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        post.authorName,
+                        post.author.name,
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
-                      Text('${post.project} · ${post.timeAgo}', style: textTheme.bodySmall),
+                      // Como no mockup: "Química · FCUL · 2 h".
+                      Text(
+                        '${post.author.course} · ${DateFormatter.timeAgo(post.createdAt)}',
+                        style: textTheme.bodySmall,
+                      ),
                     ],
                   ),
                 ),
@@ -53,18 +64,31 @@ class PostCard extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+          InkWell(
+            onTap: onTap,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(post.title, style: textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(post.text, style: textTheme.bodyMedium),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(post.title, style: textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(post.text, style: textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+                Image.asset(
+                  AppImages.forSubject(post.subject),
+                  height: 170,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ],
             ),
           ),
-          Image.asset(post.imagePath, height: 170, width: double.infinity, fit: BoxFit.cover),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Row(

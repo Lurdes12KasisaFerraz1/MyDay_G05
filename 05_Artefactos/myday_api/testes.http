@@ -149,3 +149,62 @@ Authorization: Bearer {{login.response.body.token}}
 ### Apagar a nota criada acima
 DELETE http://localhost:3000/notas/{{nova.response.body.id}}
 Authorization: Bearer {{login.response.body.token}}
+
+### ---------- Dados do mockup (03_dados_mockup.sql) ----------
+
+### Entrar como Diogo Martins
+# @name diogo
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{ "email": "diogomartins@myday.pt", "password": "myday123" }
+
+### Comunidade: "A seguir" do Diogo (aparece a Inês Fonseca)
+GET http://localhost:3000/comunidade?feed=seguir
+Authorization: Bearer {{diogo.response.body.token}}
+
+### Comunidade como convidado (só públicas)
+GET http://localhost:3000/comunidade
+
+### Desafio da semana
+GET http://localhost:3000/desafios/atual
+Authorization: Bearer {{diogo.response.body.token}}
+
+### Grupos de estudo
+GET http://localhost:3000/grupos
+Authorization: Bearer {{diogo.response.body.token}}
+
+### Mensagens do Diogo
+GET http://localhost:3000/mensagens
+Authorization: Bearer {{diogo.response.body.token}}
+
+### Enviar mensagem ao Tiago Moreira (id 14)
+POST http://localhost:3000/mensagens
+Content-Type: application/json
+Authorization: Bearer {{diogo.response.body.token}}
+
+{ "destinatarioId": 14, "texto": "Envio-te já a resolução." }
+
+### Perfil do Diogo (registos, seguidores, a seguir)
+GET http://localhost:3000/pessoas/8
+Authorization: Bearer {{diogo.response.body.token}}
+
+### Comentar a nota 6 (Derivadas: regra da cadeia)
+POST http://localhost:3000/notas/6/comentarios
+Content-Type: application/json
+Authorization: Bearer {{diogo.response.body.token}}
+
+{ "texto": "Tenho a resolução do 5, envio-te." }
+
+### Favoritar a nota 6
+PUT http://localhost:3000/notas/6/favorito
+Authorization: Bearer {{diogo.response.body.token}}
+
+### Foto do Diogo
+GET http://localhost:3000/uploads/fotos/diogomartins.jpg
+
+### Recuperar a palavra-passe (o código vem em codigoDemo)
+POST http://localhost:3000/auth/recuperar
+Content-Type: application/json
+
+{ "email": "brunotavares@myday.pt" }

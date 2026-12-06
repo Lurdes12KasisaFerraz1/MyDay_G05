@@ -13,6 +13,7 @@ import '../../utils/messages.dart';
 import '../widgets/app_background.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/guest_prompt.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
 
@@ -28,16 +29,19 @@ class GroupDetailScreen extends StatelessWidget {
   final ProjectController projectController;
   final AuthController authController;
 
+  /// A versão mais recente do grupo (muda quando alguém entra ou sai).
+  StudyGroup get _group => projectController.groupById(group.id) ?? group;
+
   Future<void> _join(BuildContext context) async {
     final user = authController.currentUser;
     if (user == null || !await ensureAccount(context, authController, 'entrar num grupo')) return;
     if (!context.mounted) return;
 
     try {
-      projectController.joinGroup(group, user);
-      showMessage(context, 'Entraste no grupo ${group.name}.');
+      await projectController.joinGroup(_group, user);
+      if (context.mounted) showMessage(context, 'Entraste no grupo ${group.name}.');
     } on AppException catch (error) {
-      showErrorAlert(context, error);
+      if (context.mounted) await showErrorAlert(context, error);
     }
   }
 
@@ -63,9 +67,17 @@ class GroupDetailScreen extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
 
     try {
-      projectController.leaveGroup(group, user);
+      await projectController.leaveGroup(_group, user);
     } on AppException catch (error) {
-      showErrorAlert(context, error);
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
+  Future<void> _toggleReminder(BuildContext context) async {
+    try {
+      await projectController.toggleReminder(_group);
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
     }
   }
 
@@ -83,9 +95,10 @@ class GroupDetailScreen extends StatelessWidget {
           child: ListenableBuilder(
             listenable: projectController,
             builder: (context, _) {
+              final group = _group;
               final me = authController.currentUser;
               final isMember = me != null && group.hasMember(me);
-              final isOwner = me != null && group.owner == me;
+              final isOwner = me != null && group.owner.isSamePerson(me);
 
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -129,8 +142,8 @@ class GroupDetailScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     _ReminderCard(
                       reminder: group.reminder!,
-                      canEdit: isOwner,
-                      onToggle: () => projectController.toggleReminder(group),
+                      canEdit: isMember,
+                      onToggle: () => _toggleReminder(context),
                     ),
                   ],
                   const SizedBox(height: 22),
@@ -151,7 +164,7 @@ class GroupDetailScreen extends StatelessWidget {
                         for (final member in group.members)
                           _MemberTile(
                             member: member,
-                            isMe: member.user == me,
+                            isMe: me != null && member.user.isSamePerson(me),
                             onMessage: () => _openChat(context, member.user),
                           ),
                       ],
@@ -211,7 +224,7 @@ class _GroupStats extends StatelessWidget {
   Widget build(BuildContext context) {
     final stats = [
       ('${group.membersCount}', 'Membros'),
-      ('${group.sharedEntries}', 'Registos'),
+      ('${group.sharedProjects}', 'Projetos'),
       (DateFormatter.shortDate(group.createdAt), 'Criado em'),
     ];
 
@@ -245,7 +258,7 @@ class _ReminderCard extends StatelessWidget {
 
   final GroupReminder reminder;
 
-  /// Só o dono do grupo liga e desliga o lembrete.
+  /// Só os membros do grupo ligam e desligam o lembrete.
   final bool canEdit;
   final VoidCallback onToggle;
 
@@ -304,7 +317,7 @@ class _MemberTile extends StatelessWidget {
     final isOwner = member.role == GroupRole.owner;
 
     return ListTile(
-      leading: CircleAvatar(backgroundImage: AssetImage(member.user.avatarPath)),
+      leading: PersonAvatar.user(member.user),
       title: Text(
         isMe ? '${member.user.name} (tu)' : member.user.name,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),

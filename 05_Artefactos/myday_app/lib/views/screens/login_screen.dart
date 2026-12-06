@@ -88,7 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 20),
                       AppTextField(
                         label: 'Email',
-                        hint: 'nome@iade.pt',
+                        hint: 'nome@myday.pt',
                         icon: Icons.mail_outline_rounded,
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,

@@ -111,7 +111,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 if (!_codeSent) ...[
                   AppTextField(
                     label: 'Email',
-                    hint: 'nome@iade.pt',
+                    hint: 'nome@myday.pt',
                     icon: Icons.mail_outline_rounded,
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,

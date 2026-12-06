@@ -1,13 +1,21 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { ErroApi } = require('./erros');
 
 // A sessão dura 8 horas; depois a app pede para entrar outra vez.
 const DURACAO = '8h';
 
+// Sem JWT_SECRET no .env, a API gera um segredo aleatório ao arrancar.
+// Funciona na mesma; só que, ao reiniciar a API, é preciso entrar outra vez.
+let segredoGerado = null;
+
 function segredo() {
-  const valor = process.env.JWT_SECRET;
-  if (!valor) throw new ErroApi(500, 'Falta o JWT_SECRET no ficheiro .env da API.');
-  return valor;
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (!segredoGerado) {
+    segredoGerado = crypto.randomBytes(32).toString('hex');
+    console.warn('Aviso: não há JWT_SECRET no .env. Usei um segredo temporário (as sessões acabam ao reiniciar a API).');
+  }
+  return segredoGerado;
 }
 
 function criarToken(utilizador) {
@@ -27,7 +35,6 @@ function autenticar(req, res, next) {
     req.utilizador = { id: dados.id, admin: dados.admin === true };
     return next();
   } catch (error) {
-    if (error instanceof ErroApi) return next(error);
     return next(new ErroApi(401, 'A sessão expirou. Entra outra vez.'));
   }
 }
@@ -38,9 +45,9 @@ function autenticar(req, res, next) {
 function autenticacaoOpcional(req, res, next) {
   const [tipo, token] = (req.headers.authorization ?? '').split(' ');
   req.utilizador = { id: 0, admin: false };
-  if (tipo === 'Bearer' && token && process.env.JWT_SECRET) {
+  if (tipo === 'Bearer' && token) {
     try {
-      const dados = jwt.verify(token, process.env.JWT_SECRET);
+      const dados = jwt.verify(token, segredo());
       req.utilizador = { id: dados.id, admin: dados.admin === true };
     } catch (error) {
       // Sessão expirada: continua como convidado.

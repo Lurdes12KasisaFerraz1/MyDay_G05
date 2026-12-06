@@ -104,7 +104,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       const SizedBox(height: 12),
                       AppTextField(
                         label: 'Email',
-                        hint: 'nome@iade.pt',
+                        hint: 'nome@myday.pt',
                         icon: Icons.mail_outline_rounded,
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,

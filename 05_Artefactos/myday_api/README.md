@@ -28,7 +28,7 @@ Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create
    ```
    copy .env.example .env
    ```
-   O `.env` não vai para o GitHub. Se já tinhas um `.env`, acrescenta-lhe a linha `JWT_SECRET=...`.
+   O `.env` não vai para o GitHub. Se não puseres `JWT_SECRET`, a API funciona na mesma com um segredo temporário, mas ao reiniciá-la é preciso entrar outra vez na app.
 4. **Arrancar a API:**
    ```
    npm run dev
@@ -116,5 +116,5 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 | `A base de dados não está disponível.` (503) | MySQL desligado, palavra-passe errada no `.env` ou BD `myday` não criada |
 | `EADDRINUSE` ao arrancar | A porta 3000 já está ocupada: muda `PORT` no `.env` |
 | Acentos trocados (`QuÃ­mica`) | Os scripts foram executados sem UTF-8: no Workbench volta a executá-los |
-| `Falta o JWT_SECRET no ficheiro .env da API.` (500) | Acrescenta `JWT_SECRET=uma frase só tua` ao `.env` e reinicia a API |
+| Aviso "não há JWT_SECRET no .env" ao arrancar | A API funciona; para as sessões não acabarem quando a reinicias, acrescenta `JWT_SECRET=uma frase só tua` ao `.env` |
 | Conta bloqueada (423) e sem administrador à mão | No Workbench: `update utilizador set uti_tentativas = 0 where uti_email = '...';` |

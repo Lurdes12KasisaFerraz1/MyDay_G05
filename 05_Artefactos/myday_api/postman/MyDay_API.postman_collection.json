@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "16c7f1f3-7b78-41ea-9876-04e32023bf92",
+    "_postman_id": "2d75ef2d-cea1-42c5-a03e-db93e79ae40b",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os três scripts SQL executados (01_create, 02_inserts, 03_dados_mockup) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -22,11 +22,11 @@
     },
     {
       "key": "emailEstudante",
-      "value": "diogomartins@myday.pt"
+      "value": "lurdesferraz@myday.pt"
     },
     {
       "key": "emailAdmin",
-      "value": "lurdesferraz@myday.pt"
+      "value": "carlasebastiao@myday.pt"
     },
     {
       "key": "password",
@@ -113,7 +113,7 @@
       "name": "1. Contas",
       "item": [
         {
-          "name": "Entrar como estudante (Diogo Martins)",
+          "name": "Entrar como estudante (Lurdes Ferraz)",
           "request": {
             "method": "POST",
             "header": [
@@ -163,7 +163,7 @@
           ]
         },
         {
-          "name": "Entrar como administradora (Lurdes Ferraz)",
+          "name": "Entrar como administradora (Carla Sebastião)",
           "request": {
             "method": "POST",
             "header": [

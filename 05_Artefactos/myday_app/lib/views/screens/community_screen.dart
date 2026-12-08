@@ -5,13 +5,17 @@ import '../../controllers/message_controller.dart';
 import '../../models/entry.dart';
 import '../../models/enums.dart';
 import '../../models/post.dart';
+import '../../models/study_group.dart';
+import '../../models/user.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_images.dart';
 import '../../utils/app_exception.dart';
 import '../../utils/app_routes.dart';
 import '../../utils/messages.dart';
 import '../widgets/choice_tabs.dart';
+import '../widgets/person_avatar.dart';
 import '../widgets/post_card.dart';
+import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 import '../widgets/status_views.dart';
@@ -27,7 +31,11 @@ class CommunityScreen extends StatelessWidget {
     required this.requireAccount,
     this.isGuest = false,
     this.onCreateAccount,
+    this.currentUser,
   });
+
+  /// Quem tem a sessão (para o "Criado por ti" nos grupos).
+  final User? currentUser;
 
   /// Pede ao convidado para criar conta antes de [action]. Devolve true se já tem conta.
   final Future<bool> Function(String action) requireAccount;
@@ -46,6 +54,15 @@ class CommunityScreen extends StatelessWidget {
     if (!await requireAccount('favoritar publicações')) return;
     try {
       await communityController.toggleFavorite(post);
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
+  Future<void> _follow(BuildContext context, User person) async {
+    try {
+      await communityController.follow(person);
+      if (context.mounted) showMessage(context, 'Agora segues ${person.firstName}.');
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -84,10 +101,6 @@ class CommunityScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (!isGuest) ...[
-                  RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
-                  const SizedBox(width: 12),
-                ],
                 Expanded(child: ScreenTitle(isGuest ? 'Explorar' : 'Comunidade')),
                 // O ponto azul aparece quando há mensagens por ler.
                 if (!isGuest)
@@ -109,19 +122,23 @@ class CommunityScreen extends StatelessWidget {
             ],
             TextField(
               onChanged: communityController.search,
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(fontSize: 16, color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Pessoas, projetos, tags…',
-                hintStyle: const TextStyle(color: AppColors.textSubtle),
-                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSubtle),
+                hintStyle: const TextStyle(fontSize: 16, color: AppColors.textSubtle),
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Icon(Icons.search_rounded, color: AppColors.textMuted),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 16),
                 filled: true,
                 fillColor: AppColors.glass,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                   borderSide: const BorderSide(color: AppColors.glassBorder),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                   borderSide: const BorderSide(color: AppColors.glassBorder),
                 ),
               ),
@@ -134,39 +151,157 @@ class CommunityScreen extends StatelessWidget {
               onSelected: communityController.setFeed,
             ),
             const SizedBox(height: 16),
-            if (challenge != null) ...[
-              _ChallengeBanner(challenge: challenge.title, onParticipate: onParticipate),
-              const SizedBox(height: 14),
-            ],
-            if (status == LoadStatus.loading && posts.isEmpty)
-              const LoadingView(message: 'A carregar a comunidade…')
-            else if (status == LoadStatus.error && posts.isEmpty)
-              ErrorView(
-                message: communityController.errorMessage ?? 'Não foi possível carregar a comunidade.',
-                onRetry: communityController.load,
-              )
-            else if (posts.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(
-                  communityController.feed == CommunityFeed.following && !isGuest
-                      ? 'Ainda não há publicações de quem segues. Experimenta o separador Descobrir.'
-                      : 'Não há publicações para mostrar.',
-                  style: const TextStyle(color: AppColors.textMuted),
+            if (communityController.feed == CommunityFeed.groups)
+              ..._groupsSection(context)
+            else ...[
+              if (challenge != null) ...[
+                _ChallengeBanner(
+                  title: challenge.title,
+                  label: challenge.isMonthly ? 'Desafio do mês' : 'Desafio da semana',
+                  isParticipating: challenge.isParticipating,
+                  onParticipate: onParticipate,
                 ),
-              ),
-            for (final post in posts) ...[
-              PostCard(
-                post: post,
-                onTap: () => _openPost(context, post),
-                onFavorite: () => _toggleFavorite(context, post),
-                onComments: () => _openPost(context, post),
-              ),
-              const SizedBox(height: 14),
+                const SizedBox(height: 14),
+              ],
+              if (communityController.feed == CommunityFeed.discover &&
+                  communityController.followersToFollowBack.isNotEmpty) ...[
+                _FollowersSection(
+                  people: communityController.followersToFollowBack,
+                  onFollow: (person) => _follow(context, person),
+                ),
+                const SizedBox(height: 18),
+              ],
+              ..._postsSection(context, posts, status),
             ],
           ],
         );
       },
+    );
+  }
+
+  List<Widget> _groupsSection(BuildContext context) {
+    final status = communityController.status;
+    final groups = communityController.groups;
+    if (isGuest) {
+      return const [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 24),
+          child: Text('Cria conta para entrares em grupos de estudo.', style: TextStyle(color: AppColors.textMuted)),
+        ),
+      ];
+    }
+    if (status == LoadStatus.loading && groups.isEmpty) {
+      return const [LoadingView(message: 'A carregar os teus grupos…')];
+    }
+    if (status == LoadStatus.error && groups.isEmpty) {
+      return [
+        ErrorView(
+          message: communityController.errorMessage ?? 'Não foi possível carregar os grupos.',
+          onRetry: communityController.load,
+        ),
+      ];
+    }
+    if (groups.isEmpty) {
+      return const [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 24),
+          child: Text('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
+        ),
+      ];
+    }
+    return [
+      for (final StudyGroup group in groups) ...[
+        StudyGroupCard(
+          group: group,
+          currentUser: currentUser,
+          onTap: () => Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group),
+        ),
+        const SizedBox(height: 14),
+      ],
+    ];
+  }
+
+  List<Widget> _postsSection(BuildContext context, List<Post> posts, LoadStatus status) {
+    return [
+      if (status == LoadStatus.loading && posts.isEmpty)
+        const LoadingView(message: 'A carregar a comunidade…')
+      else if (status == LoadStatus.error && posts.isEmpty)
+        ErrorView(
+          message: communityController.errorMessage ?? 'Não foi possível carregar a comunidade.',
+          onRetry: communityController.load,
+        )
+      else if (posts.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Text(
+            communityController.feed == CommunityFeed.following && !isGuest
+                ? 'Ainda não há publicações de quem segues. Experimenta o separador Descobrir.'
+                : 'Não há publicações para mostrar.',
+            style: const TextStyle(color: AppColors.textMuted),
+          ),
+        ),
+      for (final post in posts) ...[
+        PostCard(
+          post: post,
+          highlightPublic: isGuest,
+          onTap: () => _openPost(context, post),
+          onFavorite: () => _toggleFavorite(context, post),
+          onComments: () => _openPost(context, post),
+        ),
+        const SizedBox(height: 14),
+      ],
+    ];
+  }
+}
+
+/// "Seguem-te": quem te segue e ainda não segues (mockup 09b).
+class _FollowersSection extends StatelessWidget {
+  const _FollowersSection({required this.people, required this.onFollow});
+
+  final List<User> people;
+  final ValueChanged<User> onFollow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Seguem-te', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
+        const SizedBox(height: 8),
+        for (final person in people)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              children: [
+                PersonAvatar.user(person, radius: 21),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        person.name,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                      ),
+                      const Text(
+                        'Segue-te · ainda não a segues',
+                        style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => onFollow(person),
+                  child: const Text(
+                    'Seguir',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.link),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const Divider(color: AppColors.surfaceBorder, height: 16),
+      ],
     );
   }
 }
@@ -219,9 +354,20 @@ class _GuestBanner extends StatelessWidget {
 }
 
 class _ChallengeBanner extends StatelessWidget {
-  const _ChallengeBanner({required this.challenge, required this.onParticipate});
+  const _ChallengeBanner({
+    required this.title,
+    required this.label,
+    required this.isParticipating,
+    required this.onParticipate,
+  });
 
-  final String challenge;
+  final String title;
+
+  /// "Desafio do mês" ou "Desafio da semana".
+  final String label;
+
+  /// Já inscrito: o botão passa a "A participar" (mockup 09).
+  final bool isParticipating;
   final VoidCallback onParticipate;
 
   @override
@@ -229,7 +375,7 @@ class _ChallengeBanner extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
       child: SizedBox(
-        height: 148,
+        height: 150,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -250,20 +396,23 @@ class _ChallengeBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
+                      width: 128,
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                       decoration: BoxDecoration(
                         color: AppColors.gold,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: const Text(
-                        'Desafio da semana',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
+                      child: Text(
+                        label,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
-                      challenge,
-                      style: const TextStyle(fontSize: 17, height: 1.3, fontWeight: FontWeight.w800, color: Colors.white),
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
                     const Spacer(),
                     SizedBox(
@@ -272,11 +421,12 @@ class _ChallengeBanner extends StatelessWidget {
                         onPressed: onParticipate,
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: AppColors.background,
+                          foregroundColor: const Color(0xFF0B1F44),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
-                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
                         ),
-                        child: const Text('Participar'),
+                        child: Text(isParticipating ? 'A participar' : 'Participar'),
                       ),
                     ),
                   ],

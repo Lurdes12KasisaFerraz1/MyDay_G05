@@ -78,7 +78,7 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `d
 | GET | `/mensagens` 🔒 | Mensagens de quem tem a sessão, com o contacto | 200, 401 |
 | POST | `/mensagens` 🔒 | Envia (`destinatarioId`, `texto`) | 201, 400, 401 |
 | PATCH | `/mensagens/lidas/:contactoId` 🔒 | Marca como lidas as mensagens recebidas desse contacto | 204, 401 |
-| GET | `/pessoas` 🔒 | Pessoas (sem administradores) com registos, seguidores, a seguir e se as segues | 200, 401 |
+| GET | `/pessoas` 🔒 | Pessoas (sem administradores) com registos, seguidores, a seguir, se as segues (`sigo`) e se te seguem (`segueMe`) | 200, 401 |
 | GET | `/pessoas/:id` 🔒 | Perfil de uma pessoa com os contadores | 200, 404 |
 | PUT / DELETE | `/pessoas/:id/seguir` 🔒 | Seguir / deixar de seguir | 200, 400, 404 |
 | POST | `/auth/recuperar` | Pede o código para mudar a palavra-passe (em modo demonstração vem em `codigoDemo`) | 200, 404 |

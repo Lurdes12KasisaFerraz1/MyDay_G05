@@ -28,9 +28,10 @@ class BottomNavBar extends StatelessWidget {
   final bool isGuest;
 
   List<_NavItem> get _items => [
-        const _NavItem('Diário', Icons.menu_book_rounded),
+        const _NavItem('Diário', Icons.book_outlined),
         const _NavItem('Projetos', Icons.folder_outlined),
-        isGuest ? const _NavItem('Explorar', Icons.explore_outlined) : const _NavItem('Comunidade', Icons.groups_outlined),
+        // Como no mockup, o convidado vê "Explorar" com o mesmo ícone.
+        _NavItem(isGuest ? 'Explorar' : 'Comunidade', Icons.people_outline_rounded),
         const _NavItem('Perfil', Icons.person_outline_rounded),
       ];
 
@@ -38,7 +39,7 @@ class BottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.navBar,
+        color: Color(0xF2141519),
         border: Border(top: BorderSide(color: AppColors.surfaceBorder)),
       ),
       child: SafeArea(
@@ -72,8 +73,8 @@ class _CreateButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 46,
-      height: 46,
+      width: 48,
+      height: 48,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: AppColors.primaryGradient,
@@ -81,7 +82,7 @@ class _CreateButton extends StatelessWidget {
       ),
       child: IconButton(
         tooltip: 'Novo registo',
-        icon: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+        icon: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
         onPressed: onPressed,
       ),
     );
@@ -108,8 +109,8 @@ class _NavButton extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          constraints: const BoxConstraints(minWidth: 70),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          constraints: const BoxConstraints(minWidth: 72),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
             gradient: isActive ? AppColors.primaryGradient : null,
             borderRadius: BorderRadius.circular(16),
@@ -118,12 +119,12 @@ class _NavButton extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(item.icon, size: 22, color: color),
+              Icon(item.icon, size: 24, color: color),
               const SizedBox(height: 3),
               Text(
                 item.label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
                   color: color,
                 ),

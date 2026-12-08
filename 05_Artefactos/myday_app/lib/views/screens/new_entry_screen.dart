@@ -298,7 +298,7 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar', onPressed: onBack),
+          RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: 'Voltar', onPressed: onBack),
           Expanded(
             child: Center(
               child: ScreenTitle(

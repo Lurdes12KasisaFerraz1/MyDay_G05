@@ -461,6 +461,44 @@ void main() {
       expect(server.participacoes, contains((8, 3)));
     });
 
+    test('Descobrir mostra quem te segue e ainda não segues; seguir tira-o da lista', () async {
+      final server = FakeServer();
+      await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+
+      await community.setFeed(CommunityFeed.discover);
+      expect(community.followersToFollowBack.map((p) => p.name), ['Tiago Moreira']);
+
+      await community.follow(community.followersToFollowBack.single);
+      expect(community.followersToFollowBack, isEmpty);
+      expect(server.sigo[8], contains(14));
+    });
+
+    test('o separador Grupos mostra os grupos e não publicações', () async {
+      final server = FakeServer();
+      await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+
+      await community.setFeed(CommunityFeed.groups);
+
+      expect(community.posts, isEmpty);
+      expect(community.groups, isNotEmpty);
+    });
+
+    test('depois de participar, o desafio fica "A participar"', () async {
+      final server = FakeServer();
+      await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+      await community.load();
+      expect(community.challenge!.isParticipating, isFalse);
+
+      await community.joinChallenge();
+      expect(community.challenge!.isParticipating, isTrue);
+
+      await community.load();
+      expect(community.challenge!.isParticipating, isTrue);
+    });
+
     test('comentar um registo guarda o comentário com o autor', () async {
       final server = FakeServer();
       final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);

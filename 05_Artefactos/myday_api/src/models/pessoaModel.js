@@ -1,18 +1,19 @@
 const db = require('../config/db');
 
-// Pessoas da app (sem os administradores), com os contadores do perfil e se
-// "quem" as segue.
+// Pessoas da app (sem os administradores), com os contadores do perfil, se
+// "quem" as segue (sigo) e se elas seguem "quem" (segue_me).
 async function listar(quemId) {
   const [rows] = await db.query(
     `select uti_id, uti_name, uti_foto, uti_curso, uti_instituicao,
             (select count(*) from nota, projeto where nta_prj_id = prj_id and prj_uti_id = uti_id) as registos,
             (select count(*) from seguidor where seg_seguido_id = uti_id) as seguidores,
             (select count(*) from seguidor where seg_seguidor_id = uti_id) as a_seguir,
-            exists (select 1 from seguidor where seg_seguidor_id = ? and seg_seguido_id = uti_id) as sigo
+            exists (select 1 from seguidor where seg_seguidor_id = ? and seg_seguido_id = uti_id) as sigo,
+            exists (select 1 from seguidor where seg_seguidor_id = uti_id and seg_seguido_id = ?) as segue_me
        from utilizador
       where uti_id not in (select adm_uti_id from admin)
       order by uti_name`,
-    [quemId],
+    [quemId, quemId],
   );
   return rows;
 }
@@ -23,10 +24,11 @@ async function perfil(id, quemId) {
             (select count(*) from nota, projeto where nta_prj_id = prj_id and prj_uti_id = uti_id) as registos,
             (select count(*) from seguidor where seg_seguido_id = uti_id) as seguidores,
             (select count(*) from seguidor where seg_seguidor_id = uti_id) as a_seguir,
-            exists (select 1 from seguidor where seg_seguidor_id = ? and seg_seguido_id = uti_id) as sigo
+            exists (select 1 from seguidor where seg_seguidor_id = ? and seg_seguido_id = uti_id) as sigo,
+            exists (select 1 from seguidor where seg_seguidor_id = uti_id and seg_seguido_id = ?) as segue_me
        from utilizador
       where uti_id = ?`,
-    [quemId, id],
+    [quemId, quemId, id],
   );
   return rows[0] ?? null;
 }

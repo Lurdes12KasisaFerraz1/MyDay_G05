@@ -65,11 +65,6 @@ class ProfileScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
-        ),
-        const SizedBox(height: 12),
         _ProfileHeader(user: user),
         const SizedBox(height: 16),
         // Os números vêm da API (refreshProfile) e podem chegar depois.
@@ -94,7 +89,7 @@ class ProfileScreen extends StatelessWidget {
           listenable: settingsController,
           builder: (context, _) => _SettingsCard(
             settings: settingsController,
-            onLanguage: () => Navigator.pushNamed(context, AppRoutes.language),
+            onLanguage: () => Navigator.pushNamed(context, AppRoutes.language, arguments: true),
             onExport: () => showNotAvailable(context, 'A exportação de dados'),
             onDeleteAccount: () => _confirmDeleteAccount(context),
           ),
@@ -126,7 +121,7 @@ class _ProfileHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(3),
           decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-          child: PersonAvatar.user(user, radius: 31),
+          child: PersonAvatar.user(user, radius: 29),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -135,10 +130,10 @@ class _ProfileHeader extends StatelessWidget {
             children: [
               Text(
                 user.name,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white),
               ),
               const SizedBox(height: 2),
-              Text(user.course, style: Theme.of(context).textTheme.bodySmall),
+              Text(user.course, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
               if (user.isAdmin) ...[
                 const SizedBox(height: 6),
                 Container(
@@ -178,10 +173,6 @@ class _GuestProfile extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
-        ),
         const SizedBox(height: 40),
         const CircleAvatar(
           radius: 40,
@@ -259,9 +250,9 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             '$value',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
           ),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
         ],
       ),
     );
@@ -388,17 +379,26 @@ class _SettingsCard extends StatelessWidget {
           ),
           _SettingSwitch(
             title: 'Lembretes diários',
-            subtitle: 'Todos os dias às 21:00',
+            subtitle: 'Dias úteis às 18:30',
             value: settings.remindersEnabled,
             onChanged: settings.setReminders,
           ),
+          // Como no mockup: globo, "Língua" e a língua atual à direita.
           ListTile(
+            leading: const Icon(Icons.language_rounded, color: AppColors.textMuted),
+            minLeadingWidth: 24,
             title: const Text(
               'Língua',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
             ),
-            subtitle: Text(settings.language.nativeName, style: Theme.of(context).textTheme.bodySmall),
-            trailing: const Icon(Icons.language_rounded, color: AppColors.textMuted),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(settings.language.nativeName, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+              ],
+            ),
             onTap: onLanguage,
           ),
           const Divider(height: 1, color: AppColors.surfaceBorder),
@@ -448,7 +448,12 @@ class _SettingSwitch extends StatelessWidget {
           ),
           subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
           value: value,
+          // Interruptor do mockup: bola branca, azul ligado e cinzento desligado.
           activeTrackColor: AppColors.primary,
+          activeThumbColor: Colors.white,
+          inactiveThumbColor: Colors.white,
+          inactiveTrackColor: const Color(0x38FFFFFF),
+          trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
           onChanged: onChanged,
         ),
         const Divider(height: 1, color: AppColors.surfaceBorder),

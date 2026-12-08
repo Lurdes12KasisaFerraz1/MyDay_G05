@@ -107,7 +107,11 @@ class _MyDayAppState extends State<MyDayApp> {
   Route<void> _onGenerateRoute(RouteSettings settings) {
     final Widget page = switch (settings.name) {
       AppRoutes.welcome => WelcomeScreen(authController: _authController, settingsController: _settingsController),
-      AppRoutes.language => LanguageScreen(settingsController: _settingsController),
+      AppRoutes.language => LanguageScreen(
+          settingsController: _settingsController,
+          // Aberto no Perfil (com sessão): mostra a barra de navegação, como no mockup.
+          showNavBar: settings.arguments == true,
+        ),
       AppRoutes.admin => AdminScreen(adminController: _adminController, authController: _authController),
       AppRoutes.login => LoginScreen(authController: _authController),
       AppRoutes.signup => SignupScreen(authController: _authController),

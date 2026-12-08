@@ -313,6 +313,16 @@ class MyDayApi {
     return data.map((json) => _userFromJson(json as Map<String, dynamic>)).toList();
   }
 
+  /// Seguir ou deixar de seguir (PUT / DELETE /pessoas/:id/seguir).
+  /// Devolve a pessoa com os contadores atualizados.
+  Future<User> setFollowing(int userId, bool follow) async {
+    final uri = _uri('/pessoas/$userId/seguir');
+    final data = await _send(
+      () => follow ? _client.put(uri, headers: _headers) : _client.delete(uri, headers: _headers),
+    );
+    return _userFromJson(data as Map<String, dynamic>);
+  }
+
   /// Contadores do perfil: registos, seguidores e a seguir.
   Future<({int entries, int followers, int following})> fetchProfileStats(int userId) async {
     final data = await _send(() => _client.get(_uri('/pessoas/$userId'), headers: _headers)) as Map<String, dynamic>;
@@ -389,6 +399,7 @@ class MyDayApi {
       creator: json['criador'] as String? ?? 'Administrador',
       status: ChallengeStatus.fromApi(json['estado'] as String?),
       participants: json['participantes'] as int? ?? 0,
+      isParticipating: json['participo'] == true,
     );
   }
 
@@ -407,6 +418,8 @@ class MyDayApi {
       entriesCount: json['registos'] as int? ?? 0,
       followers: json['seguidores'] as int? ?? 0,
       following: json['aSeguir'] as int? ?? 0,
+      iFollow: json['sigo'] == true,
+      followsMe: json['segueMe'] == true,
     );
   }
 

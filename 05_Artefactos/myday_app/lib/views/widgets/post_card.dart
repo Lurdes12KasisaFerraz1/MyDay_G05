@@ -15,6 +15,7 @@ class PostCard extends StatelessWidget {
     required this.onFavorite,
     required this.onComments,
     this.onTap,
+    this.highlightPublic = false,
   });
 
   final Post post;
@@ -23,6 +24,9 @@ class PostCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback onFavorite;
   final VoidCallback onComments;
+
+  /// No Explorar do convidado a etiqueta "Público" fica a azul (mockup 04b).
+  final bool highlightPublic;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +46,7 @@ class PostCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
             child: Row(
               children: [
-                PersonAvatar.user(post.author),
+                PersonAvatar.user(post.author, radius: 21),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -50,7 +54,7 @@ class PostCard extends StatelessWidget {
                     children: [
                       Text(
                         post.author.name,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                       // Como no mockup: "Química · FCUL · 2 h".
                       Text(
@@ -60,7 +64,12 @@ class PostCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                VisibilityBadge(visibility: post.visibility),
+                VisibilityBadge(
+                  visibility: post.visibility,
+                  showIcon: false,
+                  large: true,
+                  highlightPublic: highlightPublic,
+                ),
               ],
             ),
           ),
@@ -74,9 +83,9 @@ class PostCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(post.title, style: textTheme.titleMedium),
+                      Text(post.title, style: textTheme.titleMedium?.copyWith(fontSize: 17)),
                       const SizedBox(height: 4),
-                      Text(post.text, style: textTheme.bodyMedium),
+                      Text(post.text, style: textTheme.bodyMedium?.copyWith(fontSize: 15)),
                     ],
                   ),
                 ),

@@ -41,7 +41,7 @@ class GroupsScreen extends StatelessWidget {
                   Row(
                     children: [
                       RoundIconButton(
-                        icon: Icons.arrow_back_rounded,
+                        icon: Icons.chevron_left_rounded,
                         tooltip: 'Voltar',
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -58,7 +58,7 @@ class GroupsScreen extends StatelessWidget {
                       child: Text('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
                     ),
                   for (final group in mine) ...[
-                    StudyGroupCard(group: group, onTap: () => _open(context, group)),
+                    StudyGroupCard(group: group, currentUser: me, onTap: () => _open(context, group)),
                     const SizedBox(height: 12),
                   ],
                   if (others.isNotEmpty) ...[
@@ -66,7 +66,7 @@ class GroupsScreen extends StatelessWidget {
                     const SectionHeader(title: 'Outros grupos'),
                     const SizedBox(height: 12),
                     for (final group in others) ...[
-                      StudyGroupCard(group: group, onTap: () => _open(context, group)),
+                      StudyGroupCard(group: group, currentUser: me, onTap: () => _open(context, group)),
                       const SizedBox(height: 12),
                     ],
                   ],

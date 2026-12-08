@@ -35,7 +35,8 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 - **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). O administrador desbloqueia-a no painel dele.
 - **Entrar e criar conta:** sem código de confirmação — com a palavra-passe certa (ou a conta criada) a sessão começa logo. O administrador vai diretamente para o painel de administração; os estudantes para o Diário.
 - **Recuperar palavra-passe:** email → código → nova palavra-passe (também desbloqueia a conta). O código tem 6 dígitos e vale 10 minutos.
-- Os erros aparecem num popup e os campos obrigatórios (*) em falta ou inválidos ficam a vermelho.
+- Os erros aparecem num popup e os campos em falta ou inválidos ficam a vermelho, com a mensagem e um ícone de aviso por baixo (como no mockup). No Criar conta, o nome bem preenchido mostra um visto verde.
+- No Entrar, os botões *Convidado* e *Administradora* (mockup 03) entram como convidado ou preenchem o email da administradora.
 
 > **Modo demonstração:** ainda não há envio de emails, por isso o código de recuperação aparece num aviso no próprio ecrã.
 
@@ -53,8 +54,10 @@ Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Arte
 | Criar projeto | `POST /projetos` |
 | Entrar / criar conta | `POST /auth/login`, `POST /auth/registo` |
 | Administração | `GET /admin/resumo`, `GET /utilizadores`, `PATCH /utilizadores/:id/bloquear` e `/desbloquear`, `GET` e `POST /desafios`, `GET /admin/publicacoes`, `DELETE /notas/:id` |
-| Comunidade (A seguir, Descobrir, Grupos, pesquisa) | `GET /comunidade?feed=…&q=…` |
-| Desafio da semana e *Participar* | `GET /desafios/atual`, `POST /desafios/:id/participar` |
+| Comunidade (A seguir, Descobrir, pesquisa) | `GET /comunidade?feed=…&q=…` |
+| Descobrir: *Seguem-te* e *Seguir* | `GET /pessoas` (campos `sigo` e `segueMe`), `PUT /pessoas/:id/seguir` |
+| Comunidade › Grupos | `GET /grupos` |
+| Desafio (do mês ou da semana), *Participar* / *A participar* | `GET /desafios/atual` (campo `participo`), `POST /desafios/:id/participar` |
 | Comentar / favoritar um registo | `POST /notas/:id/comentarios`, `PUT` e `DELETE /notas/:id/favorito` |
 | Grupos de estudo (entrar, sair, lembrete) | `GET /grupos`, `POST` e `DELETE /grupos/:id/membros`, `PATCH /grupos/:id/lembrete` |
 | Mensagens | `GET /mensagens`, `POST /mensagens`, `PATCH /mensagens/lidas/:contactoId` |

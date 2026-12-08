@@ -4,10 +4,15 @@ import '../data/myday_api.dart';
 import '../models/challenge.dart';
 import '../models/enums.dart';
 import '../models/post.dart';
+import '../models/study_group.dart';
+import '../models/user.dart';
 import '../utils/app_exception.dart';
 
 /// Comunidade: o feed (A seguir, Descobrir, Grupos), a pesquisa, os
-/// favoritos e o desafio da semana. Tudo vem da API.
+/// favoritos e o desafio. Tudo vem da API.
+///
+/// Como no mockup: o Descobrir mostra primeiro quem te segue e ainda não
+/// segues ("Seguem-te") e o separador Grupos mostra os teus grupos.
 class CommunityController extends ChangeNotifier {
   CommunityController(this._api);
 
@@ -16,6 +21,8 @@ class CommunityController extends ChangeNotifier {
   CommunityFeed _feed = CommunityFeed.following;
   String _search = '';
   List<Post> _posts = [];
+  List<User> _followersToFollowBack = [];
+  List<StudyGroup> _groups = [];
   Challenge? _challenge;
   LoadStatus _status = LoadStatus.idle;
   String? _errorMessage;
@@ -26,10 +33,19 @@ class CommunityController extends ChangeNotifier {
   CommunityFeed get feed => _feed;
   String get searchText => _search;
   List<Post> get posts => List.unmodifiable(_posts);
+
+  /// Pessoas que te seguem e que ainda não segues (secção "Seguem-te").
+  List<User> get followersToFollowBack => List.unmodifiable(_followersToFollowBack);
+
+  /// Grupos de que fazes parte (separador Grupos).
+  List<StudyGroup> get groups => List.unmodifiable(_groups);
+
+  /// O convidado não tem sessão: não vê pessoas nem grupos.
+  bool get _hasSession => _api.token != null;
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
 
-  /// Desafio da semana (do ecrã de Administração). Null se não houver.
+  /// Desafio atual (criado no ecrã de Administração). Null se não houver.
   Challenge? get challenge => _challenge;
 
   Future<void> load() async {
@@ -38,13 +54,20 @@ class CommunityController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
+      final feed = _feed;
       final results = await Future.wait([
-        _api.fetchCommunity(_feed, search: _search),
+        // No separador Grupos aparecem os grupos, não publicações.
+        feed == CommunityFeed.groups ? Future.value(<Post>[]) : _api.fetchCommunity(feed, search: _search),
         _api.fetchCurrentChallenge(),
+        feed == CommunityFeed.discover && _hasSession ? _api.fetchPeople() : Future.value(<User>[]),
+        feed == CommunityFeed.groups && _hasSession ? _api.fetchGroups() : Future.value(<StudyGroup>[]),
       ]);
       if (request != _request) return;
       _posts = results[0] as List<Post>;
       _challenge = results[1] as Challenge?;
+      final people = results[2] as List<User>;
+      _followersToFollowBack = [for (final person in people) if (person.followsMe && !person.iFollow) person];
+      _groups = _filterGroups(results[3] as List<StudyGroup>);
       _status = LoadStatus.success;
     } on AppException catch (error) {
       if (request != _request) return;
@@ -75,11 +98,31 @@ class CommunityController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Inscreve no desafio da semana (tabela utilizador_desafio).
+  List<StudyGroup> _filterGroups(List<StudyGroup> groups) {
+    if (_search.isEmpty) return groups;
+    final text = _search.toLowerCase();
+    return groups.where((group) => group.name.toLowerCase().contains(text)).toList();
+  }
+
+  /// Inscreve no desafio atual (tabela utilizador_desafio).
   Future<void> joinChallenge() async {
     final challenge = _challenge;
     if (challenge == null) return;
     await _api.joinChallenge(challenge.id);
+    challenge.isParticipating = true;
+    notifyListeners();
+  }
+
+  /// Segue de volta alguém da secção "Seguem-te" (tabela seguidor).
+  Future<void> follow(User person) async {
+    final id = person.id;
+    if (id == null) return;
+    await _api.setFollowing(id, true);
+    _followersToFollowBack = [
+      for (final other in _followersToFollowBack)
+        if (!other.isSamePerson(person)) other,
+    ];
+    notifyListeners();
   }
 
   /// Ao sair da conta, o feed volta ao início.
@@ -88,6 +131,8 @@ class CommunityController extends ChangeNotifier {
     _feed = CommunityFeed.following;
     _search = '';
     _posts = [];
+    _followersToFollowBack = [];
+    _groups = [];
     _status = LoadStatus.idle;
     notifyListeners();
   }

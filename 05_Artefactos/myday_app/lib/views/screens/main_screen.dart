@@ -73,13 +73,15 @@ class _MainScreenState extends State<MainScreen> {
     ]);
   }
 
-  /// "Participar" no desafio da semana: inscreve na base de dados e abre um
-  /// registo novo para a resposta.
+  /// "Participar" no desafio: inscreve na base de dados e abre um registo
+  /// novo para a resposta. Quem já participa ("A participar") vai direto ao registo.
   Future<void> _participate() async {
     final hasAccount = await ensureAccount(context, widget.authController, 'participar nos desafios');
     if (!hasAccount || !mounted) return;
     try {
-      await widget.communityController.joinChallenge();
+      if (!(widget.communityController.challenge?.isParticipating ?? false)) {
+        await widget.communityController.joinChallenge();
+      }
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
       return;
@@ -150,6 +152,7 @@ class _MainScreenState extends State<MainScreen> {
               ),
               CommunityScreen(
                 isGuest: _isGuest,
+                currentUser: widget.authController.currentUser,
                 onCreateAccount: () => Navigator.pushNamed(context, AppRoutes.signup),
                 communityController: widget.communityController,
                 onBack: _backToDiary,

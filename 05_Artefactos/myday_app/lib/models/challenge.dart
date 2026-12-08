@@ -1,6 +1,6 @@
 /// Desafio criado por um administrador (tabela desafio).
 class Challenge {
-  const Challenge({
+  Challenge({
     required this.id,
     required this.title,
     required this.description,
@@ -9,6 +9,7 @@ class Challenge {
     required this.creator,
     required this.status,
     this.participants = 0,
+    this.isParticipating = false,
   });
 
   final int id;
@@ -23,6 +24,13 @@ class Challenge {
 
   /// Quantas pessoas se inscreveram (tabela utilizador_desafio).
   final int participants;
+
+  /// Se o utilizador com sessão já está inscrito (participo, na API).
+  /// No mockup o botão passa de "Participar" a "A participar".
+  bool isParticipating;
+
+  /// Um desafio com quatro semanas ou mais é o "Desafio do mês".
+  bool get isMonthly => end.difference(start).inDays >= 27;
 }
 
 enum ChallengeStatus {

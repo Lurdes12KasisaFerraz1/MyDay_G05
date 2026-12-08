@@ -56,7 +56,7 @@ class DiaryScreen extends StatelessWidget {
                 StreakCard(
                   streakDays: diaryController.currentStreak,
                   onTap: () => Navigator.pushNamed(context, AppRoutes.calendar),
-                  entriesThisWeek: diaryController.entriesThisWeek,
+                  entriesThisMonth: diaryController.entriesThisMonth,
                   weekActivity: diaryController.weekActivity,
                 ),
               const SizedBox(height: 16),
@@ -125,7 +125,7 @@ class DiaryScreen extends StatelessWidget {
     final now = DateTime.now();
     if (DateFormatter.isSameDay(date, now)) return 'Hoje';
     if (DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) return 'Ontem';
-    return DateFormatter.longDate(date);
+    return DateFormatter.dayOfMonth(date);
   }
 
   String _countLabel(int count) => count == 1 ? '1 registo' : '$count registos';
@@ -142,7 +142,7 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         // Como no mockup, o logótipo do MyDay abre o Diário.
-        Image.asset(AppImages.logoIcon, height: 34, semanticLabel: 'MyDay'),
+        Image.asset(AppImages.logoIcon, height: 30, semanticLabel: 'MyDay'),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -150,11 +150,11 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 DateFormatter.longDate(DateTime.now()),
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textMuted),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textMuted),
               ),
               Text(
                 'Olá, $firstName',
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white),
               ),
             ],
           ),
@@ -194,7 +194,7 @@ class _ViewSelector extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const _ViewOption(icon: Icons.view_list_rounded, label: 'Lista', isSelected: true),
+          const _ViewOption(icon: Icons.format_list_bulleted_rounded, label: 'Lista', isSelected: true),
           _ViewOption(
             icon: Icons.map_outlined,
             label: 'Mapa',
@@ -221,23 +221,27 @@ class _ViewOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.background : AppColors.textMuted;
+    final color = isSelected ? Colors.white : AppColors.textMuted;
 
     return Expanded(
       child: Material(
-        color: isSelected ? Colors.white : Colors.transparent,
+        // Como no mockup: a vista escolhida fica num botão cinzento.
+        color: isSelected ? const Color(0x24FFFFFF) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: SizedBox(
-            height: 40,
+            height: 44,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 16, color: color),
-                const SizedBox(width: 6),
-                Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+                Icon(icon, size: 18, color: color),
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 15, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500, color: color),
+                ),
               ],
             ),
           ),

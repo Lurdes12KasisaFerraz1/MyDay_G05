@@ -70,7 +70,7 @@ class WelcomeScreen extends StatelessWidget {
                     children: [
                       _FeatureChip(icon: Icons.photo_camera_outlined, label: 'Fotos e áudio'),
                       _FeatureChip(icon: Icons.calendar_today_outlined, label: 'Calendário'),
-                      _FeatureChip(icon: Icons.groups_outlined, label: 'Partilha com a turma'),
+                      _FeatureChip(icon: Icons.people_outline_rounded, label: 'Partilha com a turma'),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -98,11 +98,12 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Center(
-                    child: TextButton(
+                    child: TextButton.icon(
                       onPressed: () => _continueAsGuest(context),
-                      child: const Text(
+                      icon: const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.textSecondary),
+                      label: const Text(
                         'Explorar como convidado',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
                       ),
                     ),
                   ),
@@ -130,19 +131,20 @@ class _LanguageChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
-            color: AppColors.glass,
+            color: const Color(0x590B0B0E),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: AppColors.glassBorder),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.language_rounded, size: 16, color: Colors.white),
-              const SizedBox(width: 6),
-              Text(code, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
-              const Icon(Icons.expand_more_rounded, size: 16, color: Colors.white),
+              const Icon(Icons.language_rounded, size: 18, color: Colors.white),
+              const SizedBox(width: 8),
+              Text(code, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+              const SizedBox(width: 4),
+              const Icon(Icons.expand_more_rounded, size: 18, color: Colors.white),
             ],
           ),
         ),
@@ -160,7 +162,7 @@ class _Logo extends StatelessWidget {
       children: [
         Image.asset(AppImages.logoIcon, height: 40),
         const SizedBox(width: 10),
-        Image.asset(AppImages.logoWordmark, height: 18, semanticLabel: 'MyDay'),
+        Image.asset(AppImages.logoWordmark, height: 21, semanticLabel: 'MyDay'),
       ],
     );
   }
@@ -193,7 +195,7 @@ class _FeatureChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
       decoration: BoxDecoration(
         color: const Color(0x1FFFFFFF),
         borderRadius: BorderRadius.circular(999),
@@ -202,9 +204,9 @@ class _FeatureChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: Colors.white),
-          const SizedBox(width: 7),
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+          Icon(icon, size: 17, color: Colors.white),
+          const SizedBox(width: 8),
+          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
         ],
       ),
     );

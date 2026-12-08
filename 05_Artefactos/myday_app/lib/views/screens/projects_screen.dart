@@ -7,7 +7,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_routes.dart';
 import '../widgets/choice_tabs.dart';
 import '../widgets/project_card.dart';
-import '../widgets/round_icon_button.dart';
+import '../widgets/gradient_button.dart';
 import '../widgets/screen_title.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_views.dart';
@@ -44,6 +44,13 @@ class ProjectsScreen extends StatelessWidget {
     };
   }
 
+  /// O filtro escolhido mostra quantos projetos tem, por exemplo "Só amigos · 2".
+  String _labelWithCount(EntryVisibility? visibility) {
+    final label = _filterLabel(visibility);
+    if (visibility == null || visibility != projectController.filter) return label;
+    return '$label · ${projectController.projects.length}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -57,19 +64,13 @@ class ProjectsScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar ao Diário', onPressed: onBack),
-                const SizedBox(width: 12),
                 const Expanded(child: ScreenTitle('Projetos')),
-                FilledButton.icon(
+                GradientButton(
+                  label: 'Novo',
+                  icon: Icons.add_rounded,
+                  height: 42,
+                  expand: false,
                   onPressed: onNewProject,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Novo'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.glass,
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: AppColors.glassBorder),
-                    textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
                 ),
               ],
             ),
@@ -77,7 +78,7 @@ class ProjectsScreen extends StatelessWidget {
             ChoiceTabs<EntryVisibility?>(
               options: _filters,
               selected: projectController.filter,
-              labelOf: _filterLabel,
+              labelOf: _labelWithCount,
               onSelected: projectController.setFilter,
             ),
             const SizedBox(height: 16),
@@ -98,7 +99,7 @@ class ProjectsScreen extends StatelessWidget {
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 0.95,
+                childAspectRatio: 0.87,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
@@ -113,7 +114,7 @@ class ProjectsScreen extends StatelessWidget {
               ),
             const SizedBox(height: 20),
             SectionHeader(
-              title: 'Grupos de estudo',
+              title: 'Grupos',
               actionLabel: 'Ver todos',
               onAction: () => Navigator.pushNamed(context, AppRoutes.groups),
             ),
@@ -121,6 +122,7 @@ class ProjectsScreen extends StatelessWidget {
             for (final group in projectController.myGroups.take(2)) ...[
               StudyGroupCard(
                 group: group,
+                currentUser: projectController.currentUser,
                 onTap: () => Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group),
               ),
               const SizedBox(height: 12),

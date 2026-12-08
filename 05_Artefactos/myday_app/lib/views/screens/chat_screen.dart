@@ -123,7 +123,7 @@ class _ChatHeader extends StatelessWidget {
       child: Row(
         children: [
           RoundIconButton(
-            icon: Icons.arrow_back_rounded,
+            icon: Icons.chevron_left_rounded,
             tooltip: 'Voltar',
             onPressed: () => Navigator.pop(context),
           ),

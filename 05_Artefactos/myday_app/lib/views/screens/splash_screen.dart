@@ -50,6 +50,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         behavior: HitTestBehavior.opaque,
         onTap: _openWelcome,
         child: AppBackground(
+          splash: true,
           child: SafeArea(
             child: Column(
               children: [
@@ -60,7 +61,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      for (var ring = 0; ring < 3; ring++) _PulsingRing(animation: _ringsController, delay: ring / 3),
+                      for (var ring = 0; ring < 3; ring++)
+                        _FadeInUp(
+                          delay: const Duration(milliseconds: 300),
+                          child: _PulsingRing(animation: _ringsController, delay: ring / 3),
+                        ),
                       const _AnimatedLogo(),
                     ],
                   ),
@@ -126,11 +131,15 @@ class _AnimatedLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Começa invisível: o primeiro instante é só o fundo e a barra (mockup 01).
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.55, end: 1),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutBack,
-      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1200),
+      curve: const Interval(0.25, 1, curve: Curves.easeOutBack),
+      builder: (context, value, child) => Opacity(
+        opacity: value.clamp(0.0, 1.0),
+        child: Transform.scale(scale: 0.55 + 0.45 * value, child: child),
+      ),
       child: Container(
         width: 180,
         height: 180,

@@ -14,9 +14,13 @@ class ProjectCard extends StatelessWidget {
     required this.entriesCount,
     required this.lastActivity,
     required this.onTap,
+    this.isMine = true,
   });
 
   final Project project;
+
+  /// Os projetos de outras pessoas mostram "Público" a azul (mockup 08).
+  final bool isMine;
   final int entriesCount;
   final String lastActivity;
   final VoidCallback onTap;
@@ -38,7 +42,7 @@ class ProjectCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 108,
+              height: 112,
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
@@ -47,7 +51,13 @@ class ProjectCard extends StatelessWidget {
                   Positioned(
                     left: 10,
                     top: 10,
-                    child: VisibilityBadge(visibility: project.visibility, onImage: true),
+                    child: VisibilityBadge(
+                      visibility: project.visibility,
+                      onImage: true,
+                      showIcon: false,
+                      large: true,
+                      highlightPublic: !isMine,
+                    ),
                   ),
                 ],
               ),
@@ -57,7 +67,12 @@ class ProjectCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(project.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: textTheme.titleMedium),
+                  Text(
+                    project.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.2),
+                  ),
                   const SizedBox(height: 3),
                   Text(
                     '${entriesCount == 1 ? '1 registo' : '$entriesCount registos'} · $lastActivity',
@@ -74,10 +89,22 @@ class ProjectCard extends StatelessWidget {
 }
 
 class StudyGroupCard extends StatelessWidget {
-  const StudyGroupCard({super.key, required this.group, required this.onTap});
+  const StudyGroupCard({super.key, required this.group, required this.onTap, this.currentUser});
 
   final StudyGroup group;
   final VoidCallback onTap;
+
+  /// Quem tem a sessão: nos grupos criados por ele aparece "Criado por ti".
+  final User? currentUser;
+
+  /// Como no mockup: "4 membros · 1 projeto partilhado" ou "Criado por ti".
+  String get _subtitle {
+    final me = currentUser;
+    if (me != null && group.owner.isSamePerson(me)) return 'Criado por ti';
+    final members = group.membersCount == 1 ? '1 membro' : '${group.membersCount} membros';
+    final shared = group.sharedProjects == 1 ? '1 projeto partilhado' : '${group.sharedProjects} projetos partilhados';
+    return '$members · $shared';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,26 +115,26 @@ class StudyGroupCard extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         side: const BorderSide(color: AppColors.surfaceBorder),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
           child: Row(
             children: [
               SizedBox(
-                width: 12 + 26.0 * preview.length + (extraMembers > 0 ? 26 : 0),
-                height: 38,
+                width: 14 + 27.0 * preview.length + (extraMembers > 0 ? 27 : 0),
+                height: 41,
                 child: Stack(
                   children: [
                     for (var i = 0; i < preview.length; i++)
-                      Positioned(left: 26.0 * i, child: _MemberAvatar(user: preview[i])),
+                      Positioned(left: 27.0 * i, child: _MemberAvatar(user: preview[i])),
                     if (extraMembers > 0)
                       Positioned(
-                        left: 26.0 * preview.length,
+                        left: 27.0 * preview.length,
                         child: _MemberAvatar(label: '+$extraMembers'),
                       ),
                   ],
@@ -118,12 +145,9 @@ class StudyGroupCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(group.name, style: textTheme.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${group.membersCount} membros · ${group.sharedProjects} projetos partilhados',
-                      style: textTheme.bodySmall,
-                    ),
+                    Text(group.name, style: textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.2)),
+                    const SizedBox(height: 4),
+                    Text(_subtitle, style: textTheme.bodyMedium?.copyWith(color: AppColors.textMuted)),
                   ],
                 ),
               ),
@@ -146,8 +170,8 @@ class _MemberAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final person = user;
     return Container(
-      width: 38,
-      height: 38,
+      width: 41,
+      height: 41,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: const Color(0xFF26272E),
@@ -155,7 +179,7 @@ class _MemberAvatar extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: person != null
-          ? PersonAvatar.user(person, radius: 17)
+          ? PersonAvatar.user(person, radius: 18.5)
           : Text(
               label ?? '',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textSecondary),

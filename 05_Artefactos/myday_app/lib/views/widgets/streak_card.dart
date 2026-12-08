@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
+import '../../utils/date_formatter.dart';
 
 /// Cartão do Diário com os dias seguidos de estudo e a semana atual.
 class StreakCard extends StatelessWidget {
   const StreakCard({
     super.key,
     required this.streakDays,
-    required this.entriesThisWeek,
+    required this.entriesThisMonth,
     required this.weekActivity,
     this.onTap,
   });
 
   final int streakDays;
-  final int entriesThisWeek;
+  final int entriesThisMonth;
   final List<bool> weekActivity;
   final VoidCallback? onTap;
 
@@ -42,7 +43,7 @@ class StreakCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0x29F2B33D),
+                  color: const Color(0x33FFFFFF),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(Icons.local_fire_department_rounded, color: AppColors.gold),
@@ -54,21 +55,27 @@ class StreakCard extends StatelessWidget {
                   children: [
                     Text(
                       '$streakDays dias seguidos',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
                     Text(
-                      '$entriesThisWeek registos esta semana',
-                      style: const TextStyle(fontSize: 13, color: Color(0xFFE8E9EC)),
+                      '${entriesThisMonth == 1 ? '1 registo' : '$entriesThisMonth registos'} '
+                      'em ${DateFormatter.monthName(DateTime.now())}',
+                      style: const TextStyle(fontSize: 14, color: Color(0xFFE8E9EC)),
                     ),
                   ],
                 ),
               ),
               if (onTap != null)
-                const Row(
-                  children: [
-                    Text('Ver', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
-                    Icon(Icons.chevron_right_rounded, color: Colors.white, size: 20),
-                  ],
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0x33FFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'Ver',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                  ),
                 ),
             ],
           ),
@@ -82,7 +89,7 @@ class StreakCard extends StatelessWidget {
                     child: Column(
                       children: [
                         Container(
-                          height: 6,
+                          height: 7,
                           decoration: BoxDecoration(
                             color: weekActivity[day] ? AppColors.gold : const Color(0x4DFFFFFF),
                             borderRadius: BorderRadius.circular(3),

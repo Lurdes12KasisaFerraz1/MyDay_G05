@@ -85,6 +85,12 @@ class DiaryController extends ChangeNotifier {
     return _projectController.myProjects.map((project) => project.name).toList();
   }
 
+  /// Registos do mês atual ("3 registos em novembro", no cartão do Diário).
+  int get entriesThisMonth {
+    final now = DateTime.now();
+    return entries.where((entry) => entry.createdAt.year == now.year && entry.createdAt.month == now.month).length;
+  }
+
   int get entriesThisWeek {
     final weekStart = _startOfWeek(DateTime.now());
     return entries.where((entry) => !entry.createdAt.isBefore(weekStart)).length;
@@ -216,7 +222,9 @@ class DiaryController extends ChangeNotifier {
     return switch (days) {
       <= 0 => 'hoje',
       1 => 'ontem',
-      _ => 'há $days dias',
+      // Como no mockup: "há 3 dias" na última semana, depois a data ("16 nov").
+      < 7 => 'há $days dias',
+      _ => DateFormatter.dayMonth(latest),
     };
   }
 

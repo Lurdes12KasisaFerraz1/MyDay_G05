@@ -15,6 +15,8 @@ class User {
     this.following = 0,
     this.role = UserRole.student,
     this.createdAt,
+    this.iFollow = false,
+    this.followsMe = false,
   });
 
   /// uti_id na base de dados (null nos utilizadores de exemplo e no convidado).
@@ -37,6 +39,12 @@ class User {
   int entriesCount;
   int followers;
   int following;
+
+  /// Se o utilizador com sessão segue esta pessoa (sigo, na API).
+  bool iFollow;
+
+  /// Se esta pessoa segue o utilizador com sessão (segueMe, na API).
+  bool followsMe;
 
   /// Tentativas de login falhadas seguidas (uti_tentativas). Volta a 0 quando entra.
   int failedLoginAttempts = 0;

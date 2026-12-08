@@ -30,6 +30,8 @@ class _SignupScreenState extends State<SignupScreen> {
     'Biologia · FCUL',
   ];
 
+  static const TextStyle _linkStyle = TextStyle(fontWeight: FontWeight.w700, color: AppColors.link);
+
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -105,6 +107,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         controller: _nameController,
                         isRequired: true,
                         validator: Validators.name,
+                        showValidMark: true,
                       ),
                       const SizedBox(height: 12),
                       AppTextField(
@@ -151,10 +154,18 @@ class _SignupScreenState extends State<SignupScreen> {
                             }),
                           ),
                           Expanded(
-                            child: Text(
-                              'Aceito os Termos e a Política de Privacidade. *',
+                            child: Text.rich(
+                              const TextSpan(
+                                text: 'Aceito os ',
+                                children: [
+                                  TextSpan(text: 'Termos', style: _linkStyle),
+                                  TextSpan(text: ' e a '),
+                                  TextSpan(text: 'Política de Privacidade', style: _linkStyle),
+                                  TextSpan(text: '.'),
+                                ],
+                              ),
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 color: _showTermsError ? AppColors.error : AppColors.textSecondary,
                               ),
                             ),
@@ -204,7 +215,7 @@ class _HeaderContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar', onPressed: onBack),
+              RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: 'Voltar', onPressed: onBack),
               Image.asset(AppImages.logoIcon, height: 30),
             ],
           ),
@@ -271,12 +282,12 @@ class _CourseField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Curso', style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 6),
+        const Text('Curso', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE3E4E8))),
+        const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: value,
           dropdownColor: AppColors.surface,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSubtle),
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
           style: const TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 15,
@@ -284,15 +295,19 @@ class _CourseField extends StatelessWidget {
             color: AppColors.textPrimary,
           ),
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.school_outlined, size: 20, color: AppColors.textSubtle),
+            prefixIcon: const Padding(
+              padding: EdgeInsets.only(left: 6),
+              child: Icon(Icons.school_outlined, size: 22, color: AppColors.textMuted),
+            ),
             filled: true,
-            fillColor: const Color(0x0FFFFFFF),
+            fillColor: const Color(0x12FFFFFF),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               borderSide: const BorderSide(color: AppColors.glassBorder, width: 1.5),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               borderSide: const BorderSide(color: Color(0xFF4C9BFF), width: 1.5),
             ),
           ),

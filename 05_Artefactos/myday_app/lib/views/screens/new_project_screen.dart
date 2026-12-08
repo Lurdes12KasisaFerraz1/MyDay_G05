@@ -96,7 +96,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                 Row(
                   children: [
                     RoundIconButton(
-                      icon: Icons.arrow_back_rounded,
+                      icon: Icons.chevron_left_rounded,
                       tooltip: 'Voltar',
                       onPressed: () => Navigator.pop(context),
                     ),

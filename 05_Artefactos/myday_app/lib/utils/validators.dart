@@ -15,7 +15,7 @@ class Validators {
       return 'Escreve o teu email';
     }
     if (!_emailPattern.hasMatch(value.trim())) {
-      return 'Falta o domínio completo, por exemplo nome@iade.pt';
+      return 'Falta o domínio completo, por exemplo nome@myday.pt';
     }
     return null;
   }

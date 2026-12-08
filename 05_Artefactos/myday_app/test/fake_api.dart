@@ -106,10 +106,12 @@ class FakeServer {
     },
   ];
 
-  /// Quem segue quem (ids). O Diogo e o Rodrigo seguem a Inês.
+  /// Quem segue quem (ids). O Diogo e o Rodrigo seguem a Inês; o Tiago
+  /// segue o Diogo, que ainda não o segue (aparece em "Seguem-te").
   final Map<int, Set<int>> sigo = {
     8: {9},
     3: {9},
+    14: {8},
   };
 
   /// Quem favoritou cada nota.
@@ -323,6 +325,7 @@ class FakeServer {
         'fim': '2026-12-06',
         'criador': 'Lurdes Ferraz',
         'estado': 'ativo',
+        'participo': sessao != null && participacoes.contains((sessao['id'] as int, 3)),
       });
     }
     if (segments.length == 3 && segments.first == 'desafios' && segments[2] == 'participar') {
@@ -408,7 +411,18 @@ class FakeServer {
             'seguidores': sigo.values.where((s) => s.contains(id)).length,
             'aSeguir': sigo[id]?.length ?? 0,
             'sigo': sigo[sessao['id']]?.contains(id) ?? false,
+            'segueMe': sigo[id]?.contains(sessao['id']) ?? false,
           };
+      if (segments.length == 3 && segments[2] == 'seguir') {
+        final id = int.parse(segments[1]);
+        final quem = sigo.putIfAbsent(sessao['id'] as int, () => <int>{});
+        if (request.method == 'PUT') {
+          quem.add(id);
+        } else {
+          quem.remove(id);
+        }
+        return _json(perfil(id));
+      }
       if (segments.length == 1) {
         return _json([for (final u in utilizadores) if (u['admin'] != true) perfil(u['id'] as int)]);
       }

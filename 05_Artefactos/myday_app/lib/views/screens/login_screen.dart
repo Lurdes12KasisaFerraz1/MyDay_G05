@@ -23,6 +23,9 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  /// Conta de administração dos dados de exemplo (README da API).
+  static const String _adminEmail = 'lurdesferraz@myday.pt';
+
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -58,6 +61,16 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _continueAsGuest() {
+    widget.authController.continueAsGuest();
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
+  }
+
+  /// Atalho do mockup: preenche o email da administradora; falta só a palavra-passe.
+  void _fillAdminEmail() {
+    setState(() => _emailController.text = _adminEmail);
   }
 
   @override
@@ -140,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Expanded(
                             child: _SocialButton(
                               label: 'Google',
-                              icon: Icons.g_mobiledata_rounded,
+                              icon: const _GoogleMark(),
                               onPressed: () => showNotAvailable(context, 'A entrada com Google'),
                             ),
                           ),
@@ -148,29 +161,26 @@ class _LoginScreenState extends State<LoginScreen> {
                           Expanded(
                             child: _SocialButton(
                               label: 'Apple',
-                              icon: Icons.apple_rounded,
+                              icon: const Icon(Icons.apple_rounded, size: 24),
                               onPressed: () => showNotAvailable(context, 'A entrada com Apple'),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _ProfilePill(label: 'Convidado', onPressed: _continueAsGuest),
+                          const SizedBox(width: 12),
+                          _ProfilePill(label: 'Administradora', onPressed: _fillAdminEmail),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       FooterLink(
                         text: 'Ainda não tens conta?',
                         action: 'Criar conta',
                         onTap: () => Navigator.pushReplacementNamed(context, AppRoutes.signup),
-                      ),
-                      Center(
-                        child: TextButton(
-                          onPressed: () {
-                            widget.authController.continueAsGuest();
-                            Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
-                          },
-                          child: const Text(
-                            'Continuar como convidado',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
-                          ),
-                        ),
                       ),
                     ],
                   ),
@@ -196,16 +206,16 @@ class _HeaderContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RoundIconButton(icon: Icons.arrow_back_rounded, tooltip: 'Voltar', onPressed: onBack),
+          RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: 'Voltar', onPressed: onBack),
           const Spacer(),
           Row(
             children: [
-              Image.asset(AppImages.logoIcon, height: 36),
+              Image.asset(AppImages.logoIcon, height: 40),
               const SizedBox(width: 10),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Image.asset(AppImages.logoWordmark, height: 16, semanticLabel: 'MyDay'),
+                  Image.asset(AppImages.logoWordmark, height: 19, semanticLabel: 'MyDay'),
                   const SizedBox(height: 4),
                   const Text(
                     'O teu diário de aprendizagem',
@@ -243,7 +253,7 @@ class _SocialButton extends StatelessWidget {
   const _SocialButton({required this.label, required this.icon, required this.onPressed});
 
   final String label;
-  final IconData icon;
+  final Widget icon;
   final VoidCallback onPressed;
 
   @override
@@ -252,14 +262,55 @@ class _SocialButton extends StatelessWidget {
       height: 52,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, size: 22),
+        icon: icon,
         label: Text(label),
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
           backgroundColor: AppColors.glass,
           side: const BorderSide(color: AppColors.glassBorder),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+/// "G" do Google em azul (sem usar o logótipo oficial).
+class _GoogleMark extends StatelessWidget {
+  const _GoogleMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Text(
+      'G',
+      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primaryLight),
+    );
+  }
+}
+
+/// Botões pequenos por baixo do Google/Apple: "Convidado" e "Administradora".
+class _ProfilePill extends StatelessWidget {
+  const _ProfilePill({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: const Icon(Icons.person_outline_rounded, size: 18),
+        label: Text(label),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.textSecondary,
+          backgroundColor: AppColors.glass,
+          side: const BorderSide(color: AppColors.glassBorder),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
     );

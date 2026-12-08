@@ -9,6 +9,7 @@ function paraJson(p) {
     seguidores: Number(p.seguidores),
     aSeguir: Number(p.a_seguir),
     sigo: Boolean(p.sigo),
+    segueMe: Boolean(p.segue_me),
   };
 }
 

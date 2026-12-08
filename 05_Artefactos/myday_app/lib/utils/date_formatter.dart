@@ -31,6 +31,12 @@ class DateFormatter {
     return '${_weekdays[date.weekday - 1]}, ${date.day} de ${_months[date.month - 1]}';
   }
 
+  /// Exemplo: "2 de novembro".
+  static String dayOfMonth(DateTime date) => '${date.day} de ${_months[date.month - 1]}';
+
+  /// Exemplo: "novembro".
+  static String monthName(DateTime date) => _months[date.month - 1];
+
   /// Exemplo: "28 out 2026 · 10:42".
   static String shortDateTime(DateTime date) {
     final month = _months[date.month - 1].substring(0, 3);

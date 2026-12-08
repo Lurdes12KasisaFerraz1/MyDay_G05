@@ -135,12 +135,12 @@ class _Cover extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   RoundIconButton(
-                    icon: Icons.arrow_back_rounded,
+                    icon: Icons.chevron_left_rounded,
                     tooltip: 'Voltar',
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
-                  VisibilityBadge(visibility: project.visibility, onImage: true),
+                  VisibilityBadge(visibility: project.visibility, onImage: true, highlightPublic: true),
                   const SizedBox(height: 8),
                   Text(project.name, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 28)),
                 ],

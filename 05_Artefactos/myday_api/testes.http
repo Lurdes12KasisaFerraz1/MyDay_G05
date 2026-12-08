@@ -3,18 +3,18 @@ GET http://localhost:3000/health
 
 ### ---------- Contas ----------
 
-### Entrar (devolve o token da sessão)
+### Entrar como Lurdes Ferraz, estudante (devolve o token da sessão)
 # @name login
 POST http://localhost:3000/auth/login
 Content-Type: application/json
 
-{ "email": "carlasebastiao@myday.pt", "password": "myday123" }
+{ "email": "lurdesferraz@myday.pt", "password": "myday123" }
 
 ### Palavra-passe errada (401; à 3.ª seguida dá 423 e a conta fica bloqueada)
 POST http://localhost:3000/auth/login
 Content-Type: application/json
 
-{ "email": "carlasebastiao@myday.pt", "password": "errada" }
+{ "email": "lurdesferraz@myday.pt", "password": "errada" }
 
 ### Quem tem a sessão iniciada
 GET http://localhost:3000/auth/eu
@@ -32,12 +32,12 @@ Content-Type: application/json
   "instituicao": "IADE"
 }
 
-### Administrador: entrar como Lurdes Ferraz
+### Administradora: entrar como Carla Sebastião
 # @name admin
 POST http://localhost:3000/auth/login
 Content-Type: application/json
 
-{ "email": "lurdesferraz@myday.pt", "password": "myday123" }
+{ "email": "carlasebastiao@myday.pt", "password": "myday123" }
 
 ### Administrador: lista de contas, com as bloqueadas
 GET http://localhost:3000/utilizadores
@@ -61,7 +61,7 @@ Authorization: Bearer {{admin.response.body.token}}
 
 { "titulo": "Janeiro de revisões", "descricao": "Uma nota por dia", "inicio": "2027-01-04", "fim": "2027-01-31" }
 
-### ---------- Projetos (a Carla é dona do projeto 1) ----------
+### ---------- Projetos (a Lurdes é dona do projeto 1) ----------
 
 ### Projetos
 GET http://localhost:3000/projetos
@@ -105,7 +105,7 @@ GET http://localhost:3000/notas?projeto=2
 ### Ver uma nota, com tags e comentários
 GET http://localhost:3000/notas/1
 
-### Criar nota no projeto 1 (da Carla)
+### Criar nota no projeto 1 (da Lurdes)
 # @name nova
 POST http://localhost:3000/notas
 Content-Type: application/json
@@ -152,55 +152,55 @@ Authorization: Bearer {{login.response.body.token}}
 
 ### ---------- Dados do mockup (03_dados_mockup.sql) ----------
 
-### Entrar como Diogo Martins
-# @name diogo
+### Entrar como Lurdes Ferraz
+# @name lurdes
 POST http://localhost:3000/auth/login
 Content-Type: application/json
 
-{ "email": "diogomartins@myday.pt", "password": "myday123" }
+{ "email": "lurdesferraz@myday.pt", "password": "myday123" }
 
-### Comunidade: "A seguir" do Diogo (aparece a Inês Fonseca)
+### Comunidade: "A seguir" da Lurdes (aparece a Catarina Lopes)
 GET http://localhost:3000/comunidade?feed=seguir
-Authorization: Bearer {{diogo.response.body.token}}
+Authorization: Bearer {{lurdes.response.body.token}}
 
 ### Comunidade como convidado (só públicas)
 GET http://localhost:3000/comunidade
 
-### Desafio da semana
+### Desafio do mês (Dezembro produtivo)
 GET http://localhost:3000/desafios/atual
-Authorization: Bearer {{diogo.response.body.token}}
+Authorization: Bearer {{lurdes.response.body.token}}
 
 ### Grupos de estudo
 GET http://localhost:3000/grupos
-Authorization: Bearer {{diogo.response.body.token}}
+Authorization: Bearer {{lurdes.response.body.token}}
 
-### Mensagens do Diogo
+### Mensagens da Lurdes
 GET http://localhost:3000/mensagens
-Authorization: Bearer {{diogo.response.body.token}}
+Authorization: Bearer {{lurdes.response.body.token}}
 
 ### Enviar mensagem ao Tiago Moreira (id 14)
 POST http://localhost:3000/mensagens
 Content-Type: application/json
-Authorization: Bearer {{diogo.response.body.token}}
+Authorization: Bearer {{lurdes.response.body.token}}
 
 { "destinatarioId": 14, "texto": "Envio-te já a resolução." }
 
-### Perfil do Diogo (registos, seguidores, a seguir)
-GET http://localhost:3000/pessoas/8
-Authorization: Bearer {{diogo.response.body.token}}
+### Perfil da Lurdes (registos, seguidores, a seguir)
+GET http://localhost:3000/pessoas/2
+Authorization: Bearer {{lurdes.response.body.token}}
 
-### Comentar a nota 6 (Derivadas: regra da cadeia)
-POST http://localhost:3000/notas/6/comentarios
+### Comentar a nota 5 (Cálculo do rendimento, da Catarina)
+POST http://localhost:3000/notas/5/comentarios
 Content-Type: application/json
-Authorization: Bearer {{diogo.response.body.token}}
+Authorization: Bearer {{lurdes.response.body.token}}
 
-{ "texto": "Tenho a resolução do 5, envio-te." }
+{ "texto": "Que bom rendimento! Vou comparar com o meu." }
 
-### Favoritar a nota 6
-PUT http://localhost:3000/notas/6/favorito
-Authorization: Bearer {{diogo.response.body.token}}
+### Favoritar a nota 5
+PUT http://localhost:3000/notas/5/favorito
+Authorization: Bearer {{lurdes.response.body.token}}
 
-### Foto do Diogo
+### Foto de uma pessoa (Diogo)
 GET http://localhost:3000/uploads/fotos/diogomartins.jpg
 
 ### Recuperar a palavra-passe (o código vem em codigoDemo)

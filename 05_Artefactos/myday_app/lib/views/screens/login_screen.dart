@@ -24,7 +24,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   /// Conta de administração dos dados de exemplo (README da API).
-  static const String _adminEmail = 'lurdesferraz@myday.pt';
+  static const String _adminEmail = 'carlasebastiao@myday.pt';
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();

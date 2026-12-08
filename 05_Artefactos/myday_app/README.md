@@ -165,10 +165,10 @@ Contas (da base de dados, com a API a correr e os três scripts SQL executados).
 
 | Conta | Email | O que mostra |
 | --- | --- | --- |
-| Estudante | diogomartins@myday.pt | O mockup: Diário com 12 dias seguidos, 4 projetos, grupo *Estudo de Bases de Dados*, Inês Fonseca em *A seguir*, mensagens |
-| Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina* com 5 registos |
-| Estudante | inesfonseca@myday.pt | Publicação *Titulação ácido-base* na Comunidade |
-| Administradora | lurdesferraz@myday.pt | Painel de administração (o Bruno Tavares aparece bloqueado) |
+| Estudante | lurdesferraz@myday.pt | O mockup: Diário com 12 dias seguidos, 3 projetos (Preparação para o teste de BD, Química – laboratório, Bases de Dados), registos no Mapa, Catarina Lopes em *A seguir*, Mariana e Sofia em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criado por ela), desafio *Dezembro produtivo* (A participar), mensagens |
+| Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina no laboratório* com 5 registos |
+| Estudante | inesfonseca@myday.pt | Publicação *Titulação ácido-base* (aparece no *Descobrir* da Lurdes) |
+| Administradora | carlasebastiao@myday.pt | Painel de administração (o Bruno Tavares aparece bloqueado). O botão *Administradora* do ecrã Entrar preenche este email |
 
 - **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Abre o separador *Explorar*, com a faixa *Estás como convidado*. Diário, Projetos, Perfil e o botão + pedem para criar conta.
 - **Administrador:** não tem diário, projetos nem dias seguidos — só gere a app. Ao entrar vai diretamente para o painel com os totais da base de dados, as contas bloqueadas (*Desbloquear*), os desafios com o número de participantes (*Novo* para lançar um desafio), todas as contas com pesquisa (*Bloquear* / *Desbloquear*) e as publicações recentes (*Remover* para moderar). No topo tem a Língua e *Terminar sessão*.

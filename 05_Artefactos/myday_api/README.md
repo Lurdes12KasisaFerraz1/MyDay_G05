@@ -48,7 +48,7 @@ Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create
 - **Comentários:** na base de dados um comentário pertence a uma partilha (`com_par_id`). Quem comenta um registo sem ter partilha nesse projeto recebe uma partilha "ver" automaticamente.
 - **Fotos:** `uti_foto` guarda o caminho (`uploads/fotos/diogomartins.jpg`). A API serve a pasta `uploads/` e só devolve o endereço se o ficheiro existir; sem ficheiro, a app mostra as iniciais.
 
-Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `diogomartins@myday.pt` (estudante) e `lurdesferraz@myday.pt` (administradora).
+Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `lurdesferraz@myday.pt` (estudante) e `carlasebastiao@myday.pt` (administradora). Os papéis e os dados do mockup ficam assim depois de correr o `03_dados_mockup.sql`.
 
 ## Rotas
 

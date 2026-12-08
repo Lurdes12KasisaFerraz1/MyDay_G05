@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "2d75ef2d-cea1-42c5-a03e-db93e79ae40b",
+    "_postman_id": "f13c6817-3df8-4497-8173-ff4f6997f867",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os três scripts SQL executados (01_create, 02_inserts, 03_dados_mockup) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -70,7 +70,7 @@
     },
     {
       "key": "pessoaId",
-      "value": "14"
+      "value": "7"
     }
   ],
   "item": [
@@ -1570,7 +1570,7 @@
           ]
         }
       ],
-      "description": "{{pessoaId}} é o Tiago Moreira (14). Primeiro deixa de seguir e depois volta a seguir, para os dados ficarem como estavam."
+      "description": "{{pessoaId}} é a Catarina Lopes (7), que a Lurdes segue. Primeiro deixa de seguir e depois volta a seguir, para os dados ficarem como estavam."
     },
     {
       "name": "7. Grupos de estudo",

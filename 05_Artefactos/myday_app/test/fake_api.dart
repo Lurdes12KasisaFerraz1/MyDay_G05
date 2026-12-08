@@ -33,9 +33,11 @@ class FakeServer {
   /// Quando é true, todos os pedidos falham como se a API estivesse em baixo.
   bool offline = false;
 
+  /// Projetos do Rodrigo (id 3), o utilizador dos testes por omissão: o
+  /// Diário só mostra os registos dos projetos de quem tem a sessão.
   final List<Map<String, dynamic>> _projetos = [
-    {'id': 1, 'nome': 'Cálculo I', 'descricao': 'Derivadas e integrais.', 'visibilidade': 'publico', 'disciplina': 'Matemática'},
-    {'id': 2, 'nome': 'Bases de Dados', 'descricao': 'SQL.', 'visibilidade': 'privado', 'disciplina': 'Bases de Dados'},
+    {'id': 1, 'donoId': 3, 'nome': 'Cálculo I', 'descricao': 'Derivadas e integrais.', 'visibilidade': 'publico', 'disciplina': 'Matemática'},
+    {'id': 2, 'donoId': 3, 'nome': 'Bases de Dados', 'descricao': 'SQL.', 'visibilidade': 'privado', 'disciplina': 'Bases de Dados'},
   ];
   final List<Map<String, dynamic>> _disciplinas = [
     {'id': 1, 'nome': 'Matemática', 'area': 'Ciências'},

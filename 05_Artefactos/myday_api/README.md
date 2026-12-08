@@ -111,6 +111,16 @@ As regras validadas são as da tabela `nota`: o título é obrigatório (até 15
 
 O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a extensão **REST Client**.
 
+## Testar no Postman
+
+A coleção `postman/MyDay_API.postman_collection.json` tem 56 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+
+1. No Postman: **Import** → escolher o ficheiro.
+2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.
+3. Para testar tudo de uma vez: botão direito na coleção → **Run collection**. Cada pedido confirma o código de resposta esperado (200, 201, 204, 400, 401, 403, 404, 409).
+
+O CRUD das notas usa um projeto criado na pasta 2, por isso não estraga os dados de exemplo. Se a porta no `.env` não for a 3000, muda a variável `baseUrl` da coleção.
+
 ## Problemas comuns
 
 | Mensagem | Causa |

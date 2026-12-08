@@ -50,7 +50,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final languages = AppLanguage.values;
+    const languages = AppLanguage.values;
 
     return Scaffold(
       body: AppBackground(

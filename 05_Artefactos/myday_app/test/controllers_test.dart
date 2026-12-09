@@ -14,6 +14,7 @@ import 'package:myday_app/controllers/notification_controller.dart';
 import 'package:myday_app/controllers/project_controller.dart';
 import 'package:myday_app/controllers/settings_controller.dart';
 import 'package:myday_app/data/location_service.dart';
+import 'package:myday_app/data/pdf_export.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/entry_visibility.dart';
@@ -764,6 +765,25 @@ void main() {
       expect(withoutReminders, isNot(contains(NotificationType.groupReminder)));
       expect(withoutReminders, isNot(contains(NotificationType.streak)));
       expect(withoutReminders, contains(NotificationType.message));
+    });
+  });
+
+  group('Exportar em PDF', () {
+    test('o nome do ficheiro fica sem acentos nem espaços', () {
+      expect(PdfExport.fileName('Normalização: 1FN e 2FN'), 'normalizacao_1fn_e_2fn');
+      expect(PdfExport.fileName('???'), 'registo');
+    });
+
+    test('cria o PDF do diário com os registos', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+      final (_, diary) = await _loaded(server, auth);
+
+      final bytes = await PdfExport.diary(auth.currentUser!, diary.entries);
+
+      // Todos os PDF começam por "%PDF".
+      expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     });
   });
 

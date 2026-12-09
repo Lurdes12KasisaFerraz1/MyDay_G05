@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
+import '../data/pdf_export.dart';
 import '../models/entry.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -128,6 +129,18 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     }
   }
 
+  /// Cria o PDF do registo e abre a folha de partilha do telemóvel.
+  Future<void> _exportPdf() async {
+    try {
+      final bytes = await PdfExport.entry(_entry);
+      await PdfExport.share(bytes, '${PdfExport.fileName(_entry.title)}.pdf');
+    } catch (_) {
+      if (mounted) {
+        await showAlert(context, title: 'Não foi possível exportar', message: 'Tenta outra vez dentro de momentos.');
+      }
+    }
+  }
+
   void _openProject() {
     final project = widget.diaryController.projectNamed(_entry.project);
     if (project == null) {
@@ -181,7 +194,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                           EntryActionsBar(
                             entry: entry,
                             onFavorite: _toggleFavorite,
-                            onExport: () => showNotAvailable(context, 'A exportação em PDF'),
+                            onExport: _exportPdf,
                           ),
                           const SizedBox(height: 16),
                           Text('Comentários', style: Theme.of(context).textTheme.titleMedium),

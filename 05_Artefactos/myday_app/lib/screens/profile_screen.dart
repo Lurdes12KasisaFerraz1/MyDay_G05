@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
 import '../controllers/settings_controller.dart';
+import '../data/pdf_export.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -32,6 +33,20 @@ class ProfileScreen extends StatelessWidget {
   void _logout(BuildContext context) {
     authController.logout();
     Navigator.pushNamedAndRemoveUntil(context, AppRoutes.welcome, (_) => false);
+  }
+
+  /// Cria um PDF com os dados da conta e os registos do diário, e partilha-o.
+  Future<void> _exportData(BuildContext context) async {
+    final user = authController.currentUser;
+    if (user == null) return;
+    try {
+      final bytes = await PdfExport.diary(user, diaryController.entries);
+      await PdfExport.share(bytes, 'myday_${PdfExport.fileName(user.name)}.pdf');
+    } catch (_) {
+      if (context.mounted) {
+        await showAlert(context, title: 'Não foi possível exportar', message: 'Tenta outra vez dentro de momentos.');
+      }
+    }
   }
 
   Future<void> _confirmDeleteAccount(BuildContext context) async {
@@ -100,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
           builder: (context, _) => SettingsCard(
             settings: settingsController,
             onLanguage: () => Navigator.pushNamed(context, AppRoutes.language, arguments: true),
-            onExport: () => showNotAvailable(context, 'A exportação de dados'),
+            onExport: () => _exportData(context),
             onDeleteAccount: () => _confirmDeleteAccount(context),
           ),
         ),

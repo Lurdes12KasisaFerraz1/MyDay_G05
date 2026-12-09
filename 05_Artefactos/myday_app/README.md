@@ -75,7 +75,7 @@ A fotografia de cada registo já é guardada (tabela `ficheiro`, coluna `fic_nta
 ## Registos
 
 - **GPS:** o botão *Local* do novo registo vai buscar a posição atual do telemóvel (é preciso a permissão de localização e o interruptor *Localização* ativo no Perfil).
-- **Fotografias:** o botão *Foto* deixa tirar uma foto (*Câmara*), escolher da *Galeria* (pacote `image_picker`) ou usar uma das fotografias da app, organizadas em Matemática, Bases de Dados, Programação, Química e Estudo. A foto é enviada para a API depois de o registo ser criado. Um registo sem fotografia usa a imagem da disciplina.
+- **Fotografias:** o botão *Foto* deixa tirar uma foto (*Câmara*), escolher da *Galeria* (pacote `image_picker`) ou usar uma das fotografias da app, organizadas em Matemática, Bases de Dados, Programação, Química e Estudo. A foto é enviada para a API depois de o registo ser criado. Ao editar um registo, o botão *Trocar fotografia* substitui a foto anterior. Um registo sem fotografia usa a imagem da disciplina.
 - **Detalhe do projeto:** toca num projeto (ou no chip do projeto num registo) para ver a descrição, os números, as disciplinas e os registos, e criar um registo já associado a esse projeto.
 - **Mapa:** em Diário → *Mapa*, ou *Ver no mapa* num registo. Mostra os registos com posição GPS sobre o OpenStreetMap; tocar num marcador mostra o registo.
 - **Calendário com recompensas:** em Diário → *Calendário*, ou no cartão dos dias seguidos. Mostra o mês com os dias com registo, a sequência atual e a melhor, a barra de progresso até à próxima recompensa e as medalhas (3, 7, 14, 30, 60 e 100 dias seguidos). Tocar num dia mostra os registos desse dia.
@@ -84,7 +84,8 @@ A fotografia de cada registo já é guardada (tabela `ficheiro`, coluna `fic_nta
 - **Pesquisa:** lupa no Diário. Procura em registos (título, texto, tags, projeto, disciplina), projetos, grupos e pessoas, sem ligar a maiúsculas nem acentos.
 - **Notificações:** sino no Diário, com ponto azul quando há notificações por ler. Mostra mensagens por ler, comentários nos registos, lembretes dos grupos, o desafio da semana e a sequência de dias. Tocar abre o ecrã certo; *Marcar todas como lidas* limpa o ponto.
 - **Grupos de estudo:** em Projetos → *Ver todos* (os meus grupos e outros grupos) ou tocando num grupo. O detalhe mostra a descrição, o dono, os números, o lembrete do grupo (só o dono o liga/desliga) e os membros com o papel *Dono* ou *Membro*; dá para entrar ou sair do grupo e enviar mensagem a qualquer membro.
-- **Mensagens:** botão de mensagens na Comunidade (com um ponto azul quando há mensagens por ler). Mostra as conversas da mais recente para a mais antiga, com o número de mensagens por ler; o lápis inicia uma conversa nova. No chat as mensagens ficam agrupadas por dia e a última enviada mostra se já foi *Lida*. O convidado é convidado a criar conta.
+- **Definições do Perfil:** ficam guardadas no telemóvel. Com a *Localização* desligada o registo não pede a posição; com o *Microfone* desligado não se junta vídeo nem áudio; com os *Lembretes* desligados saem das notificações os lembretes dos grupos e da sequência de dias.
+- **Mensagens:** botão de mensagens na Comunidade (com um ponto azul quando há mensagens por ler). Mostra as conversas da mais recente para a mais antiga, com o número de mensagens por ler; o lápis inicia uma conversa nova. No chat as mensagens ficam agrupadas por dia e a última enviada mostra se já foi *Lida*. O convidado é convidado a criar conta. As mensagens novas aparecem sem sair da app: com a conversa aberta a app procura-as de 5 em 5 segundos, na lista de 10 em 10 (ou ao puxar a lista para baixo) e no resto da app de 30 em 30.
 - **Código QR do perfil:** o botão pequeno de QR no Perfil mostra o código e permite partilhá-lo (imagem + link) pelas apps do telemóvel.
 - Todos os ecrãs secundários têm botão de voltar; nos separadores, o voltar regressa ao Diário.
 
@@ -217,6 +218,8 @@ Tudo o que se faz na app fica na base de dados: registos, projetos, comentários
 - `flutter_map` e `latlong2` – mapa com o OpenStreetMap (gratuito, sem chave de API).
 - `qr_flutter` – desenha o código QR do perfil.
 - `share_plus` e `cross_file` – abrem a folha de partilha do telemóvel com a imagem do QR.
+- `image_picker` – tira fotos com a câmara ou escolhe-as da galeria.
+- `shared_preferences` – guarda no telemóvel as definições do Perfil (língua, localização, microfone, lembretes).
 - `flutter_lints` – só em desenvolvimento.
 
 O estado é gerido com `ChangeNotifier` e `ListenableBuilder`, sem pacotes de gestão de estado.

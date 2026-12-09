@@ -210,7 +210,16 @@ async function guardarFicheiro({ notaId, projetoId, tipo, caminho, tamanho }) {
   );
 }
 
+// Apaga os ficheiros de um tipo (ex.: a foto antiga, quando se escolhe outra)
+// e devolve os caminhos, para o controlador os tirar também do disco.
+async function apagarFicheiros(notaId, tipo) {
+  const [linhas] = await db.query('select fic_caminho from ficheiro where fic_nta_id = ? and fic_tipo = ?', [notaId, tipo]);
+  await db.query('delete from ficheiro where fic_nta_id = ? and fic_tipo = ?', [notaId, tipo]);
+  return linhas.map((linha) => linha.fic_caminho);
+}
+
 module.exports = {
+  apagarFicheiros,
   guardarFicheiro,
   listar,
   obter,

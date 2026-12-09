@@ -174,14 +174,24 @@ class DiaryController extends ChangeNotifier {
     required String text,
     required EntryVisibility visibility,
     String? location,
+    PhotoChoice? photo,
   }) async {
-    final updated = await _api.updateEntry(
+    var updated = await _api.updateEntry(
       entry.id,
       title: title.trim(),
       text: text.trim(),
       visibility: visibility,
       location: location,
     );
+    // Uma foto nova substitui a anterior na API.
+    if (photo != null) {
+      updated = await _api.addEntryPhoto(
+        entry.id,
+        assetPath: photo.assetPath,
+        bytes: photo.bytes,
+        extension: photo.extension,
+      );
+    }
     final merged = updated.withLocalDataFrom(entry);
     _replace(entry.id, merged);
     return merged;

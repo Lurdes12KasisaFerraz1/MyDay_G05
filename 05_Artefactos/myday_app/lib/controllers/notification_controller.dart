@@ -6,6 +6,7 @@ import 'community_controller.dart';
 import 'diary_controller.dart';
 import 'message_controller.dart';
 import 'project_controller.dart';
+import 'settings_controller.dart';
 
 /// Junta numa lista o que merece a atenção do utilizador. As notificações são
 /// calculadas a partir dos dados; aqui só se guarda quais já foram lidas.
@@ -16,6 +17,7 @@ class NotificationController extends ChangeNotifier {
     this._diaryController,
     this._messageController,
     this._projectController,
+    this._settingsController,
   ) {
     // Quando os dados mudam, a lista de notificações também muda.
     for (final source in _sources) {
@@ -28,9 +30,11 @@ class NotificationController extends ChangeNotifier {
   final DiaryController _diaryController;
   final MessageController _messageController;
   final ProjectController _projectController;
+  final SettingsController _settingsController;
   final Set<String> _readIds = {};
 
-  List<ChangeNotifier> get _sources => [_diaryController, _messageController, _projectController, _communityController];
+  List<ChangeNotifier> get _sources =>
+      [_diaryController, _messageController, _projectController, _communityController, _settingsController];
 
   List<AppNotification> get notifications {
     final me = _authController.currentUser;
@@ -79,6 +83,12 @@ class NotificationController extends ChangeNotifier {
           ),
         );
       }
+    }
+
+    // Com os lembretes desligados no Perfil, não aparecem os dos grupos nem os da sequência.
+    if (!_settingsController.remindersEnabled) {
+      result.sort((a, b) => b.date.compareTo(a.date));
+      return result;
     }
 
     for (final group in _projectController.myGroups) {

@@ -161,13 +161,13 @@ class SettingsCard extends StatelessWidget {
           ),
           SettingSwitch(
             title: 'Microfone',
-            subtitle: 'Para gravar áudio',
+            subtitle: 'Para juntar áudio ou vídeo a um registo',
             value: settings.microphoneEnabled,
             onChanged: settings.setMicrophone,
           ),
           SettingSwitch(
             title: 'Lembretes diários',
-            subtitle: 'Dias úteis às 18:30',
+            subtitle: 'Avisos dos grupos e da sequência de dias',
             value: settings.remindersEnabled,
             onChanged: settings.setReminders,
           ),

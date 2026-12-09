@@ -42,6 +42,22 @@ class MessageController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Volta a pedir só as mensagens (mais leve do que load), para as novas
+  /// aparecerem sem sair da app. Só avisa os ecrãs se algo mudou.
+  Future<void> refresh() async {
+    final me = _me;
+    if (me == null || me.isGuest || me.id == null) return;
+    try {
+      final messages = await _api.fetchMessages();
+      final changed = messages.length != _messages.length ||
+          messages.where((m) => !m.isRead).length != _messages.where((m) => !m.isRead).length;
+      _messages = messages;
+      if (changed) notifyListeners();
+    } on AppException {
+      // Sem ligação: tenta outra vez na próxima.
+    }
+  }
+
   void clear() {
     _messages = [];
     _people = [];

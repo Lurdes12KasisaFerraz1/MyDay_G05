@@ -160,6 +160,18 @@ class FakeServer {
     {'id': 4, 'de': 9, 'para': 3, 'texto': 'Gostei do teu registo!', 'envio': DateTime(2026, 12, 6, 9), 'leitura': null},
   ];
 
+  /// Simula uma mensagem enviada por outra pessoa (noutro telemóvel).
+  void receiveMessage({required int from, required int to, required String text}) {
+    _mensagens.add({
+      'id': _mensagens.length + 1,
+      'de': from,
+      'para': to,
+      'texto': text,
+      'envio': DateTime.now(),
+      'leitura': null,
+    });
+  }
+
   List<Map<String, dynamic>> _mensagensDe(int id) => [
         for (final m in _mensagens)
           if (m['de'] == id || m['para'] == id)

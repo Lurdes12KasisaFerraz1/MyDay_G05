@@ -93,7 +93,7 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | GET | `/notas/:id` | Uma nota, com tags e comentários (404 se não a podes ver) | 200, 404 |
 | POST | `/notas` 🔒 | Cria uma nota num projeto teu | 201, 400, 401, 403 |
 | PUT | `/notas/:id` 🔒 | Edita título, texto, local e visibilidade | 200, 400, 401, 403, 404 |
-| POST | `/notas/:id/ficheiros` 🔒 | Junta uma foto (ou vídeo/áudio) à nota: `{ tipo: 'foto', caminho: 'assets/images/…' }` para uma imagem da app, ou `{ tipo, extensao, conteudo }` com o ficheiro em base64 (máx. 10 MB), guardado em `uploads/notas/<id>/`. Devolve a nota com `foto` | 201, 400, 401, 403, 404 |
+| POST | `/notas/:id/ficheiros` 🔒 | Junta uma foto (ou vídeo/áudio) à nota: `{ tipo: 'foto', caminho: 'assets/images/…' }` para uma imagem da app, ou `{ tipo, extensao, conteudo }` com o ficheiro em base64 (máx. 10 MB), guardado em `uploads/notas/<id>/`. Uma foto nova substitui a anterior. Devolve a nota com `foto` | 201, 400, 401, 403, 404 |
 | DELETE | `/notas/:id` 🔒 | Apaga a nota (e os seus comentários, favoritos, tags e ficheiros) | 204, 401, 403, 404 |
 
 Exemplo de corpo para `POST /notas`:

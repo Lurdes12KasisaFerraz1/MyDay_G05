@@ -207,6 +207,11 @@ async function adicionarFicheiro(req, res, next) {
       tamanho = conteudo.length;
     }
 
+    // Cada nota tem uma foto (e um vídeo e um áudio): o ficheiro novo substitui o antigo.
+    const antigos = await notaModel.apagarFicheiros(id, tipo);
+    for (const antigo of antigos) {
+      if (antigo.startsWith('uploads/')) fs.rmSync(path.join(RAIZ, antigo), { force: true });
+    }
     await notaModel.guardarFicheiro({ notaId: id, projetoId: nota.nta_prj_id, tipo, caminho, tamanho });
     res.status(201).json(paraJson(await notaModel.obter(id, req.utilizador)));
   } catch (error) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/message_controller.dart';
@@ -24,15 +26,25 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _textController = TextEditingController();
 
+  /// Com a conversa aberta, procura mensagens novas de 5 em 5 segundos.
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
     // Marcar como lidas notifica os ouvintes, por isso espera pelo fim do build.
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.messageController.markAsRead(widget.contact));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    await widget.messageController.refresh();
+    if (mounted) await widget.messageController.markAsRead(widget.contact);
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _textController.dispose();
     super.dispose();
   }

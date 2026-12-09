@@ -95,6 +95,14 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
         await _toggleLocation();
       case AttachmentType.video:
       case AttachmentType.audio:
+        if (_media != type && !widget.settingsController.microphoneEnabled) {
+          await showAlert(
+            context,
+            title: 'Microfone desligado',
+            message: 'Ativa o microfone no Perfil, em Privacidade e permissões, para juntar áudio ou vídeo ao registo.',
+          );
+          return;
+        }
         setState(() => _media = _media == type ? null : type);
     }
   }
@@ -160,6 +168,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           text: _textController.text,
           visibility: _visibility,
           location: entryToEdit.location,
+          photo: _photo,
         );
         if (!mounted) return;
         showMessage(context, 'Registo atualizado.');
@@ -225,9 +234,16 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         isRequired: true,
                         validator: (value) => Validators.requiredField(value, 'Escreve o que aprendeste'),
                       ),
-                      // Ao editar, a API só altera título, texto e visibilidade.
-                      if (!_isEditing) ...[
-                        const SizedBox(height: 16),
+                      // Ao editar, só se troca a fotografia (o projeto, as tags
+                      // e o local ficam como estavam).
+                      const SizedBox(height: 16),
+                      if (_isEditing)
+                        OutlinedButton.icon(
+                          onPressed: _choosePhoto,
+                          icon: const Icon(Icons.photo_outlined),
+                          label: const Text('Trocar fotografia'),
+                        )
+                      else
                         AttachmentButtons(
                           selected: {
                             if (_photo != null) AttachmentType.photo,
@@ -237,15 +253,14 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                           loading: _isLocating ? AttachmentType.location : null,
                           onTap: _selectAttachment,
                         ),
-                        if (_photo != null) ...[
-                          const SizedBox(height: 12),
-                          PhotoPreview(
-                            image: _photo!.bytes != null
-                                ? MemoryImage(_photo!.bytes!)
-                                : AssetImage(_photo!.assetPath!),
-                            onRemove: () => setState(() => _photo = null),
-                          ),
-                        ],
+                      if (_photo != null) ...[
+                        const SizedBox(height: 12),
+                        PhotoPreview(
+                          image: _photo!.bytes != null
+                              ? MemoryImage(_photo!.bytes!)
+                              : AssetImage(_photo!.assetPath!),
+                          onRemove: () => setState(() => _photo = null),
+                        ),
                       ],
                       const SizedBox(height: 16),
                       EntryOptionsCard(

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_api.dart';
 import 'package:myday_app/controllers/admin_controller.dart';
@@ -11,6 +12,7 @@ import 'package:myday_app/controllers/load_status.dart';
 import 'package:myday_app/controllers/message_controller.dart';
 import 'package:myday_app/controllers/notification_controller.dart';
 import 'package:myday_app/controllers/project_controller.dart';
+import 'package:myday_app/controllers/settings_controller.dart';
 import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
@@ -52,6 +54,9 @@ Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [AuthCon
 }
 
 void main() {
+  // As definições usam um armazenamento em memória durante os testes.
+  setUpAll(() => SharedPreferences.setMockInitialValues({}));
+
   group('Validators', () {
     test('rejeita email sem domínio completo', () {
       expect(Validators.email('ana.lopes@iade'), isNotNull);
@@ -370,6 +375,18 @@ void main() {
       expect(conversation.last.text, 'Tenho, envio-te já!');
     });
 
+    test('as mensagens novas aparecem sem sair da app', () async {
+      final (messages, server) = await diogo();
+      final before = messages.unreadCount;
+
+      // A Inês (id 14) escreve ao Diogo (id 8) noutro telemóvel.
+      server.receiveMessage(from: 14, to: 8, text: 'Já viste o exercício 6?');
+      await messages.refresh();
+
+      expect(messages.unreadCount, before + 1);
+      expect(messages.conversations.first.lastMessage.text, 'Já viste o exercício 6?');
+    });
+
     test('não envia mensagens vazias e mostra as pessoas da base de dados', () async {
       final (messages, _) = await diogo();
       final tiago = messages.conversations.first.contact;
@@ -633,6 +650,33 @@ void main() {
       expect(diary.lastActivityFor('Física I'), 'hoje');
     });
 
+    test('editar um registo troca a fotografia', () async {
+      final server = FakeServer();
+      final (projects, diary) = await _loaded(server, await _loggedIn(server));
+      final project = await projects.createProject(
+        name: 'Projeto para editar',
+        description: '',
+        visibility: EntryVisibility.private,
+      );
+      final entry = await diary.addEntry(
+        title: 'Registo',
+        text: 'Texto',
+        project: project.name,
+        visibility: EntryVisibility.private,
+        tags: const [],
+        photo: const PhotoChoice.asset(AppImages.databases),
+      );
+
+      final edited = await diary.updateEntry(
+        entry,
+        title: 'Registo',
+        text: 'Texto',
+        visibility: EntryVisibility.private,
+        photo: const PhotoChoice.asset(AppImages.derivatives),
+      );
+      expect(edited.imagePath, AppImages.derivatives);
+    });
+
     test('a fotografia do registo fica guardada na API', () async {
       final server = FakeServer();
       final (projects, diary) = await _loaded(server, await _loggedIn(server));
@@ -702,7 +746,8 @@ void main() {
       final messages = MessageController(server.api, auth);
       final community = CommunityController(server.api);
       await Future.wait([messages.load(), community.load()]);
-      final notifications = NotificationController(community, auth, diary, messages, projects);
+      final settings = SettingsController();
+      final notifications = NotificationController(community, auth, diary, messages, projects, settings);
 
       final types = notifications.notifications.map((n) => n.type);
       expect(types, contains(NotificationType.message));
@@ -712,6 +757,32 @@ void main() {
 
       notifications.markAllAsRead();
       expect(notifications.unreadCount, 0);
+
+      // Com os lembretes desligados no Perfil, os lembretes dos grupos saem.
+      settings.setReminders(false);
+      final withoutReminders = notifications.notifications.map((n) => n.type);
+      expect(withoutReminders, isNot(contains(NotificationType.groupReminder)));
+      expect(withoutReminders, isNot(contains(NotificationType.streak)));
+      expect(withoutReminders, contains(NotificationType.message));
+    });
+  });
+
+  group('SettingsController', () {
+    test('as definições ficam guardadas quando a app fecha', () async {
+      SharedPreferences.setMockInitialValues({});
+      final settings = SettingsController();
+      settings.setMicrophone(true);
+      settings.setReminders(false);
+      settings.setLanguage(AppLanguage.en);
+      await Future<void>.delayed(Duration.zero);
+
+      // "Abrir a app outra vez": um controlador novo lê o que ficou guardado.
+      final reopened = SettingsController();
+      await reopened.load();
+      expect(reopened.microphoneEnabled, isTrue);
+      expect(reopened.remindersEnabled, isFalse);
+      expect(reopened.locationEnabled, isTrue);
+      expect(reopened.language, AppLanguage.en);
     });
   });
 

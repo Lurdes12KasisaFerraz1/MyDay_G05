@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
@@ -56,10 +58,21 @@ class _MainScreenState extends State<MainScreen> {
 
   late int _currentTab = _isGuest ? _communityTab : widget.initialTab;
 
+  /// Procura mensagens novas de 30 em 30 segundos, para o aviso e as
+  /// notificações aparecerem sem sair da app.
+  Timer? _messagesTimer;
+
   @override
   void initState() {
     super.initState();
     _loadFromApi();
+    _messagesTimer = Timer.periodic(const Duration(seconds: 30), (_) => widget.messageController.refresh());
+  }
+
+  @override
+  void dispose() {
+    _messagesTimer?.cancel();
+    super.dispose();
   }
 
   /// Os projetos primeiro: o diário precisa deles para criar notas.

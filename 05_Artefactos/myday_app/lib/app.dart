@@ -59,12 +59,14 @@ class _MyDayAppState extends State<MyDayApp> {
     _diaryController,
     _messageController,
     _projectController,
+    _settingsController,
   );
   final SettingsController _settingsController = SettingsController();
 
   @override
   void initState() {
     super.initState();
+    _settingsController.load();
     _authController.addListener(_onAuthChanged);
   }
 

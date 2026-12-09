@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/message_controller.dart';
@@ -12,10 +14,33 @@ import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 
 /// Lista das conversas do utilizador.
-class MessagesScreen extends StatelessWidget {
+class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key, required this.messageController});
 
   final MessageController messageController;
+
+  @override
+  State<MessagesScreen> createState() => _MessagesScreenState();
+}
+
+class _MessagesScreenState extends State<MessagesScreen> {
+  MessageController get messageController => widget.messageController;
+
+  /// Com a lista aberta, procura mensagens novas de 10 em 10 segundos.
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    messageController.refresh();
+    _timer = Timer.periodic(const Duration(seconds: 10), (_) => messageController.refresh());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   void _openChat(BuildContext context, User contact) {
     Navigator.pushNamed(context, AppRoutes.chat, arguments: contact);
@@ -72,38 +97,42 @@ class MessagesScreen extends StatelessWidget {
             builder: (context, _) {
               final conversations = messageController.conversations;
 
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
-                children: [
-                  Row(
-                    children: [
-                      RoundIconButton(
-                        icon: Icons.chevron_left_rounded,
-                        tooltip: 'Voltar',
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(child: ScreenTitle('Mensagens')),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  if (conversations.isEmpty)
-                    const _EmptyMessages()
-                  else
-                    Container(
-                      decoration: AppTheme.card(),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        children: [
-                          for (final conversation in conversations)
-                            _ConversationTile(
-                              conversation: conversation,
-                              onTap: () => _openChat(context, conversation.contact),
-                            ),
-                        ],
-                      ),
+              return RefreshIndicator(
+                onRefresh: messageController.refresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+                  children: [
+                    Row(
+                      children: [
+                        RoundIconButton(
+                          icon: Icons.chevron_left_rounded,
+                          tooltip: 'Voltar',
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(child: ScreenTitle('Mensagens')),
+                      ],
                     ),
-                ],
+                    const SizedBox(height: 18),
+                    if (conversations.isEmpty)
+                      const _EmptyMessages()
+                    else
+                      Container(
+                        decoration: AppTheme.card(),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            for (final conversation in conversations)
+                              _ConversationTile(
+                                conversation: conversation,
+                                onTap: () => _openChat(context, conversation.contact),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               );
             },
           ),

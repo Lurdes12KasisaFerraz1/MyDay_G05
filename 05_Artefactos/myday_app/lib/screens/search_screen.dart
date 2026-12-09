@@ -14,6 +14,7 @@ import '../widgets/guest_prompt.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/search_field.dart';
 import '../widgets/section_header.dart';
 
 /// Pesquisa em registos, projetos, grupos e pessoas.
@@ -78,33 +79,17 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: TextField(
+                      child: SearchField(
+                        hint: 'Registos, projetos, grupos, pessoas…',
                         controller: _queryController,
                         autofocus: true,
-                        textInputAction: TextInputAction.search,
                         onChanged: (value) => setState(() => _query = value),
-                        style: const TextStyle(color: Colors.white),
-                        decoration: InputDecoration(
-                          hintText: 'Registos, projetos, grupos, pessoas…',
-                          hintStyle: const TextStyle(color: AppColors.textSubtle),
-                          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSubtle),
-                          suffixIcon: hasQuery
-                              ? IconButton(
-                                  tooltip: 'Limpar',
-                                  icon: const Icon(Icons.close_rounded, color: AppColors.textSubtle),
-                                  onPressed: () => setState(() {
-                                    _queryController.clear();
-                                    _query = '';
-                                  }),
-                                )
-                              : null,
-                          filled: true,
-                          fillColor: AppColors.glass,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
+                        onClear: hasQuery
+                            ? () => setState(() {
+                                  _queryController.clear();
+                                  _query = '';
+                                })
+                            : null,
                       ),
                     ),
                   ],

@@ -9,6 +9,7 @@ import '../utils/messages.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/footer_link.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/photo_header.dart';
 import '../widgets/round_icon_button.dart';

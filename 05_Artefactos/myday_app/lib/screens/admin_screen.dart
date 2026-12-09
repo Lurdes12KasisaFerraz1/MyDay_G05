@@ -10,12 +10,14 @@ import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
 import '../widgets/app_background.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
+import '../widgets/search_field.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_views.dart';
 
@@ -196,7 +198,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       onAction: () => setState(() => _showAllUsers = !_showAllUsers),
                     ),
                     const SizedBox(height: 10),
-                    _SearchField(onChanged: _admin.search),
+                    SearchField(hint: 'Pesquisar por nome, email ou curso', onChanged: _admin.search),
                     const SizedBox(height: 10),
                     if (users.isEmpty)
                       const _EmptyNote('Nenhuma conta encontrada.')
@@ -334,11 +336,7 @@ class _StatTile extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.surfaceBorder),
-        ),
+        decoration: AppTheme.card(radius: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -372,36 +370,6 @@ class _ActionButton extends StatelessWidget {
     );
   }
 }
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onChanged});
-
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      onChanged: onChanged,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        hintText: 'Pesquisar por nome, email ou curso',
-        hintStyle: const TextStyle(color: AppColors.textSubtle),
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textSubtle),
-        filled: true,
-        fillColor: AppColors.glass,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.glassBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.glassBorder),
-        ),
-      ),
-    );
-  }
-}
-
 class _Card extends StatelessWidget {
   const _Card({required this.children});
 
@@ -410,11 +378,7 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(),
       child: Column(children: children),
     );
   }
@@ -456,11 +420,7 @@ class _ChallengeCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isActive ? AppColors.primary : AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(radius: 18, borderColor: isActive ? AppColors.primary : AppColors.surfaceBorder),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

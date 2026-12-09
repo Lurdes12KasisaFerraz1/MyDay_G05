@@ -4,6 +4,7 @@ import '../controllers/diary_controller.dart';
 import '../models/streak_reward.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
 import '../widgets/entry_card.dart';
@@ -196,11 +197,7 @@ class _MonthCalendar extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(radius: 22),
       child: Column(
         children: [
           Row(

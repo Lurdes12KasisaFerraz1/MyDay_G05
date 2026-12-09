@@ -5,6 +5,7 @@ import '../controllers/diary_controller.dart';
 import '../models/project.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/messages.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/gradient_button.dart';
@@ -162,11 +163,7 @@ class _StatsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(),
       child: Row(
         children: [
           for (final (value, label) in stats)

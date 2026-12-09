@@ -7,6 +7,15 @@ class AppTheme {
 
   static const String fontFamily = 'PlusJakartaSans';
 
+  /// Fundo dos cartões: superfície escura, cantos redondos e contorno fino.
+  static BoxDecoration card({double radius = 20, Color borderColor = AppColors.surfaceBorder}) {
+    return BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: borderColor),
+    );
+  }
+
   static ThemeData get dark {
     return ThemeData(
       useMaterial3: true,

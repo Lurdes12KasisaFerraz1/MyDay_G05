@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/settings_controller.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/messages.dart';
 import '../widgets/app_background.dart';
 import '../widgets/bottom_nav_bar.dart';
@@ -80,11 +81,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     const SizedBox(height: 18),
                     // Todas as línguas num só cartão, separadas por linhas (mockup 11).
                     Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: AppColors.glassBorder),
-                      ),
+                      decoration: AppTheme.card(radius: 22, borderColor: AppColors.glassBorder),
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [

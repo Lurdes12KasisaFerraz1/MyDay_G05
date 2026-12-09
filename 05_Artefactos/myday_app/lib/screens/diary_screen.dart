@@ -8,8 +8,10 @@ import '../models/entry.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/entry_card.dart';
+import '../widgets/guest_banner.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_views.dart';
@@ -51,7 +53,7 @@ class DiaryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               if (user?.isGuest ?? false)
-                const _GuestBanner()
+                GuestBanner(onCreateAccount: () => Navigator.pushNamed(context, AppRoutes.signup))
               else
                 StreakCard(
                   streakDays: diaryController.currentStreak,
@@ -250,54 +252,6 @@ class _ViewOption extends StatelessWidget {
     );
   }
 }
-
-/// Mostrado ao convidado no lugar da sequência de dias.
-class _GuestBanner extends StatelessWidget {
-  const _GuestBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: AppColors.primaryGlow,
-      ),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Estás a explorar como convidado',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Cria conta para guardar os teus registos.',
-                  style: TextStyle(fontSize: 13, color: Color(0xD9FFFFFF)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          FilledButton(
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.signup),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.primary,
-              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-            ),
-            child: const Text('Criar conta'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _EmptyDiary extends StatelessWidget {
   const _EmptyDiary();
 
@@ -305,11 +259,7 @@ class _EmptyDiary extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(),
       child: const Text(
         'Ainda não tens registos. Carrega no + para guardar o que aprendeste.',
         style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),

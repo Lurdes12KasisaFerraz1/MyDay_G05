@@ -7,6 +7,7 @@ import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
 import '../widgets/app_background.dart';
@@ -152,11 +153,7 @@ class GroupDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.surfaceBorder),
-                    ),
+                    decoration: AppTheme.card(),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
@@ -229,11 +226,7 @@ class _GroupStats extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(),
       child: Row(
         children: [
           for (final (value, label) in stats)
@@ -265,11 +258,7 @@ class _ReminderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(),
       child: Row(
         children: [
           CircleAvatar(

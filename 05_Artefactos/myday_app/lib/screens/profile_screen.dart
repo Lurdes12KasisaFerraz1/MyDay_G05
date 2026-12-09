@@ -6,6 +6,7 @@ import '../controllers/settings_controller.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/messages.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/person_avatar.dart';
@@ -217,11 +218,7 @@ class _StatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(),
       child: IntrinsicHeight(
         child: Row(
           children: [
@@ -312,11 +309,7 @@ class _Achievement extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.surfaceBorder),
-        ),
+        decoration: AppTheme.card(radius: 18),
         child: Column(
           children: [
             CircleAvatar(
@@ -357,11 +350,7 @@ class _SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [

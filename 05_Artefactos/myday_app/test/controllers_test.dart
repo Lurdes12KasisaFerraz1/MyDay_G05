@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_api.dart';
 import 'package:myday_app/controllers/admin_controller.dart';
 import 'package:myday_app/controllers/auth_controller.dart';
 import 'package:myday_app/controllers/community_controller.dart';
@@ -17,7 +18,6 @@ import 'package:myday_app/models/project.dart';
 import 'package:myday_app/utils/app_exception.dart';
 import 'package:myday_app/utils/app_images.dart';
 import 'package:myday_app/utils/validators.dart';
-import 'fake_api.dart';
 
 const _email = 'rodrigo@iade.pt';
 const _password = 'myday2026';

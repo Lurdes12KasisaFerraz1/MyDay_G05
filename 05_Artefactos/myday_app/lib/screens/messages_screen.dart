@@ -4,6 +4,7 @@ import '../controllers/message_controller.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
 import '../widgets/person_avatar.dart';
@@ -90,11 +91,7 @@ class MessagesScreen extends StatelessWidget {
                     const _EmptyMessages()
                   else
                     Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.surfaceBorder),
-                      ),
+                      decoration: AppTheme.card(),
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [

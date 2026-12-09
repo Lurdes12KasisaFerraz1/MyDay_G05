@@ -7,6 +7,7 @@ import '../models/entry_visibility.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
+import '../utils/app_theme.dart';
 import '../utils/messages.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
@@ -440,11 +441,7 @@ class _OptionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(radius: 18),
       child: Column(
         children: [
           _OptionRow(label: 'Local', value: location),

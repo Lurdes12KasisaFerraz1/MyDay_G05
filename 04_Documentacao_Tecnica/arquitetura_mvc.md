@@ -47,7 +47,9 @@ As operações que podem falhar lançam uma `AppException`; o ecrã apanha-a e d
 ## View – `lib/screens` e `lib/widgets`
 
 - `screens/` – um ficheiro por ecrã. Os ecrãs recebem os controladores no construtor e redesenham-se com `ListenableBuilder`.
-- `widgets/` – componentes partilhados (botão em gradiente, cartões, chips, barra de navegação…).
+- `widgets/` – componentes usados por vários ecrãs, para não repetir código: botão em gradiente (`GradientButton`), campo de texto (`AppTextField`), campo de pesquisa (`SearchField`), faixa do convidado (`GuestBanner`), cartões de registo, projeto e publicação, chips, barra de navegação…
+
+O aspeto dos cartões (fundo, cantos e contorno) está num só sítio, `AppTheme.card()`, em `lib/utils/app_theme.dart`.
 
 As cores, o tema e o tipo de letra estão centralizados em `lib/utils/app_colors.dart` e `lib/utils/app_theme.dart`.
 

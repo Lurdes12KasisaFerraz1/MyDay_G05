@@ -13,11 +13,13 @@ import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../widgets/choice_tabs.dart';
+import '../widgets/guest_banner.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/post_card.dart';
 import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
+import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
 
 class CommunityScreen extends StatelessWidget {
@@ -117,32 +119,10 @@ class CommunityScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             if (isGuest) ...[
-              _GuestBanner(onCreateAccount: onCreateAccount),
+              GuestBanner(onCreateAccount: onCreateAccount),
               const SizedBox(height: 14),
             ],
-            TextField(
-              onChanged: communityController.search,
-              style: const TextStyle(fontSize: 16, color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'Pessoas, projetos, tags…',
-                hintStyle: const TextStyle(fontSize: 16, color: AppColors.textSubtle),
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.only(left: 8),
-                  child: Icon(Icons.search_rounded, color: AppColors.textMuted),
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                filled: true,
-                fillColor: AppColors.glass,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  borderSide: const BorderSide(color: AppColors.glassBorder),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  borderSide: const BorderSide(color: AppColors.glassBorder),
-                ),
-              ),
-            ),
+            SearchField(hint: 'Pessoas, projetos, tags…', onChanged: communityController.search),
             const SizedBox(height: 14),
             ChoiceTabs<CommunityFeed>(
               options: CommunityFeed.values,
@@ -305,54 +285,6 @@ class _FollowersSection extends StatelessWidget {
     );
   }
 }
-
-/// Faixa do modo convidado (ecrã 04b do mockup).
-class _GuestBanner extends StatelessWidget {
-  const _GuestBanner({required this.onCreateAccount});
-
-  final VoidCallback? onCreateAccount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-      decoration: BoxDecoration(
-        color: const Color(0x1FF2B33D),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x59F2B33D)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.person_outline_rounded, color: Color(0xFFF2B33D)),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Estás como convidado',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
-                ),
-                SizedBox(height: 2),
-                Text('Só vês conteúdo público.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              ],
-            ),
-          ),
-          FilledButton(
-            onPressed: onCreateAccount,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-            ),
-            child: const Text('Criar conta', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ChallengeBanner extends StatelessWidget {
   const _ChallengeBanner({
     required this.title,

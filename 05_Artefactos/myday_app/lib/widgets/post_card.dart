@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/post.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
+import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
 import 'person_avatar.dart';
 import 'tags.dart';
@@ -33,11 +34,7 @@ class PostCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.surfaceBorder),
-      ),
+      decoration: AppTheme.card(radius: 22),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -154,6 +154,27 @@ iOS – em `ios/Runner/Info.plist`:
 <string>O MyDay usa a localização para guardar onde fizeste cada registo.</string>
 ```
 
+### No telemóvel Android
+
+O `git pull` faz-se sempre no computador; o telemóvel recebe a app pelo Flutter.
+
+1. No telemóvel: *Definições › Acerca do telefone* e tocar 7 vezes em *Número de compilação* para ativar as *Opções de programador*. Depois, em *Opções de programador*, ligar a *Depuração USB*.
+2. Ligar o telemóvel ao PC por cabo USB e aceitar o aviso *Permitir depuração USB*. `flutter devices` deve mostrar o telemóvel.
+3. O telemóvel e o PC têm de estar na mesma rede Wi-Fi. Ver o IP do PC com `ipconfig` (*Endereço IPv4*, por exemplo `192.168.1.50`).
+4. Com a API a correr (`npm run dev`), na pasta `myday_app`:
+
+```bash
+flutter run --dart-define=API_URL=http://192.168.1.50:3000
+```
+
+Para instalar sem cabo (por exemplo, para mostrar a outras pessoas), gerar o APK com o mesmo endereço e passar o ficheiro `build/app/outputs/flutter-apk/app-release.apk` para o telemóvel:
+
+```bash
+flutter build apk --dart-define=API_URL=http://192.168.1.50:3000
+```
+
+Se a app no telemóvel mostrar *Servidor indisponível*: abrir `http://192.168.1.50:3000/health` no browser do telemóvel. Se não abrir, a Firewall do Windows está a bloquear a porta 3000 (permitir o Node.js nas redes privadas) ou o telemóvel não está na mesma rede.
+
 Verificação e testes:
 
 ```bash
@@ -170,7 +191,7 @@ Contas (da base de dados, com a API a correr e os três scripts SQL executados).
 | Estudante | inesfonseca@myday.pt | Publicação *Titulação ácido-base* (aparece no *Descobrir* da Lurdes) |
 | Administradora | carlasebastiao@myday.pt | Painel de administração (o Bruno Tavares aparece bloqueado). O botão *Administradora* do ecrã Entrar preenche este email |
 
-- **Convidado:** em *Explorar como convidado* (Boas-vindas) ou *Continuar como convidado* (Entrar). Abre o separador *Explorar*, com a faixa *Estás como convidado*. Diário, Projetos, Perfil e o botão + pedem para criar conta.
+- **Convidado:** em *Explorar como convidado* (Boas-vindas) ou no botão *Convidado* (Entrar). Abre o separador *Explorar*, com a faixa *Estás como convidado*. Diário, Projetos, Perfil e o botão + pedem para criar conta.
 - **Administrador:** não tem diário, projetos nem dias seguidos — só gere a app. Ao entrar vai diretamente para o painel com os totais da base de dados, as contas bloqueadas (*Desbloquear*), os desafios com o número de participantes (*Novo* para lançar um desafio), todas as contas com pesquisa (*Bloquear* / *Desbloquear*) e as publicações recentes (*Remover* para moderar). No topo tem a Língua e *Terminar sessão*.
 - **Língua:** no Perfil (*Língua*) ou no globo das Boas-vindas. A escolha fica guardada, mas por agora a app só está traduzida em português de Portugal.
 

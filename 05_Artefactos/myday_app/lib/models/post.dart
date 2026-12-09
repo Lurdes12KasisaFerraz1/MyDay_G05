@@ -1,4 +1,5 @@
-import 'enums.dart';
+import 'entry_visibility.dart';
+import 'subject.dart';
 import 'user.dart';
 
 /// Publicação na Comunidade: um registo (nota) de outra pessoa que o
@@ -18,6 +19,22 @@ class Post {
     this.isFavorite = false,
   });
 
+  factory Post.fromJson(Map<String, dynamic> json) {
+    return Post(
+      id: json['id'] as int,
+      author: User.fromJson(json['autor'] as Map<String, dynamic>),
+      project: json['projeto'] as String? ?? '',
+      subject: Subject.fromDiscipline(json['disciplina'] as String?),
+      createdAt: DateTime.parse(json['data'] as String),
+      title: json['titulo'] as String,
+      text: json['texto'] as String? ?? '',
+      visibility: EntryVisibility.fromApi(json['visibilidade'] as String?),
+      commentsCount: json['numComentarios'] as int? ?? 0,
+      favoritesCount: json['favoritos'] as int? ?? 0,
+      isFavorite: json['favorito'] == true,
+    );
+  }
+
   /// nta_id na base de dados.
   final int id;
   final User author;
@@ -30,4 +47,14 @@ class Post {
   final int commentsCount;
   int favoritesCount;
   bool isFavorite;
+}
+
+enum CommunityFeed {
+  following('A seguir'),
+  discover('Descobrir'),
+  groups('Grupos');
+
+  const CommunityFeed(this.label);
+
+  final String label;
 }

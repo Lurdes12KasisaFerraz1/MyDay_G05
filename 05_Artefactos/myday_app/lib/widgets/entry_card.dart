@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/entry.dart';
-import '../models/enums.dart';
 import '../utils/app_colors.dart';
 import '../utils/date_formatter.dart';
 import 'tags.dart';

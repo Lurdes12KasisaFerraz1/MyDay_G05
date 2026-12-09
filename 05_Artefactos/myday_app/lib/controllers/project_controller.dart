@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
 import '../models/discipline.dart';
-import '../models/enums.dart';
+import '../models/entry_visibility.dart';
 import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
 import '../utils/text_search.dart';
+import 'load_status.dart';
 
 class ProjectController extends ChangeNotifier {
   ProjectController(this._api);

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/user.dart';
 import '../data/api_config.dart';
+import '../models/user.dart';
 
 /// Foto de uma pessoa: a foto da API, uma imagem da app ou, sem nenhuma das
 /// duas, as iniciais do nome num círculo.

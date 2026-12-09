@@ -1,4 +1,4 @@
-import '../models/enums.dart';
+import '../models/subject.dart';
 
 class AppImages {
   AppImages._();
@@ -38,4 +38,16 @@ class AppImages {
       Subject.design => welcome,
     };
   }
+}
+
+enum ImageCategory {
+  mathematics('Matemática'),
+  databases('Bases de Dados'),
+  programming('Programação'),
+  chemistry('Química'),
+  study('Estudo');
+
+  const ImageCategory(this.label);
+
+  final String label;
 }

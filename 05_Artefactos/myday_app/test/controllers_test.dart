@@ -1,20 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:myday_app/controllers/admin_controller.dart';
 import 'package:myday_app/controllers/auth_controller.dart';
 import 'package:myday_app/controllers/community_controller.dart';
 import 'package:myday_app/controllers/diary_controller.dart';
+import 'package:myday_app/controllers/load_status.dart';
 import 'package:myday_app/controllers/message_controller.dart';
 import 'package:myday_app/controllers/notification_controller.dart';
 import 'package:myday_app/controllers/project_controller.dart';
+import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
-import 'package:myday_app/models/enums.dart';
+import 'package:myday_app/models/entry_visibility.dart';
+import 'package:myday_app/models/post.dart';
 import 'package:myday_app/models/project.dart';
-import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/utils/app_exception.dart';
 import 'package:myday_app/utils/app_images.dart';
 import 'package:myday_app/utils/validators.dart';
-
 import 'fake_api.dart';
 
 const _email = 'rodrigo@iade.pt';

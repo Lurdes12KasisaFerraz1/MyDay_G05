@@ -12,6 +12,18 @@ class Message {
     this.readAt,
   });
 
+  factory Message.fromJson(Map<String, dynamic> json) {
+    return Message(
+      id: json['id'] as int,
+      senderId: json['remetenteId'] as int,
+      receiverId: json['destinatarioId'] as int,
+      contact: User.fromJson(json['contacto'] as Map<String, dynamic>),
+      text: json['texto'] as String,
+      sentAt: DateTime.parse(json['dataEnvio'] as String),
+      readAt: DateTime.tryParse(json['dataLeitura'] as String? ?? ''),
+    );
+  }
+
   final int id;
   final int senderId;
   final int receiverId;

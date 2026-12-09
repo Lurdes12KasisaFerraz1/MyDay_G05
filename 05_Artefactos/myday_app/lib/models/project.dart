@@ -1,4 +1,6 @@
-import 'enums.dart';
+import '../utils/app_images.dart';
+import 'entry_visibility.dart';
+import 'subject.dart';
 
 /// Projeto do estudante (tabela projeto). O número de registos e a última
 /// atividade são calculados a partir das notas, por isso não ficam aqui.
@@ -13,6 +15,21 @@ class Project {
     required this.subject,
     required this.description,
   });
+
+  factory Project.fromJson(Map<String, dynamic> json) {
+    final disciplineName = json['disciplina'] as String?;
+    final subject = Subject.fromDiscipline(disciplineName);
+    return Project(
+      id: json['id'] as int,
+      ownerId: json['donoId'] as int?,
+      name: json['nome'] as String,
+      description: json['descricao'] as String? ?? '',
+      visibility: EntryVisibility.fromApi(json['visibilidade'] as String?),
+      subject: subject,
+      disciplineName: disciplineName,
+      coverImage: AppImages.forSubject(subject),
+    );
+  }
 
   /// prj_id na base de dados.
   final int? id;

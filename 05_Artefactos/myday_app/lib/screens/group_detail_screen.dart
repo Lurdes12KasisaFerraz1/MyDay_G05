@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/project_controller.dart';
-import '../models/enums.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';

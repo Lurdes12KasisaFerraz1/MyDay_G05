@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/enums.dart';
+import '../models/entry_visibility.dart';
+import '../models/subject.dart';
 import '../utils/app_colors.dart';
 
 /// Etiqueta colorida com o nome da disciplina.

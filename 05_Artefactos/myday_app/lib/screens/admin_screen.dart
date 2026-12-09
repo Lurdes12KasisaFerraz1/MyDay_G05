@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../controllers/admin_controller.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/load_status.dart';
 import '../models/challenge.dart';
-import '../models/enums.dart';
 import '../models/post.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';

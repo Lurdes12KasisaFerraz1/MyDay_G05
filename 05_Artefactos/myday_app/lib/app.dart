@@ -8,14 +8,12 @@ import 'controllers/message_controller.dart';
 import 'controllers/notification_controller.dart';
 import 'controllers/project_controller.dart';
 import 'controllers/settings_controller.dart';
+import 'data/location_service.dart';
 import 'data/myday_api.dart';
 import 'models/entry.dart';
 import 'models/project.dart';
 import 'models/study_group.dart';
 import 'models/user.dart';
-import 'data/location_service.dart';
-import 'utils/app_routes.dart';
-import 'utils/app_theme.dart';
 import 'screens/admin_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/chat_screen.dart';
@@ -36,6 +34,8 @@ import 'screens/search_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'utils/app_routes.dart';
+import 'utils/app_theme.dart';
 
 class MyDayApp extends StatefulWidget {
   const MyDayApp({super.key});

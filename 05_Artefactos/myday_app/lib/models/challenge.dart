@@ -12,6 +12,20 @@ class Challenge {
     this.isParticipating = false,
   });
 
+  factory Challenge.fromJson(Map<String, dynamic> json) {
+    return Challenge(
+      id: json['id'] as int,
+      title: json['titulo'] as String,
+      description: json['descricao'] as String? ?? '',
+      start: DateTime.parse(json['inicio'] as String),
+      end: DateTime.parse(json['fim'] as String),
+      creator: json['criador'] as String? ?? 'Administrador',
+      status: ChallengeStatus.fromApi(json['estado'] as String?),
+      participants: json['participantes'] as int? ?? 0,
+      isParticipating: json['participo'] == true,
+    );
+  }
+
   final int id;
   final String title;
   final String description;
@@ -49,21 +63,4 @@ enum ChallengeStatus {
       _ => ChallengeStatus.active,
     };
   }
-}
-
-/// Totais da base de dados para o ecrã de administração.
-class AdminSummary {
-  const AdminSummary({
-    required this.users,
-    required this.projects,
-    required this.entries,
-    this.blocked = 0,
-    this.activeChallenges = 0,
-  });
-
-  final int users;
-  final int projects;
-  final int entries;
-  final int blocked;
-  final int activeChallenges;
 }

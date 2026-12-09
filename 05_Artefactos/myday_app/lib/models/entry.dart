@@ -1,5 +1,7 @@
+import '../utils/app_images.dart';
 import 'comment.dart';
-import 'enums.dart';
+import 'entry_visibility.dart';
+import 'subject.dart';
 import 'user.dart';
 
 class Entry {
@@ -25,6 +27,34 @@ class Entry {
     this.author,
     List<Comment>? comments,
   }) : comments = comments ?? [];
+
+  factory Entry.fromJson(Map<String, dynamic> json) {
+    final subject = Subject.fromDiscipline(json['disciplina'] as String?);
+    final comments = [
+      for (final comment in json['comentarios'] as List<dynamic>? ?? const [])
+        Comment.fromJson(comment as Map<String, dynamic>),
+    ];
+    return Entry(
+      id: json['id'].toString(),
+      projectId: json['projetoId'] as int?,
+      title: json['titulo'] as String,
+      text: json['texto'] as String? ?? '',
+      subject: subject,
+      project: json['projeto'] as String? ?? '',
+      createdAt: DateTime.parse(json['data'] as String),
+      visibility: EntryVisibility.fromApi(json['visibilidade'] as String?),
+      location: json['local'] as String?,
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+      imagePath: AppImages.forSubject(subject),
+      tags: [for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String],
+      comments: comments,
+      author: json['autor'] == null ? null : User.fromJson(json['autor'] as Map<String, dynamic>),
+      isFavorite: json['favorito'] == true,
+      favoritesCount: json['favoritos'] as int? ?? 0,
+      commentsCount: json['numComentarios'] as int? ?? comments.length,
+    );
+  }
 
   final String id;
   final String title;
@@ -80,4 +110,15 @@ class Entry {
       comments: comments.isNotEmpty ? comments : previous.comments,
     );
   }
+}
+
+enum AttachmentType {
+  photo('Foto'),
+  video('Vídeo'),
+  audio('Áudio'),
+  location('Local');
+
+  const AttachmentType(this.label);
+
+  final String label;
 }

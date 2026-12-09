@@ -1,4 +1,3 @@
-import 'enums.dart';
 
 class User {
   User({
@@ -18,6 +17,26 @@ class User {
     this.iFollow = false,
     this.followsMe = false,
   });
+
+  /// Serve para a conta completa (login) e para os dados públicos de uma
+  /// pessoa (autor, membro, contacto), que não trazem email.
+  factory User.fromJson(Map<String, dynamic> json) {
+    final course = [json['curso'], json['instituicao']].whereType<String>().join(' · ');
+    return User(
+      id: json['id'] as int?,
+      name: json['nome'] as String? ?? 'Utilizador',
+      email: json['email'] as String? ?? '',
+      course: course.isEmpty ? 'Sem curso indicado' : course,
+      photoUrl: json['foto'] as String?,
+      role: json['admin'] == true ? UserRole.admin : UserRole.student,
+      createdAt: DateTime.tryParse(json['dataCriacao'] as String? ?? ''),
+      entriesCount: json['registos'] as int? ?? 0,
+      followers: json['seguidores'] as int? ?? 0,
+      following: json['aSeguir'] as int? ?? 0,
+      iFollow: json['sigo'] == true,
+      followsMe: json['segueMe'] == true,
+    );
+  }
 
   /// uti_id na base de dados (null nos utilizadores de exemplo e no convidado).
   int? id;
@@ -63,4 +82,14 @@ class User {
   bool isSamePerson(User other) => identical(this, other) || (id != null && id == other.id);
   bool get isAdmin => role == UserRole.admin;
   bool get isGuest => role == UserRole.guest;
+}
+
+enum UserRole {
+  student('Estudante'),
+  admin('Administrador'),
+  guest('Convidado');
+
+  const UserRole(this.label);
+
+  final String label;
 }

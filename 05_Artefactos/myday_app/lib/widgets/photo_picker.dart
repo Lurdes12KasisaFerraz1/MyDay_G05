@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../models/enums.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import 'choice_tabs.dart';

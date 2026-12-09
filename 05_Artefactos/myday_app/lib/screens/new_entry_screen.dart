@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/diary_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/entry.dart';
-import '../models/enums.dart';
+import '../models/entry_visibility.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';

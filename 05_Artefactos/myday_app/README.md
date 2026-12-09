@@ -93,7 +93,7 @@ Ainda ficam só na app (não vão para a base de dados): a fotografia e o anexo 
 ```
 lib/
 ├── main.dart, app.dart   arranque, controladores e rotas
-├── models/               dados (User, Entry, Project, Post, …), sem Flutter
+├── models/               dados (User, Entry, Project, Post, …) com fromJson, sem Flutter
 ├── data/                 MyDayApi (pedidos HTTP à API), endereço da API e GPS
 ├── controllers/          estado e ações (ChangeNotifier), sem widgets nem navegação
 ├── screens/              um ficheiro por ecrã

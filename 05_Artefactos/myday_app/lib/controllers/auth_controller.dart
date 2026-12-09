@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
-import '../models/enums.dart';
+import '../models/auth_session.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';

@@ -1,14 +1,15 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/location_service.dart';
 import '../data/myday_api.dart';
 import '../models/entry.dart';
-import '../models/enums.dart';
+import '../models/entry_visibility.dart';
 import '../models/project.dart';
 import '../models/streak_reward.dart';
-import '../data/location_service.dart';
 import '../utils/app_exception.dart';
 import '../utils/date_formatter.dart';
 import '../utils/text_search.dart';
+import 'load_status.dart';
 import 'project_controller.dart';
 
 /// Registos do diário (tabela nota). As notas vêm da API: criar, ver,

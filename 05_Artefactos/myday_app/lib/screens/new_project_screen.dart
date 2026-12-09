@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../controllers/project_controller.dart';
 import '../models/discipline.dart';
-import '../models/enums.dart';
+import '../models/entry_visibility.dart';
+import '../models/subject.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';

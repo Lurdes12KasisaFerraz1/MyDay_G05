@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
 import '../models/challenge.dart';
-import '../models/enums.dart';
 import '../models/post.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
+import 'load_status.dart';
 
 /// Comunidade: o feed (A seguir, Descobrir, Grupos), a pesquisa, os
 /// favoritos e o desafio. Tudo vem da API.

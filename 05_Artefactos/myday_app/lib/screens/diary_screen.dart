@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
+import '../controllers/load_status.dart';
 import '../controllers/notification_controller.dart';
 import '../models/entry.dart';
-import '../models/enums.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';

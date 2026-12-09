@@ -4,24 +4,32 @@ A app segue o padrão MVC, com a organização de pastas da aula 13–14 de Prog
 
 ## Model – `lib/models`
 
-Classes simples que descrevem os dados, sem lógica de ecrã.
+Classes simples que descrevem os dados. Não importam o Flutter (`material.dart`) e não desenham nada.
 
-- `User` – nome, email, curso, foto (`photoUrl`, da API) e contadores (registos, seguidores, a seguir).
-- `Entry` – um registo do diário: título, texto, disciplina, projeto, visibilidade, local, tags, anexo e comentários.
-- `Comment`, `Project`, `StudyGroup`, `Post` (publicação da Comunidade), `Message`, `Challenge`.
-- `enums.dart` – `Subject`, `EntryVisibility`, `AttachmentType` e `CommunityFeed`, cada um com a etiqueta que aparece na interface.
+- `User` – nome, email, curso, foto (`photoUrl`, da API) e contadores (registos, seguidores, a seguir), com o enum `UserRole`.
+- `Entry` – um registo do diário: título, texto, disciplina, projeto, visibilidade, local, tags, anexo (`AttachmentType`) e comentários.
+- `Comment`, `Project`, `StudyGroup` (com `GroupMember`, `GroupReminder` e `GroupRole`), `Post` (publicação da Comunidade, com o enum `CommunityFeed`), `Message`, `Challenge`, `Discipline`, `AdminSummary` e `AuthSession`.
+- `subject.dart` e `entry_visibility.dart` – os enums `Subject` e `EntryVisibility`, partilhados por registos, projetos e publicações.
+
+Cada modelo que vem da API tem um construtor `fromJson`, que converte o JSON da resposta no objeto. Assim cada modelo sabe ler os seus próprios dados e a `MyDayApi` não repete essa conversão.
+
+```dart
+factory Discipline.fromJson(Map<String, dynamic> json) {
+  return Discipline(id: json['id'] as int, name: json['nome'] as String, area: json['area'] as String?);
+}
+```
 
 ## Dados – `lib/data`
 
 - `ApiConfig` – endereço da API (localhost, emulador Android ou o IP indicado com `--dart-define=API_URL`).
 - `LocationService` – pede a permissão e lê a posição do GPS com o pacote `geolocator`.
-- `MyDayApi` – o único sítio da app que fala com a API Node.js (`05_Artefactos/myday_api`): faz os pedidos HTTP, envia o token da sessão e converte o JSON nos modelos. Todos os dados (contas, registos, projetos, comunidade, comentários, favoritos, grupos, mensagens, desafios) vêm da base de dados.
+- `MyDayApi` – o único sítio da app que fala com a API Node.js (`05_Artefactos/myday_api`): faz os pedidos HTTP e envia o token da sessão; o JSON de cada resposta é convertido pelo `fromJson` do modelo. Todos os dados (contas, registos, projetos, comunidade, comentários, favoritos, grupos, mensagens, desafios) vêm da base de dados.
 
 Os erros previstos (palavra-passe errada, conta bloqueada, GPS desligado…) são lançados como `AppException` com título e mensagem, e os ecrãs mostram-nos num popup.
 
 ## Controller – `lib/controllers`
 
-Cada controlador estende `ChangeNotifier` e chama `notifyListeners()` quando o estado muda.
+Cada controlador estende `ChangeNotifier` e chama `notifyListeners()` quando o estado muda. O enum `LoadStatus` (a carregar, sucesso, erro) está em `controllers/load_status.dart`, porque é estado dos ecrãs e não um dado.
 
 | Controlador | Responsabilidade |
 | --- | --- |

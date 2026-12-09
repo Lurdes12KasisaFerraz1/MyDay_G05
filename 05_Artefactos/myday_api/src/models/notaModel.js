@@ -151,17 +151,7 @@ async function criar(nota) {
       [nota.projetoId, nota.titulo, nota.texto, nota.latitude, nota.longitude, nota.local, nota.visibilidade],
     );
     const notaId = result.insertId;
-
-    for (const nome of nota.tags) {
-      const [existentes] = await ligacao.query('select tag_id from tag where tag_nome = ?', [nome]);
-      let tagId = existentes[0]?.tag_id;
-      if (!tagId) {
-        const [novaTag] = await ligacao.query('insert into tag (tag_nome) values (?)', [nome]);
-        tagId = novaTag.insertId;
-      }
-      await ligacao.query('insert into nota_tag (ntg_nta_id, ntg_tag_id) values (?, ?)', [notaId, tagId]);
-    }
-
+    await guardarTags(ligacao, notaId, nota.tags);
     await ligacao.commit();
     return obter(notaId);
   } catch (error) {
@@ -172,14 +162,42 @@ async function criar(nota) {
   }
 }
 
+// Liga as tags à nota; as tags que ainda não existem são criadas.
+async function guardarTags(ligacao, notaId, tags) {
+  for (const nome of tags) {
+    const [existentes] = await ligacao.query('select tag_id from tag where tag_nome = ?', [nome]);
+    let tagId = existentes[0]?.tag_id;
+    if (!tagId) {
+      const [novaTag] = await ligacao.query('insert into tag (tag_nome) values (?)', [nome]);
+      tagId = novaTag.insertId;
+    }
+    await ligacao.query('insert into nota_tag (ntg_nta_id, ntg_tag_id) values (?, ?)', [notaId, tagId]);
+  }
+}
+
+// Atualiza a nota, troca as tags e, se mudou de projeto, os ficheiros vão com ela.
 async function atualizar(id, nota) {
-  const [result] = await db.query(
-    `update nota
-        set nta_titulo = ?, nta_texto = ?, nta_local = ?, nta_visibilidade = ?
-      where nta_id = ?`,
-    [nota.titulo, nota.texto, nota.local, nota.visibilidade, id],
-  );
-  return result.affectedRows > 0 ? obter(id) : null;
+  const ligacao = await db.getConnection();
+  try {
+    await ligacao.beginTransaction();
+    await ligacao.query(
+      `update nota
+          set nta_prj_id = ?, nta_titulo = ?, nta_texto = ?, nta_latitude = ?, nta_longitude = ?,
+              nta_local = ?, nta_visibilidade = ?
+        where nta_id = ?`,
+      [nota.projetoId, nota.titulo, nota.texto, nota.latitude, nota.longitude, nota.local, nota.visibilidade, id],
+    );
+    await ligacao.query('update ficheiro set fic_prj_id = ? where fic_nta_id = ?', [nota.projetoId, id]);
+    await ligacao.query('delete from nota_tag where ntg_nta_id = ?', [id]);
+    await guardarTags(ligacao, id, nota.tags);
+    await ligacao.commit();
+    return obter(id);
+  } catch (error) {
+    await ligacao.rollback();
+    throw error;
+  } finally {
+    ligacao.release();
+  }
 }
 
 // As chaves estrangeiras são "no action": antes de apagar a nota é preciso

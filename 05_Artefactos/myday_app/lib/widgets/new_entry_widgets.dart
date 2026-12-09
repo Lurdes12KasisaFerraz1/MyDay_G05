@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
-import '../models/media_file.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import 'round_icon_button.dart';
@@ -91,16 +90,18 @@ class AttachmentButton extends StatelessWidget {
   }
 }
 
-/// O vídeo ou o áudio gravado, com o tamanho e um botão para o tirar.
+/// O vídeo ou o áudio do registo (gravado agora ou já guardado), com um botão para o tirar.
 class MediaPreview extends StatelessWidget {
-  const MediaPreview({super.key, required this.media, required this.onRemove});
+  const MediaPreview({super.key, required this.isVideo, required this.label, required this.onRemove});
 
-  final MediaFile media;
+  final bool isVideo;
+
+  /// Ex.: "Vídeo gravado · 2,4 MB" ou "Áudio guardado".
+  final String label;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final isVideo = media.type == AttachmentType.video;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
       decoration: AppTheme.card(),
@@ -109,10 +110,7 @@ class MediaPreview extends StatelessWidget {
           Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded, color: AppColors.gold),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              '${isVideo ? 'Vídeo gravado' : 'Áudio gravado'} · ${media.sizeLabel}',
-              style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
-            ),
+            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
           ),
           IconButton(
             tooltip: isVideo ? 'Remover vídeo' : 'Remover áudio',

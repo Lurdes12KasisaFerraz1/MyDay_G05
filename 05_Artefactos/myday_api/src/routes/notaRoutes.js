@@ -10,6 +10,7 @@ router.put('/:id', autenticar, notas.atualizar);
 router.delete('/:id', autenticar, notas.apagar);
 
 router.post('/:id/ficheiros', autenticar, notas.adicionarFicheiro);
+router.delete('/:id/ficheiros/:tipo', autenticar, notas.apagarFicheiro);
 router.post('/:id/comentarios', autenticar, notas.comentar);
 router.put('/:id/favorito', autenticar, notas.favoritar);
 router.delete('/:id/favorito', autenticar, notas.desfavoritar);

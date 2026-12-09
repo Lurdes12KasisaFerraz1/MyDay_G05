@@ -120,7 +120,8 @@ class DiaryController extends ChangeNotifier {
     double? latitude,
     double? longitude,
     PhotoChoice? photo,
-    MediaFile? media,
+    MediaFile? video,
+    MediaFile? audio,
   }) async {
     final projectId = projectNamed(project)?.id;
     if (projectId == null) {
@@ -146,8 +147,9 @@ class DiaryController extends ChangeNotifier {
         extension: photo.extension,
       );
     }
-    // O vídeo ou o áudio também vai num pedido à parte.
-    if (media != null) {
+    // O vídeo e o áudio também vão em pedidos à parte.
+    for (final media in [video, audio]) {
+      if (media == null) continue;
       created = await _api.addEntryFile(
         created.id,
         type: media.apiType,
@@ -166,24 +168,49 @@ class DiaryController extends ChangeNotifier {
     Entry entry, {
     required String title,
     required String text,
+    required String project,
     required EntryVisibility visibility,
+    required List<String> tags,
     String? location,
+    double? latitude,
+    double? longitude,
     PhotoChoice? photo,
+    MediaFile? video,
+    MediaFile? audio,
+    bool removeVideo = false,
+    bool removeAudio = false,
   }) async {
     var updated = await _api.updateEntry(
       entry.id,
+      // O administrador pode editar registos de projetos que não são dele.
+      projectId: projectNamed(project)?.id ?? entry.projectId,
       title: title.trim(),
       text: text.trim(),
       visibility: visibility,
+      tags: tags,
       location: location,
+      latitude: latitude,
+      longitude: longitude,
     );
-    // Uma foto nova substitui a anterior na API.
+    if (removeVideo) updated = await _api.deleteEntryFile(entry.id, 'video');
+    if (removeAudio) updated = await _api.deleteEntryFile(entry.id, 'audio');
+
+    // Os ficheiros novos substituem os anteriores na API.
     if (photo != null) {
       updated = await _api.addEntryFile(
         entry.id,
         assetPath: photo.assetPath,
         bytes: photo.bytes,
         extension: photo.extension,
+      );
+    }
+    for (final media in [video, audio]) {
+      if (media == null) continue;
+      updated = await _api.addEntryFile(
+        entry.id,
+        type: media.apiType,
+        bytes: media.bytes,
+        extension: media.extension,
       );
     }
     final merged = updated.withLocalDataFrom(entry);

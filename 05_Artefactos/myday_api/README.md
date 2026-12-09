@@ -95,8 +95,9 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | GET | `/notas` | Lista as notas que podes ver, com autor, favoritos e número de comentários (`?projeto=2` filtra por projeto) | 200 |
 | GET | `/notas/:id` | Uma nota, com tags e comentários (404 se não a podes ver) | 200, 404 |
 | POST | `/notas` 🔒 | Cria uma nota num projeto teu | 201, 400, 401, 403 |
-| PUT | `/notas/:id` 🔒 | Edita título, texto, local e visibilidade | 200, 400, 401, 403, 404 |
+| PUT | `/notas/:id` 🔒 | Edita título, texto, local, posição, visibilidade, tags e projeto (`projetoId`, tem de ser teu). O que não vem no pedido fica como estava | 200, 400, 401, 403, 404 |
 | POST | `/notas/:id/ficheiros` 🔒 | Junta uma foto (ou vídeo/áudio) à nota: `{ tipo: 'foto', caminho: 'assets/images/…' }` para uma imagem da app, ou `{ tipo, extensao, conteudo }` com o ficheiro em base64 (máx. 20 MB), guardado em `uploads/notas/<id>/`. Uma foto nova substitui a anterior. Devolve a nota com `foto`, `video` e `audio` | 201, 400, 401, 403, 404 |
+| DELETE | `/notas/:id/ficheiros/:tipo` 🔒 | Tira da nota a foto, o vídeo ou o áudio (`tipo` = foto, video ou audio) e apaga o ficheiro | 200, 400, 401, 403, 404 |
 | DELETE | `/notas/:id` 🔒 | Apaga a nota (e os seus comentários, favoritos, tags e ficheiros) | 204, 401, 403, 404 |
 
 Exemplo de corpo para `POST /notas`:

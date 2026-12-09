@@ -182,18 +182,32 @@ class MyDayApi {
 
   Future<Entry> updateEntry(
     String id, {
+    required int? projectId,
     required String title,
     required String text,
     required EntryVisibility visibility,
+    required List<String> tags,
     String? location,
+    double? latitude,
+    double? longitude,
   }) async {
     final body = jsonEncode({
+      'projetoId': projectId,
       'titulo': title,
       'texto': text,
       'visibilidade': visibility.apiValue,
+      'tags': tags,
       'local': location,
+      'latitude': latitude,
+      'longitude': longitude,
     });
     final data = await _send(() => _client.put(_uri('/notas/$id'), headers: _jsonHeaders, body: body));
+    return Entry.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Tira da nota a foto, o vídeo ou o áudio ([type] = 'foto', 'video' ou 'audio').
+  Future<Entry> deleteEntryFile(String id, String type) async {
+    final data = await _send(() => _client.delete(_uri('/notas/$id/ficheiros/$type'), headers: _headers));
     return Entry.fromJson(data as Map<String, dynamic>);
   }
 

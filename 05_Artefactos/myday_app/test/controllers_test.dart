@@ -685,14 +685,54 @@ void main() {
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
-        media: MediaFile(type: AttachmentType.audio, bytes: Uint8List.fromList([1, 2, 3]), extension: 'm4a'),
+        audio: MediaFile(type: AttachmentType.audio, bytes: Uint8List.fromList([1, 2, 3]), extension: 'm4a'),
       );
-      expect(entry.mediaType, AttachmentType.audio);
-      expect(entry.mediaPath, '/uploads/notas/${entry.id}/audio.m4a');
+      expect(entry.audioPath, '/uploads/notas/${entry.id}/audio.m4a');
+      expect(entry.videoPath, isNull);
 
       await diary.load();
       final reloaded = diary.entriesForProject(project.name).firstWhere((e) => e.id == entry.id);
       expect(reloaded.mediaLabel, 'Áudio');
+    });
+
+    test('editar um registo muda o projeto, as tags, o local, o vídeo e o áudio', () async {
+      final server = FakeServer();
+      final (projects, diary) = await _loaded(server, await _loggedIn(server));
+      final first = await projects.createProject(name: 'Projeto A', description: '', visibility: EntryVisibility.private);
+      final second = await projects.createProject(name: 'Projeto B', description: '', visibility: EntryVisibility.private);
+      final entry = await diary.addEntry(
+        title: 'Registo',
+        text: 'Texto',
+        project: first.name,
+        visibility: EntryVisibility.private,
+        tags: const ['antiga'],
+        location: 'IADE, Lisboa',
+        latitude: 38.7,
+        longitude: -9.15,
+        video: MediaFile(type: AttachmentType.video, bytes: Uint8List.fromList([1]), extension: 'mp4'),
+        audio: MediaFile(type: AttachmentType.audio, bytes: Uint8List.fromList([2]), extension: 'm4a'),
+      );
+      // Um registo pode ter vídeo e áudio ao mesmo tempo.
+      expect(entry.videoPath, isNotNull);
+      expect(entry.audioPath, isNotNull);
+      expect(entry.mediaLabel, 'Vídeo e áudio');
+
+      final edited = await diary.updateEntry(
+        entry,
+        title: 'Registo',
+        text: 'Texto',
+        project: second.name,
+        visibility: EntryVisibility.private,
+        tags: const ['nova', 'sql'],
+        removeVideo: true,
+      );
+      expect(edited.project, 'Projeto B');
+      expect(edited.tags, ['nova', 'sql']);
+      expect(edited.location, isNull);
+      expect(edited.hasCoordinates, isFalse);
+      expect(edited.videoPath, isNull);
+      expect(edited.audioPath, isNotNull);
+      expect(diary.entriesForProject('Projeto B').map((e) => e.id), contains(entry.id));
     });
 
     test('editar um registo troca a fotografia', () async {
@@ -716,7 +756,9 @@ void main() {
         entry,
         title: 'Registo',
         text: 'Texto',
+        project: project.name,
         visibility: EntryVisibility.private,
+        tags: const [],
         photo: const PhotoChoice.asset(AppImages.derivatives),
       );
       expect(edited.imagePath, AppImages.derivatives);

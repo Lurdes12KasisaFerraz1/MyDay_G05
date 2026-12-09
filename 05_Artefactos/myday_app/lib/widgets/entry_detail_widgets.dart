@@ -148,14 +148,13 @@ class EntryInfo extends StatelessWidget {
 
 /// O vídeo ou o áudio do registo. "Abrir" mostra-o no leitor do telemóvel.
 class EntryMediaRow extends StatelessWidget {
-  const EntryMediaRow({super.key, required this.entry, required this.onOpen});
+  const EntryMediaRow({super.key, required this.isVideo, required this.onOpen});
 
-  final Entry entry;
+  final bool isVideo;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final isVideo = entry.mediaType == AttachmentType.video;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
@@ -165,7 +164,7 @@ class EntryMediaRow extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              entry.mediaLabel ?? '',
+              isVideo ? 'Vídeo' : 'Áudio',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
             ),
           ),

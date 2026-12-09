@@ -346,6 +346,13 @@ class FakeServer {
       return http.Response('', 204);
     }
 
+    // Tirar a foto, o vídeo ou o áudio de uma nota: DELETE /notas/:id/ficheiros/:tipo.
+    if (segments.length == 4 && segments.first == 'notas' && request.method == 'DELETE') {
+      final nota = _notas.firstWhere((n) => n['id'] == int.parse(segments[1]));
+      nota.remove(segments[3]);
+      return _json(nota);
+    }
+
     // ---------- Favoritos e comentários ----------
     if (segments.length == 3 && segments.first == 'notas') {
       if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
@@ -525,12 +532,19 @@ class FakeServer {
         case 'GET':
           return _json(_notas[index]);
         case 'PUT':
+          final projeto = _projetos.firstWhere((p) => p['id'] == (body!['projetoId'] ?? _notas[index]['projetoId']));
           _notas[index] = {
             ..._notas[index],
+            'projetoId': projeto['id'],
+            'projeto': projeto['nome'],
+            'disciplina': projeto['disciplina'],
             'titulo': body!['titulo'],
             'texto': body['texto'],
             'visibilidade': body['visibilidade'],
             'local': body['local'],
+            if (body.containsKey('tags')) 'tags': body['tags'],
+            if (body.containsKey('latitude')) 'latitude': body['latitude'],
+            if (body.containsKey('longitude')) 'longitude': body['longitude'],
           };
           return _json(_notas[index]);
         case 'DELETE':

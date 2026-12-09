@@ -53,9 +53,20 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   late EntryVisibility _visibility = widget.entryToEdit?.visibility ?? EntryVisibility.private;
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   bool _isSaving = false;
-  MediaFile? _media;
   PhotoChoice? _photo;
+
+  /// Vídeo e áudio gravados agora (ainda por enviar).
+  MediaFile? _video;
+  MediaFile? _audio;
+
+  /// Ao editar: se o vídeo ou o áudio que já estava guardado foi tirado.
+  bool _removeVideo = false;
+  bool _removeAudio = false;
+
   ({double latitude, double longitude})? _location;
+
+  /// Nome do local que o registo já tinha (ao editar), ex.: "IADE, Lisboa".
+  String? _placeName;
   bool _isLocating = false;
 
   bool get _isEditing => widget.entryToEdit != null;
@@ -67,6 +78,9 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     if (entry != null) {
       _titleController.text = entry.title;
       _textController.text = entry.text;
+      _tagsController.text = entry.tags.map((tag) => '#$tag').join(' ');
+      _placeName = entry.location;
+      if (entry.hasCoordinates) _location = (latitude: entry.latitude!, longitude: entry.longitude!);
     }
   }
 
@@ -102,10 +116,28 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     }
   }
 
-  /// Grava um vídeo (câmara ou galeria) ou um áudio. Cada registo tem um só.
+  // Vídeo e áudio que o registo vai ter (os novos ou os que já estavam guardados).
+  bool get _hasVideo => _video != null || (widget.entryToEdit?.videoPath != null && !_removeVideo);
+  bool get _hasAudio => _audio != null || (widget.entryToEdit?.audioPath != null && !_removeAudio);
+
+  void _removeMedia(AttachmentType type) {
+    setState(() {
+      if (type == AttachmentType.video) {
+        _video = null;
+        _removeVideo = true;
+      } else {
+        _audio = null;
+        _removeAudio = true;
+      }
+    });
+  }
+
+  /// Grava um vídeo (câmara ou galeria) ou um áudio. Carregar outra vez no
+  /// botão tira-o. Um registo pode ter um vídeo e um áudio.
   Future<void> _chooseMedia(AttachmentType type) async {
-    if (_media?.type == type) {
-      setState(() => _media = null);
+    final hasIt = type == AttachmentType.video ? _hasVideo : _hasAudio;
+    if (hasIt) {
+      _removeMedia(type);
       return;
     }
     if (!widget.settingsController.microphoneEnabled) {
@@ -123,7 +155,13 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       await showAlert(context, title: 'Ficheiro grande demais', message: 'O vídeo pode ter no máximo 20 MB.');
       return;
     }
-    setState(() => _media = media);
+    setState(() {
+      if (type == AttachmentType.video) {
+        _video = media;
+      } else {
+        _audio = media;
+      }
+    });
   }
 
   Future<MediaFile?> _pickVideo() async {
@@ -162,8 +200,11 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   }
 
   Future<void> _toggleLocation() async {
-    if (_location != null) {
-      setState(() => _location = null);
+    if (_location != null || _placeName != null) {
+      setState(() {
+        _location = null;
+        _placeName = null;
+      });
       return;
     }
     if (!widget.settingsController.locationEnabled) {
@@ -186,7 +227,9 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     }
   }
 
+  /// O nome que o local já tinha ou, se é novo, as coordenadas do GPS.
   String? get _locationLabel {
+    if (_placeName != null) return _placeName;
     final location = _location;
     if (location == null) return null;
     return '${location.latitude.toStringAsFixed(5)}, ${location.longitude.toStringAsFixed(5)}';
@@ -215,9 +258,17 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           entryToEdit,
           title: _titleController.text,
           text: _textController.text,
+          project: _project,
           visibility: _visibility,
-          location: entryToEdit.location,
+          tags: _parseTags(),
+          location: _locationLabel,
+          latitude: _location?.latitude,
+          longitude: _location?.longitude,
           photo: _photo,
+          video: _video,
+          audio: _audio,
+          removeVideo: _removeVideo && _video == null,
+          removeAudio: _removeAudio && _audio == null,
         );
         if (!mounted) return;
         showMessage(context, 'Registo atualizado.');
@@ -233,7 +284,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           latitude: _location?.latitude,
           longitude: _location?.longitude,
           photo: _photo,
-          media: _media,
+          video: _video,
+          audio: _audio,
         );
         if (!mounted) return;
         showMessage(context, 'Registo guardado.');
@@ -283,28 +335,32 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         isRequired: true,
                         validator: (value) => Validators.requiredField(value, 'Escreve o que aprendeste'),
                       ),
-                      // Ao editar, só se troca a fotografia (o projeto, as tags
-                      // e o local ficam como estavam).
                       const SizedBox(height: 16),
-                      if (_isEditing)
-                        OutlinedButton.icon(
-                          onPressed: _choosePhoto,
-                          icon: const Icon(Icons.photo_outlined),
-                          label: const Text('Trocar fotografia'),
-                        )
-                      else
-                        AttachmentButtons(
-                          selected: {
-                            if (_photo != null) AttachmentType.photo,
-                            if (_media != null) _media!.type,
-                            if (_location != null) AttachmentType.location,
-                          },
-                          loading: _isLocating ? AttachmentType.location : null,
-                          onTap: _selectAttachment,
-                        ),
-                      if (_media != null) ...[
+                      AttachmentButtons(
+                        selected: {
+                          if (_photo != null) AttachmentType.photo,
+                          if (_hasVideo) AttachmentType.video,
+                          if (_hasAudio) AttachmentType.audio,
+                          if (_locationLabel != null) AttachmentType.location,
+                        },
+                        loading: _isLocating ? AttachmentType.location : null,
+                        onTap: _selectAttachment,
+                      ),
+                      if (_hasVideo) ...[
                         const SizedBox(height: 12),
-                        MediaPreview(media: _media!, onRemove: () => setState(() => _media = null)),
+                        MediaPreview(
+                          isVideo: true,
+                          label: _video != null ? 'Vídeo gravado · ${_video!.sizeLabel}' : 'Vídeo guardado',
+                          onRemove: () => _removeMedia(AttachmentType.video),
+                        ),
+                      ],
+                      if (_hasAudio) ...[
+                        const SizedBox(height: 12),
+                        MediaPreview(
+                          isVideo: false,
+                          label: _audio != null ? 'Áudio gravado · ${_audio!.sizeLabel}' : 'Áudio guardado',
+                          onRemove: () => _removeMedia(AttachmentType.audio),
+                        ),
                       ],
                       if (_photo != null) ...[
                         const SizedBox(height: 12),
@@ -317,25 +373,19 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                       ],
                       const SizedBox(height: 16),
                       EntryOptionsCard(
-                        location: _isEditing
-                            ? widget.entryToEdit!.location ?? 'Sem local'
-                            : _isLocating
-                                ? 'A obter posição…'
-                                : _locationLabel ?? 'Sem local',
+                        location: _isLocating ? 'A obter posição…' : _locationLabel ?? 'Sem local',
                         discipline: _disciplineLabel,
                         project: _project.isEmpty ? 'Sem projetos' : _project,
                         projects: widget.diaryController.projectNames,
-                        onProjectChanged: _isEditing ? null : (project) => setState(() => _project = project),
+                        onProjectChanged: (project) => setState(() => _project = project),
                       ),
-                      if (!_isEditing) ...[
-                        const SizedBox(height: 14),
-                        AppTextField(
-                          label: 'Tags',
-                          hint: '#derivadas #cálculo',
-                          icon: Icons.tag_rounded,
-                          controller: _tagsController,
-                        ),
-                      ],
+                      const SizedBox(height: 14),
+                      AppTextField(
+                        label: 'Tags',
+                        hint: '#derivadas #cálculo',
+                        icon: Icons.tag_rounded,
+                        controller: _tagsController,
+                      ),
                       const SizedBox(height: 18),
                       VisibilitySelector(
                         selected: _visibility,

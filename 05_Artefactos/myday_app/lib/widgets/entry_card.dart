@@ -108,11 +108,11 @@ class _EntryDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, label) = switch (entry.mediaType) {
-      AttachmentType.audio => (Icons.mic_none_rounded, AppColors.gold, entry.mediaLabel),
-      AttachmentType.video => (Icons.videocam_outlined, const Color(0xFFF472B6), entry.mediaLabel),
-      _ => (Icons.place_outlined, AppColors.link, entry.location),
-    };
+    final (icon, color, label) = entry.videoPath != null
+        ? (Icons.videocam_outlined, const Color(0xFFF472B6), entry.mediaLabel)
+        : entry.audioPath != null
+            ? (Icons.mic_none_rounded, AppColors.gold, entry.mediaLabel)
+            : (Icons.place_outlined, AppColors.link, entry.location);
 
     if (label == null) return const SizedBox.shrink();
 

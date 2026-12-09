@@ -18,9 +18,8 @@ class Entry {
     this.latitude,
     this.longitude,
     this.imagePath,
-    this.mediaType,
-    this.mediaLabel,
-    this.mediaPath,
+    this.videoPath,
+    this.audioPath,
     this.tags = const [],
     this.isFavorite = false,
     this.favoritesCount = 0,
@@ -31,14 +30,7 @@ class Entry {
 
   factory Entry.fromJson(Map<String, dynamic> json) {
     final subject = Subject.fromDiscipline(json['disciplina'] as String?);
-    // Um registo pode ter um vídeo ou um áudio guardado na API.
-    final video = json['video'] as String?;
-    final audio = json['audio'] as String?;
-    final mediaType = video != null
-        ? AttachmentType.video
-        : audio != null
-            ? AttachmentType.audio
-            : null;
+
     final comments = [
       for (final comment in json['comentarios'] as List<dynamic>? ?? const [])
         Comment.fromJson(comment as Map<String, dynamic>),
@@ -57,9 +49,8 @@ class Entry {
       longitude: (json['longitude'] as num?)?.toDouble(),
       // A foto guardada na API; sem foto, a imagem da disciplina.
       imagePath: json['foto'] as String? ?? AppImages.forSubject(subject),
-      mediaType: mediaType,
-      mediaLabel: mediaType?.label,
-      mediaPath: video ?? audio,
+      videoPath: json['video'] as String?,
+      audioPath: json['audio'] as String?,
       tags: [for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String],
       comments: comments,
       author: json['autor'] == null ? null : User.fromJson(json['autor'] as Map<String, dynamic>),
@@ -83,11 +74,17 @@ class Entry {
   final double? latitude;
   final double? longitude;
   final String? imagePath;
-  final AttachmentType? mediaType;
-  final String? mediaLabel;
+  /// Endereços do vídeo e do áudio na API (/uploads/notas/...), se existirem.
+  final String? videoPath;
+  final String? audioPath;
 
-  /// Endereço do vídeo ou do áudio na API (/uploads/notas/...).
-  final String? mediaPath;
+  /// Texto curto com os anexos, por exemplo "Vídeo e áudio" (ou null).
+  String? get mediaLabel {
+    if (videoPath != null && audioPath != null) return 'Vídeo e áudio';
+    if (videoPath != null) return AttachmentType.video.label;
+    if (audioPath != null) return AttachmentType.audio.label;
+    return null;
+  }
   final List<String> tags;
   final List<Comment> comments;
   bool isFavorite;
@@ -115,9 +112,8 @@ class Entry {
       latitude: latitude,
       longitude: longitude,
       imagePath: imagePath,
-      mediaType: mediaType,
-      mediaLabel: mediaLabel,
-      mediaPath: mediaPath,
+      videoPath: videoPath,
+      audioPath: audioPath,
       tags: tags,
       isFavorite: isFavorite,
       favoritesCount: favoritesCount,

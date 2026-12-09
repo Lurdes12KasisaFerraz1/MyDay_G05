@@ -144,8 +144,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   /// Abre o vídeo ou o áudio no leitor do telemóvel (ou no navegador).
-  Future<void> _openMedia() async {
-    final url = Uri.parse('${ApiConfig.baseUrl}${_entry.mediaPath}');
+  Future<void> _openMedia(String path) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}$path');
     final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
     if (!opened && mounted) {
       await showAlert(context, title: 'Não foi possível abrir', message: 'Confirma que a API está a correr.');
@@ -201,9 +201,13 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                       sliver: SliverList.list(
                         children: [
                           EntryInfo(entry: entry, onProjectTap: _openProject, onMapTap: _openMap),
-                          if (entry.mediaPath != null) ...[
+                          if (entry.videoPath != null) ...[
                             const SizedBox(height: 10),
-                            EntryMediaRow(entry: entry, onOpen: _openMedia),
+                            EntryMediaRow(isVideo: true, onOpen: () => _openMedia(entry.videoPath!)),
+                          ],
+                          if (entry.audioPath != null) ...[
+                            const SizedBox(height: 10),
+                            EntryMediaRow(isVideo: false, onOpen: () => _openMedia(entry.audioPath!)),
                           ],
                           const SizedBox(height: 14),
                           EntryActionsBar(

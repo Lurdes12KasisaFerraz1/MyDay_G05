@@ -221,6 +221,25 @@ async function adicionarFicheiro(req, res, next) {
   }
 }
 
+// Tira um ficheiro da nota (ex.: DELETE /notas/7/ficheiros/audio).
+async function apagarFicheiro(req, res, next) {
+  try {
+    const id = lerId(req);
+    const nota = await notaModel.obter(id);
+    if (!nota) throw new ErroApi(404, 'Nota não encontrada.');
+    await exigirDono(req, nota.nta_prj_id);
+    if (!EXTENSOES[req.params.tipo]) throw new ErroApi(400, 'O tipo tem de ser: foto, video ou audio.');
+
+    const caminhos = await notaModel.apagarFicheiros(id, req.params.tipo);
+    for (const caminho of caminhos) {
+      if (caminho.startsWith('uploads/')) fs.rmSync(path.join(RAIZ, caminho), { force: true });
+    }
+    res.json(paraJson(await notaModel.obter(id, req.utilizador)));
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function criar(req, res, next) {
   try {
     const dados = validar(req.body);
@@ -241,7 +260,18 @@ async function atualizar(req, res, next) {
     const atual = await notaModel.obter(id);
     if (!atual) throw new ErroApi(404, 'Nota não encontrada.');
     await exigirDono(req, atual.nta_prj_id);
-    const nota = await notaModel.atualizar(id, validar(req.body));
+    const dados = validar(req.body);
+
+    // O que não vem no pedido fica como estava (projeto, tags e posição GPS).
+    const projetoId = req.body.projetoId === undefined ? atual.nta_prj_id : Number(req.body.projetoId);
+    if (projetoId !== atual.nta_prj_id) await exigirDono(req, projetoId);
+    if (!Array.isArray(req.body.tags)) dados.tags = atual.tags ? atual.tags.split(',') : [];
+    if (req.body.latitude === undefined) {
+      dados.latitude = atual.nta_latitude;
+      dados.longitude = atual.nta_longitude;
+    }
+
+    const nota = await notaModel.atualizar(id, { ...dados, projetoId });
     res.json(paraJson(nota));
   } catch (error) {
     next(error);
@@ -265,6 +295,7 @@ async function apagar(req, res, next) {
 
 module.exports = {
   adicionarFicheiro,
+  apagarFicheiro,
   listar,
   obter,
   comunidade,

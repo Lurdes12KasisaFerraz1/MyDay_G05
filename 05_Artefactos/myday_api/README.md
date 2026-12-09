@@ -14,7 +14,7 @@ src/
 └── middleware/        erros.js (respostas de erro) e autenticacao.js (token da sessão)
 ```
 
-Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create.sql` (tabelas e chaves estrangeiras) e `02_inserts.sql` (os dados oficiais: 15 utilizadores, 2 administradores, projetos, notas, grupos, mensagens e desafios).
+Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create.sql` (tabelas e chaves estrangeiras) e `02_inserts.sql` (os dados oficiais: 15 utilizadores, 2 administradores, projetos, notas, grupos, mensagens e desafios). O `03_sequencias.sql` é opcional: junta registos em dias seguidos para mostrar a sequência e as recompensas (Lurdes com 8 dias, Catarina com 15 e Rita com uma melhor sequência de 31 dias). As datas contam a partir do dia em que o script corre.
 
 ## Como correr
 

@@ -53,6 +53,8 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   Future<void> _refresh() async {
     try {
       await widget.messageController.loadGroupMessages(widget.group.id);
+      // Com a conversa aberta, as mensagens ficam vistas.
+      await widget.messageController.markGroupAsRead(widget.group.id);
       if (mounted && _error != null) setState(() => _error = null);
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -65,6 +67,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     _textController.clear();
     try {
       await widget.messageController.sendToGroup(widget.group.id, text);
+      await widget.messageController.markGroupAsRead(widget.group.id);
     } on AppException catch (error) {
       // Devolve o texto para não se perder.
       _textController.text = text;

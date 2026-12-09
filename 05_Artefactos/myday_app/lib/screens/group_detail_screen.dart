@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
+import '../controllers/message_controller.dart';
 import '../controllers/project_controller.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
@@ -23,11 +24,13 @@ class GroupDetailScreen extends StatelessWidget {
     required this.group,
     required this.projectController,
     required this.authController,
+    required this.messageController,
   });
 
   final StudyGroup group;
   final ProjectController projectController;
   final AuthController authController;
+  final MessageController messageController;
 
   /// A versão mais recente do grupo (muda quando alguém entra ou sai).
   StudyGroup get _group => projectController.groupById(group.id) ?? group;
@@ -93,9 +96,10 @@ class GroupDetailScreen extends StatelessWidget {
       body: AppBackground(
         child: SafeArea(
           child: ListenableBuilder(
-            listenable: projectController,
+            listenable: Listenable.merge([projectController, messageController]),
             builder: (context, _) {
               final group = _group;
+              final unread = messageController.groupUnread(group.id);
               final me = authController.currentUser;
               final isMember = me != null && group.hasMember(me);
               final isOwner = me != null && group.owner.isSamePerson(me);
@@ -121,7 +125,7 @@ class GroupDetailScreen extends StatelessWidget {
                   // Só os membros veem e escrevem na conversa do grupo.
                   if (isMember) ...[
                     GradientButton(
-                      label: 'Conversa do grupo',
+                      label: unread == 0 ? 'Conversa do grupo' : 'Conversa do grupo · $unread novas',
                       icon: Icons.forum_rounded,
                       onPressed: () => Navigator.pushNamed(context, AppRoutes.groupChat, arguments: group),
                     ),

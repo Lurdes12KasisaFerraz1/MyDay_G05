@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/myday_api.dart';
 import '../models/group_message.dart';
@@ -63,6 +64,7 @@ class MessageController extends ChangeNotifier {
     _messages = [];
     _people = [];
     _groupMessages.clear();
+    _groupLastSeen.clear();
     notifyListeners();
   }
 
@@ -144,7 +146,55 @@ class MessageController extends ChangeNotifier {
   /// Mensagens de cada grupo já carregadas (id do grupo → mensagens).
   final Map<int, List<GroupMessage>> _groupMessages = {};
 
+  /// Última mensagem que vi em cada grupo (id do grupo → id da mensagem).
+  /// Fica guardada no telemóvel, porque cada membro lê em alturas diferentes.
+  final Map<int, int> _groupLastSeen = {};
+
   List<GroupMessage> groupMessages(int groupId) => _groupMessages[groupId] ?? const [];
+
+  // Chave no telemóvel, por conta: "grupo_visto_<utilizador>_<grupo>".
+  String _seenKey(int groupId) => 'grupo_visto_${_me?.id}_$groupId';
+
+  /// Mensagens do grupo escritas por outros depois da última que vi.
+  int groupUnread(int groupId) {
+    final me = _me;
+    final seen = _groupLastSeen[groupId] ?? 0;
+    return groupMessages(groupId)
+        .where((message) => message.id > seen && (me == null || !message.author.isSamePerson(me)))
+        .length;
+  }
+
+  /// Marca a conversa do grupo como vista (até à última mensagem).
+  Future<void> markGroupAsRead(int groupId) async {
+    final messages = groupMessages(groupId);
+    if (messages.isEmpty || _groupLastSeen[groupId] == messages.last.id) return;
+    _groupLastSeen[groupId] = messages.last.id;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_seenKey(groupId), messages.last.id);
+    } catch (_) {
+      // Se não der para guardar, fica vista só até fechar a app.
+    }
+  }
+
+  /// Procura mensagens novas nos grupos indicados (os grupos de quem tem a sessão).
+  Future<void> refreshGroups(List<int> groupIds) async {
+    final me = _me;
+    if (me == null || me.isGuest) return;
+    for (final groupId in groupIds) {
+      try {
+        if (!_groupLastSeen.containsKey(groupId)) {
+          final prefs = await SharedPreferences.getInstance();
+          final seen = prefs.getInt(_seenKey(groupId));
+          if (seen != null) _groupLastSeen[groupId] = seen;
+        }
+        await loadGroupMessages(groupId);
+      } catch (_) {
+        // Sem ligação: tenta outra vez na próxima.
+      }
+    }
+  }
 
   /// Vai buscar a conversa do grupo. Só avisa os ecrãs se chegou algo novo.
   Future<void> loadGroupMessages(int groupId) async {

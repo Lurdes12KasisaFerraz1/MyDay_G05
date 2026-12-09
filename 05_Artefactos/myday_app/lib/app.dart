@@ -154,6 +154,7 @@ class _MyDayAppState extends State<MyDayApp> {
           group: settings.arguments! as StudyGroup,
           projectController: _projectController,
           authController: _authController,
+          messageController: _messageController,
         ),
       AppRoutes.groupChat => GroupChatScreen(
           group: settings.arguments! as StudyGroup,

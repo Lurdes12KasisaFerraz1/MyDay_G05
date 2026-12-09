@@ -195,6 +195,9 @@ class FakeServer {
 
   late final MyDayApi api = MyDayApi(client: MockClient(_handle), baseUrl: 'http://fake');
 
+  /// Outra ligação ao mesmo servidor, como se fosse outro telemóvel (com outra sessão).
+  MyDayApi newApi() => MyDayApi(client: MockClient(_handle), baseUrl: 'http://fake');
+
   Map<String, dynamic> _publico(Map<String, dynamic> u) => {
         for (final entry in u.entries)
           if (entry.key != 'password' && entry.key != 'tentativas') entry.key: entry.value,

@@ -22,6 +22,7 @@ class NotificationsScreen extends StatelessWidget {
 
     final (route, arguments) = switch (notification.type) {
       NotificationType.message => (AppRoutes.chat, notification.target),
+      NotificationType.groupMessage => (AppRoutes.groupChat, notification.target),
       NotificationType.comment => (AppRoutes.entryDetail, notification.target),
       NotificationType.groupReminder => (AppRoutes.groupDetail, notification.target),
       NotificationType.challenge => (AppRoutes.newEntry, null),
@@ -104,6 +105,7 @@ class _NotificationTile extends StatelessWidget {
   static (IconData, Color) _style(NotificationType type) {
     return switch (type) {
       NotificationType.message => (Icons.chat_bubble_outline_rounded, AppColors.link),
+      NotificationType.groupMessage => (Icons.forum_outlined, AppColors.link),
       NotificationType.comment => (Icons.mode_comment_outlined, const Color(0xFF5EEAD4)),
       NotificationType.groupReminder => (Icons.groups_rounded, const Color(0xFFC4B5FD)),
       NotificationType.challenge => (Icons.emoji_events_outlined, AppColors.gold),

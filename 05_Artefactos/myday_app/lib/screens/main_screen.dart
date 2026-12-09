@@ -66,7 +66,13 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _loadFromApi();
-    _messagesTimer = Timer.periodic(const Duration(seconds: 30), (_) => widget.messageController.refresh());
+    _messagesTimer = Timer.periodic(const Duration(seconds: 30), (_) => _refreshMessages());
+  }
+
+  /// Mensagens privadas e das conversas dos meus grupos.
+  Future<void> _refreshMessages() async {
+    await widget.messageController.refresh();
+    await widget.messageController.refreshGroups([for (final group in widget.projectController.myGroups) group.id]);
   }
 
   @override
@@ -84,6 +90,7 @@ class _MainScreenState extends State<MainScreen> {
       widget.messageController.load(),
       widget.authController.refreshProfile(),
     ]);
+    await _refreshMessages();
   }
 
   /// "Participar" no desafio: inscreve na base de dados e abre um registo

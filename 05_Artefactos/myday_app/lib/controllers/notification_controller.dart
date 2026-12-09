@@ -69,6 +69,23 @@ class NotificationController extends ChangeNotifier {
       );
     }
 
+    // Mensagens novas nas conversas dos meus grupos.
+    for (final group in _projectController.myGroups) {
+      final unread = _messageController.groupUnread(group.id);
+      if (unread == 0) continue;
+      final last = _messageController.groupMessages(group.id).last;
+      result.add(
+        AppNotification(
+          id: 'group-message-${group.id}-${last.id}',
+          type: NotificationType.groupMessage,
+          title: unread == 1 ? '${group.name}: 1 mensagem nova' : '${group.name}: $unread mensagens novas',
+          body: '${last.author.firstName}: ${last.text}',
+          date: last.sentAt,
+          target: group,
+        ),
+      );
+    }
+
     for (final entry in _diaryController.entries) {
       for (final (index, comment) in entry.comments.indexed) {
         if (comment.authorName == me.name) continue;

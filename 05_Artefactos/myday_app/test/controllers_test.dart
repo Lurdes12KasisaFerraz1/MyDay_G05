@@ -386,13 +386,38 @@ void main() {
       expect(messages.groupMessages(2).single.text, 'Amanhã estudamos às 18h?');
       expect(messages.groupMessages(2).single.author.name, 'Diogo Martins');
 
-      // O Rodrigo (id 3) também é membro e vê a mensagem do Diogo.
-      final rodrigo = MessageController(server.api, await _loggedIn(server));
+      // O Rodrigo (id 3) também é membro e vê a mensagem do Diogo, noutro telemóvel.
+      final rodrigoApi = server.newApi();
+      final rodrigoAuth = AuthController(rodrigoApi);
+      await rodrigoAuth.login(_email, _password);
+      final rodrigo = MessageController(rodrigoApi, rodrigoAuth);
       await rodrigo.loadGroupMessages(2);
       expect(rodrigo.groupMessages(2).length, 1);
 
       // Ninguém do grupo 1 é o Rodrigo: a API recusa.
       await expectLater(rodrigo.loadGroupMessages(1), throwsA(isA<AppException>()));
+    });
+
+    test('as mensagens novas do grupo contam até a conversa ser aberta', () async {
+      final (diogoMessages, server) = await diogo();
+      // O Rodrigo entra noutro telemóvel (outra ligação à mesma API).
+      final rodrigoApi = server.newApi();
+      final rodrigoAuth = AuthController(rodrigoApi);
+      await rodrigoAuth.login(_email, _password);
+      final rodrigo = MessageController(rodrigoApi, rodrigoAuth);
+      await rodrigo.refreshGroups([2]);
+      expect(rodrigo.groupUnread(2), 0);
+
+      // O Diogo escreve no grupo 2; o Rodrigo vê-a como nova.
+      await diogoMessages.sendToGroup(2, 'Já marcaram a sala?');
+      await rodrigo.refreshGroups([2]);
+      expect(rodrigo.groupUnread(2), 1);
+      // As mensagens que o próprio escreve não contam como novas.
+      expect(diogoMessages.groupUnread(2), 0);
+
+      // Abrir a conversa marca-as como vistas.
+      await rodrigo.markGroupAsRead(2);
+      expect(rodrigo.groupUnread(2), 0);
     });
 
     test('as mensagens novas aparecem sem sair da app', () async {

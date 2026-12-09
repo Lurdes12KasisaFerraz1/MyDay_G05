@@ -1,6 +1,3 @@
-import 'dart:typed_data';
-
-import 'package:cross_file/cross_file.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:pdf/pdf.dart';
@@ -72,11 +69,11 @@ class PdfExport {
             '${entries.length} registos · exportado a ${DateFormatter.shortDate(DateTime.now())}',
             style: const pw.TextStyle(color: _grey),
           ),
-          const pw.Divider(color: _grey),
+          pw.Divider(color: _grey),
           if (entries.isEmpty) pw.Text('Ainda não há registos.'),
           for (final entry in entries) ...[
             ..._entryBlock(entry),
-            const pw.Divider(color: _grey),
+            pw.Divider(color: _grey),
           ],
         ],
       ),

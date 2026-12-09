@@ -1,6 +1,6 @@
 # Arquitetura da app MyDay
 
-A app segue o padrão MVC. Cada camada tem uma responsabilidade e só conhece a camada abaixo.
+A app segue o padrão MVC, com a organização de pastas da aula 13–14 de Programação de Dispositivos Móveis (`models/`, `data/`, `controllers/`, `screens/`, `widgets/`). Cada camada tem uma responsabilidade e só conhece a camada abaixo.
 
 ## Model – `lib/models`
 
@@ -13,11 +13,9 @@ Classes simples que descrevem os dados, sem lógica de ecrã.
 
 ## Dados – `lib/data`
 
-- `MyDayApi` – o único sítio da app que fala com a API Node.js (`05_Artefactos/myday_api`): faz os pedidos HTTP, envia o token da sessão e converte o JSON nos modelos. Todos os dados (contas, registos, projetos, comunidade, comentários, favoritos, grupos, mensagens, desafios) vêm da base de dados.
-
-## Serviços – `lib/services`
-
+- `ApiConfig` – endereço da API (localhost, emulador Android ou o IP indicado com `--dart-define=API_URL`).
 - `LocationService` – pede a permissão e lê a posição do GPS com o pacote `geolocator`.
+- `MyDayApi` – o único sítio da app que fala com a API Node.js (`05_Artefactos/myday_api`): faz os pedidos HTTP, envia o token da sessão e converte o JSON nos modelos. Todos os dados (contas, registos, projetos, comunidade, comentários, favoritos, grupos, mensagens, desafios) vêm da base de dados.
 
 Os erros previstos (palavra-passe errada, conta bloqueada, GPS desligado…) são lançados como `AppException` com título e mensagem, e os ecrãs mostram-nos num popup.
 
@@ -38,7 +36,7 @@ Cada controlador estende `ChangeNotifier` e chama `notifyListeners()` quando o e
 
 As operações que podem falhar lançam uma `AppException`; o ecrã apanha-a e decide como a mostrar.
 
-## View – `lib/views`
+## View – `lib/screens` e `lib/widgets`
 
 - `screens/` – um ficheiro por ecrã. Os ecrãs recebem os controladores no construtor e redesenham-se com `ListenableBuilder`.
 - `widgets/` – componentes partilhados (botão em gradiente, cartões, chips, barra de navegação…).

@@ -6,28 +6,28 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 
 | Ecrã | Ficheiro |
 | --- | --- |
-| Abertura | `lib/views/screens/splash_screen.dart` |
-| Boas-vindas | `lib/views/screens/welcome_screen.dart` |
-| Entrar | `lib/views/screens/login_screen.dart` |
-| Criar conta | `lib/views/screens/signup_screen.dart` |
-| Diário | `lib/views/screens/diary_screen.dart` |
-| Novo registo | `lib/views/screens/new_entry_screen.dart` |
-| Detalhe do registo | `lib/views/screens/entry_detail_screen.dart` |
-| Recuperar palavra-passe | `lib/views/screens/forgot_password_screen.dart` |
-| Detalhe do projeto | `lib/views/screens/project_detail_screen.dart` |
-| Mapa | `lib/views/screens/map_screen.dart` |
-| Calendário e recompensas | `lib/views/screens/calendar_screen.dart` |
-| Grupos de estudo e detalhe do grupo | `lib/views/screens/groups_screen.dart`, `group_detail_screen.dart` |
-| Novo projeto | `lib/views/screens/new_project_screen.dart` |
-| Pesquisa | `lib/views/screens/search_screen.dart` |
-| Notificações | `lib/views/screens/notifications_screen.dart` |
-| Mensagens (lista de conversas) | `lib/views/screens/messages_screen.dart` |
-| Chat | `lib/views/screens/chat_screen.dart` |
-| Projetos | `lib/views/screens/projects_screen.dart` |
-| Comunidade (para o convidado: *Explorar*) | `lib/views/screens/community_screen.dart` |
-| Perfil | `lib/views/screens/profile_screen.dart` |
-| Língua | `lib/views/screens/language_screen.dart` |
-| Administração (o ecrã principal do administrador) | `lib/views/screens/admin_screen.dart` |
+| Abertura | `lib/screens/splash_screen.dart` |
+| Boas-vindas | `lib/screens/welcome_screen.dart` |
+| Entrar | `lib/screens/login_screen.dart` |
+| Criar conta | `lib/screens/signup_screen.dart` |
+| Diário | `lib/screens/diary_screen.dart` |
+| Novo registo | `lib/screens/new_entry_screen.dart` |
+| Detalhe do registo | `lib/screens/entry_detail_screen.dart` |
+| Recuperar palavra-passe | `lib/screens/forgot_password_screen.dart` |
+| Detalhe do projeto | `lib/screens/project_detail_screen.dart` |
+| Mapa | `lib/screens/map_screen.dart` |
+| Calendário e recompensas | `lib/screens/calendar_screen.dart` |
+| Grupos de estudo e detalhe do grupo | `lib/screens/groups_screen.dart`, `group_detail_screen.dart` |
+| Novo projeto | `lib/screens/new_project_screen.dart` |
+| Pesquisa | `lib/screens/search_screen.dart` |
+| Notificações | `lib/screens/notifications_screen.dart` |
+| Mensagens (lista de conversas) | `lib/screens/messages_screen.dart` |
+| Chat | `lib/screens/chat_screen.dart` |
+| Projetos | `lib/screens/projects_screen.dart` |
+| Comunidade (para o convidado: *Explorar*) | `lib/screens/community_screen.dart` |
+| Perfil | `lib/screens/profile_screen.dart` |
+| Língua | `lib/screens/language_screen.dart` |
+| Administração (o ecrã principal do administrador) | `lib/screens/admin_screen.dart` |
 
 ## Segurança e validação
 
@@ -93,15 +93,15 @@ Ainda ficam só na app (não vão para a base de dados): a fotografia e o anexo 
 ```
 lib/
 ├── main.dart, app.dart   arranque, controladores e rotas
-├── models/               dados (User, Entry, Project, Post, …)
-├── data/                 MyDayApi – pedidos HTTP à API e conversão do JSON
-├── services/             códigos de verificação e GPS
-├── controllers/          lógica e estado (ChangeNotifier)
-├── views/
-│   ├── screens/          um ficheiro por ecrã
-│   └── widgets/          componentes reutilizados
+├── models/               dados (User, Entry, Project, Post, …), sem Flutter
+├── data/                 MyDayApi (pedidos HTTP à API), endereço da API e GPS
+├── controllers/          estado e ações (ChangeNotifier), sem widgets nem navegação
+├── screens/              um ficheiro por ecrã
+├── widgets/              componentes reutilizados por vários ecrãs
 └── utils/                cores, tema, rotas, validações, datas
 ```
+
+Segue a organização da aula 13–14 de Programação de Dispositivos Móveis (models, data, controllers, screens, widgets).
 
 A explicação completa está em `04_Documentacao_Tecnica/arquitetura_mvc.md`.
 

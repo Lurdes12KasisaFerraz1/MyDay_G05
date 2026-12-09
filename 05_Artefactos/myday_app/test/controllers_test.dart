@@ -10,7 +10,7 @@ import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/enums.dart';
 import 'package:myday_app/models/project.dart';
-import 'package:myday_app/services/location_service.dart';
+import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/utils/app_exception.dart';
 import 'package:myday_app/utils/app_images.dart';
 import 'package:myday_app/utils/validators.dart';

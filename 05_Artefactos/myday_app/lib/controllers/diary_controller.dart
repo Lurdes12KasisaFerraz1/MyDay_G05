@@ -5,7 +5,7 @@ import '../models/entry.dart';
 import '../models/enums.dart';
 import '../models/project.dart';
 import '../models/streak_reward.dart';
-import '../services/location_service.dart';
+import '../data/location_service.dart';
 import '../utils/app_exception.dart';
 import '../utils/date_formatter.dart';
 import '../utils/text_search.dart';

@@ -13,7 +13,7 @@ import '../models/post.dart';
 import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
-import '../utils/api_config.dart';
+import 'api_config.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
 

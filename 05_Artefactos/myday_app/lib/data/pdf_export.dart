@@ -72,11 +72,11 @@ class PdfExport {
             '${entries.length} registos · exportado a ${DateFormatter.shortDate(DateTime.now())}',
             style: const pw.TextStyle(color: _grey),
           ),
-          pw.Divider(color: _grey),
+          const pw.Divider(color: _grey),
           if (entries.isEmpty) pw.Text('Ainda não há registos.'),
           for (final entry in entries) ...[
             ..._entryBlock(entry),
-            pw.Divider(color: _grey),
+            const pw.Divider(color: _grey),
           ],
         ],
       ),

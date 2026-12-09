@@ -281,7 +281,9 @@ void main() {
         entry,
         title: 'Joins no WHERE',
         text: 'FROM a, b WHERE a.id = b.a_id',
+        project: 'Bases de Dados',
         visibility: EntryVisibility.public,
+        tags: const ['sql'],
       );
       expect(diary.entryById(entry.id)!.title, 'Joins no WHERE');
       expect(edited.visibility, EntryVisibility.public);

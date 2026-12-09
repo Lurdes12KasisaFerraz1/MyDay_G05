@@ -20,8 +20,8 @@ const app = express();
 
 // CORS: a app Flutter no Chrome corre noutra porta e precisa desta permissão.
 app.use(cors());
-// Os ficheiros das notas chegam em base64 dentro do JSON (até 10 MB cada).
-app.use(express.json({ limit: '15mb' }));
+// Os ficheiros das notas chegam em base64 dentro do JSON (até 20 MB cada).
+app.use(express.json({ limit: '30mb' }));
 
 // Fotos dos utilizadores (uti_foto = uploads/fotos/...).
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));

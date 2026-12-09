@@ -18,7 +18,11 @@ function campos(quem) {
     (select count(*) from comentario where com_nta_id = nta_id) as num_comentarios,
     exists (select 1 from favorito where fav_nta_id = nta_id and fav_uti_id = ${v}) as favorito,
     (select fic_caminho from ficheiro where fic_nta_id = nta_id and fic_tipo = 'foto'
-      order by fic_id desc limit 1) as foto`;
+      order by fic_id desc limit 1) as foto,
+    (select fic_caminho from ficheiro where fic_nta_id = nta_id and fic_tipo = 'video'
+      order by fic_id desc limit 1) as video,
+    (select fic_caminho from ficheiro where fic_nta_id = nta_id and fic_tipo = 'audio'
+      order by fic_id desc limit 1) as audio`;
 }
 
 const ORIGEM = 'from nota, projeto, utilizador where nta_prj_id = prj_id and prj_uti_id = uti_id';

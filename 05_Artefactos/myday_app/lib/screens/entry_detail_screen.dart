@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
+import '../data/api_config.dart';
 import '../data/pdf_export.dart';
 import '../models/entry.dart';
 import '../utils/app_colors.dart';
@@ -141,6 +143,15 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     }
   }
 
+  /// Abre o vídeo ou o áudio no leitor do telemóvel (ou no navegador).
+  Future<void> _openMedia() async {
+    final url = Uri.parse('${ApiConfig.baseUrl}${_entry.mediaPath}');
+    final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      await showAlert(context, title: 'Não foi possível abrir', message: 'Confirma que a API está a correr.');
+    }
+  }
+
   void _openProject() {
     final project = widget.diaryController.projectNamed(_entry.project);
     if (project == null) {
@@ -190,6 +201,10 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                       sliver: SliverList.list(
                         children: [
                           EntryInfo(entry: entry, onProjectTap: _openProject, onMapTap: _openMap),
+                          if (entry.mediaPath != null) ...[
+                            const SizedBox(height: 10),
+                            EntryMediaRow(entry: entry, onOpen: _openMedia),
+                          ],
                           const SizedBox(height: 14),
                           EntryActionsBar(
                             entry: entry,

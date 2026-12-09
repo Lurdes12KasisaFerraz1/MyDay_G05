@@ -17,7 +17,9 @@ import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/data/pdf_export.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
+import 'package:myday_app/models/entry.dart';
 import 'package:myday_app/models/entry_visibility.dart';
+import 'package:myday_app/models/media_file.dart';
 import 'package:myday_app/models/photo_choice.dart';
 import 'package:myday_app/models/post.dart';
 import 'package:myday_app/models/project.dart';
@@ -649,6 +651,31 @@ void main() {
       );
       expect(diary.entriesForProject('Física I').length, 1);
       expect(diary.lastActivityFor('Física I'), 'hoje');
+    });
+
+    test('o áudio gravado fica guardado na API e volta ao carregar', () async {
+      final server = FakeServer();
+      final (projects, diary) = await _loaded(server, await _loggedIn(server));
+      final project = await projects.createProject(
+        name: 'Projeto com áudio',
+        description: '',
+        visibility: EntryVisibility.private,
+      );
+
+      final entry = await diary.addEntry(
+        title: 'Explicação gravada',
+        text: 'Resumo da aula.',
+        project: project.name,
+        visibility: EntryVisibility.private,
+        tags: const [],
+        media: MediaFile(type: AttachmentType.audio, bytes: Uint8List.fromList([1, 2, 3]), extension: 'm4a'),
+      );
+      expect(entry.mediaType, AttachmentType.audio);
+      expect(entry.mediaPath, '/uploads/notas/${entry.id}/audio.m4a');
+
+      await diary.load();
+      final reloaded = diary.entriesForProject(project.name).firstWhere((e) => e.id == entry.id);
+      expect(reloaded.mediaLabel, 'Áudio');
     });
 
     test('editar um registo troca a fotografia', () async {

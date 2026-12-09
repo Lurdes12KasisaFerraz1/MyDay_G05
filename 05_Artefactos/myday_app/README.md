@@ -70,7 +70,7 @@ Estados da interface: **a carregar** (indicador), **vazio** (mensagem e botão p
 
 Endereço da API: `http://localhost:3000` no browser e no Windows, `http://10.0.2.2:3000` no emulador Android. Para outro endereço (por exemplo um telemóvel real na mesma rede): `flutter run --dart-define=API_URL=http://192.168.1.50:3000`.
 
-A fotografia de cada registo já é guardada (tabela `ficheiro`, coluna `fic_nta_id`). Ainda fica só na app a marca de vídeo ou áudio: gravar e enviar esses ficheiros fica para uma próxima versão (a API já aceita `tipo: 'video'` e `'audio'`). A capa escolhida do projeto já é guardada (tabela `ficheiro`, com `fic_tipo = 'capa'`).
+A fotografia, o vídeo e o áudio de cada registo são guardados na tabela `ficheiro` (coluna `fic_nta_id`) e os ficheiros na pasta `uploads/notas/` da API. A capa escolhida do projeto já é guardada (tabela `ficheiro`, com `fic_tipo = 'capa'`).
 
 ## Registos
 
@@ -84,6 +84,7 @@ A fotografia de cada registo já é guardada (tabela `ficheiro`, coluna `fic_nta
 - **Pesquisa:** lupa no Diário. Procura em registos (título, texto, tags, projeto, disciplina), projetos, grupos e pessoas, sem ligar a maiúsculas nem acentos.
 - **Notificações:** sino no Diário, com ponto azul quando há notificações por ler. Mostra mensagens por ler, comentários nos registos, lembretes dos grupos, o desafio da semana e a sequência de dias. Tocar abre o ecrã certo; *Marcar todas como lidas* limpa o ponto.
 - **Grupos de estudo:** em Projetos → *Ver todos* (os meus grupos e outros grupos) ou tocando num grupo. O detalhe mostra a descrição, o dono, os números, o lembrete do grupo (só o dono o liga/desliga) e os membros com o papel *Dono* ou *Membro*; dá para entrar ou sair do grupo e enviar mensagem a qualquer membro.
+- **Vídeo e áudio:** no novo registo, *Vídeo* grava com a câmara (até 30 segundos) ou escolhe da galeria, e *Áudio* abre um gravador (até 2 minutos). Cada registo tem um vídeo ou um áudio, até 20 MB, enviado para a API depois de o registo ser criado. No detalhe, *Ver vídeo* ou *Ouvir* abre-o no leitor do telemóvel. Com o *Microfone* desligado no Perfil, estes botões mostram um aviso.
 - **Exportar em PDF:** no detalhe de um registo, o botão de exportar cria um PDF com a foto, o texto, o local, as tags e os comentários. No Perfil, *Exportar os meus dados* cria um PDF com a conta e todos os registos do diário. Nos dois casos abre a folha de partilha do telemóvel (guardar nos ficheiros, enviar por email…).
 - **Definições do Perfil:** ficam guardadas no telemóvel. Com a *Localização* desligada o registo não pede a posição; com o *Microfone* desligado não se junta vídeo nem áudio; com os *Lembretes* desligados saem das notificações os lembretes dos grupos e da sequência de dias.
 - **Mensagens:** botão de mensagens na Comunidade (com um ponto azul quando há mensagens por ler). Mostra as conversas da mais recente para a mais antiga, com o número de mensagens por ler; o lápis inicia uma conversa nova. No chat as mensagens ficam agrupadas por dia e a última enviada mostra se já foi *Lida*. O convidado é convidado a criar conta. As mensagens novas aparecem sem sair da app: com a conversa aberta a app procura-as de 5 em 5 segundos, na lista de 10 em 10 (ou ao puxar a lista para baixo) e no resto da app de 30 em 30.
@@ -169,6 +170,23 @@ iOS – em `ios/Runner/Info.plist`:
 <string>O MyDay usa a galeria para juntares fotos aos teus registos.</string>
 ```
 
+### Microfone, para gravar áudio (depois do `flutter create .`)
+
+Android – em `android/app/src/main/AndroidManifest.xml`, dentro de `<manifest>`, ao lado das permissões de localização:
+
+```xml
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+```
+
+Se o `flutter run` disser que o `minSdk` é baixo demais, muda em `android/app/build.gradle.kts` a linha `minSdk = flutter.minSdkVersion` para `minSdk = 24`.
+
+iOS – em `ios/Runner/Info.plist`:
+
+```xml
+<key>NSMicrophoneUsageDescription</key>
+<string>O MyDay usa o microfone para gravares áudio e vídeo nos teus registos.</string>
+```
+
 ### No telemóvel Android
 
 O `git pull` faz-se sempre no computador; o telemóvel recebe a app pelo Flutter.
@@ -221,6 +239,8 @@ Tudo o que se faz na app fica na base de dados: registos, projetos, comentários
 - `share_plus` e `cross_file` – abrem a folha de partilha do telemóvel com a imagem do QR.
 - `image_picker` – tira fotos com a câmara ou escolhe-as da galeria.
 - `pdf` – cria os PDF do registo e dos dados da conta.
+- `record` e `path_provider` – gravam o áudio do registo num ficheiro temporário.
+- `url_launcher` – abre o vídeo ou o áudio do registo no leitor do telemóvel.
 - `shared_preferences` – guarda no telemóvel as definições do Perfil (língua, localização, microfone, lembretes).
 - `flutter_lints` – só em desenvolvimento.
 

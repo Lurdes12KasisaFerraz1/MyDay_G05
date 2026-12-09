@@ -27,6 +27,8 @@ function paraJson(linha) {
     numComentarios: Number(linha.num_comentarios ?? 0),
     favorito: Boolean(linha.favorito),
     foto: fotoDaNota(linha.foto),
+    video: linha.video ? `/${linha.video}` : null,
+    audio: linha.audio ? `/${linha.audio}` : null,
   };
 }
 
@@ -43,7 +45,7 @@ const EXTENSOES = {
   video: ['mp4', 'mov'],
   audio: ['m4a', 'mp3', 'aac', 'wav'],
 };
-const TAMANHO_MAXIMO = 10 * 1024 * 1024; // 10 MB
+const TAMANHO_MAXIMO = 20 * 1024 * 1024; // 20 MB (um vídeo curto)
 
 function comentarioJson(c) {
   return { id: c.com_id, texto: c.com_texto, data: c.com_dt_criacao, autor: pessoaJson(c) };
@@ -197,7 +199,7 @@ async function adicionarFicheiro(req, res, next) {
       }
       const conteudo = Buffer.from(String(req.body.conteudo ?? ''), 'base64');
       if (conteudo.length === 0) throw new ErroApi(400, 'O ficheiro está vazio.');
-      if (conteudo.length > TAMANHO_MAXIMO) throw new ErroApi(400, 'O ficheiro tem no máximo 10 MB.');
+      if (conteudo.length > TAMANHO_MAXIMO) throw new ErroApi(400, 'O ficheiro tem no máximo 20 MB.');
 
       const pasta = path.join('uploads', 'notas', String(id));
       fs.mkdirSync(path.join(RAIZ, pasta), { recursive: true });

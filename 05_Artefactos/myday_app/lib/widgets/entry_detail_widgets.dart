@@ -146,6 +146,39 @@ class EntryInfo extends StatelessWidget {
   }
 }
 
+/// O vídeo ou o áudio do registo. "Abrir" mostra-o no leitor do telemóvel.
+class EntryMediaRow extends StatelessWidget {
+  const EntryMediaRow({super.key, required this.entry, required this.onOpen});
+
+  final Entry entry;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final isVideo = entry.mediaType == AttachmentType.video;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        children: [
+          Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded, size: 20, color: AppColors.gold),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              entry.mediaLabel ?? '',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+            ),
+          ),
+          TextButton(
+            onPressed: onOpen,
+            child: Text(isVideo ? 'Ver vídeo' : 'Ouvir', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class EntryLocationRow extends StatelessWidget {
   const EntryLocationRow({super.key, required this.location, required this.onMapTap});
 

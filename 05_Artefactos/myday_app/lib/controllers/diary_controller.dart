@@ -4,6 +4,7 @@ import '../data/location_service.dart';
 import '../data/myday_api.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
+import '../models/media_file.dart';
 import '../models/photo_choice.dart';
 import '../models/project.dart';
 import '../models/streak_reward.dart';
@@ -107,8 +108,8 @@ class DiaryController extends ChangeNotifier {
     });
   }
 
-  /// Cria a nota na base de dados (POST /notas) e envia a foto escolhida
-  /// (POST /notas/:id/ficheiros). A marca de vídeo ou áudio fica só nesta sessão.
+  /// Cria a nota na base de dados (POST /notas) e envia a foto e o vídeo ou
+  /// áudio escolhidos (POST /notas/:id/ficheiros).
   Future<Entry> addEntry({
     required String title,
     required String text,
@@ -119,7 +120,7 @@ class DiaryController extends ChangeNotifier {
     double? latitude,
     double? longitude,
     PhotoChoice? photo,
-    AttachmentType? mediaType,
+    MediaFile? media,
   }) async {
     final projectId = projectNamed(project)?.id;
     if (projectId == null) {
@@ -138,30 +139,23 @@ class DiaryController extends ChangeNotifier {
     );
     // A fotografia vai num segundo pedido, já com o id da nota criada.
     if (photo != null) {
-      created = await _api.addEntryPhoto(
+      created = await _api.addEntryFile(
         created.id,
         assetPath: photo.assetPath,
         bytes: photo.bytes,
         extension: photo.extension,
       );
     }
-    final entry = Entry(
-      id: created.id,
-      title: created.title,
-      text: created.text,
-      subject: created.subject,
-      project: created.project,
-      projectId: created.projectId,
-      createdAt: created.createdAt,
-      visibility: created.visibility,
-      location: created.location,
-      latitude: created.latitude,
-      longitude: created.longitude,
-      imagePath: created.imagePath,
-      mediaType: mediaType,
-      mediaLabel: mediaType?.label,
-      tags: created.tags,
-    );
+    // O vídeo ou o áudio também vai num pedido à parte.
+    if (media != null) {
+      created = await _api.addEntryFile(
+        created.id,
+        type: media.apiType,
+        bytes: media.bytes,
+        extension: media.extension,
+      );
+    }
+    final entry = created;
     _entries = [entry, ..._entries];
     notifyListeners();
     return entry;
@@ -185,7 +179,7 @@ class DiaryController extends ChangeNotifier {
     );
     // Uma foto nova substitui a anterior na API.
     if (photo != null) {
-      updated = await _api.addEntryPhoto(
+      updated = await _api.addEntryFile(
         entry.id,
         assetPath: photo.assetPath,
         bytes: photo.bytes,

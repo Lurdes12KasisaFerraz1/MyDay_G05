@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../controllers/diary_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
+import '../models/media_file.dart';
 import '../models/photo_choice.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -12,6 +14,7 @@ import '../utils/messages.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/audio_recorder_sheet.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/new_entry_widgets.dart';
 import '../widgets/photo_picker.dart';
@@ -50,7 +53,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   late EntryVisibility _visibility = widget.entryToEdit?.visibility ?? EntryVisibility.private;
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   bool _isSaving = false;
-  AttachmentType? _media;
+  MediaFile? _media;
   PhotoChoice? _photo;
   ({double latitude, double longitude})? _location;
   bool _isLocating = false;
@@ -95,16 +98,62 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
         await _toggleLocation();
       case AttachmentType.video:
       case AttachmentType.audio:
-        if (_media != type && !widget.settingsController.microphoneEnabled) {
-          await showAlert(
-            context,
-            title: 'Microfone desligado',
-            message: 'Ativa o microfone no Perfil, em Privacidade e permissões, para juntar áudio ou vídeo ao registo.',
-          );
-          return;
-        }
-        setState(() => _media = _media == type ? null : type);
+        await _chooseMedia(type);
     }
+  }
+
+  /// Grava um vídeo (câmara ou galeria) ou um áudio. Cada registo tem um só.
+  Future<void> _chooseMedia(AttachmentType type) async {
+    if (_media?.type == type) {
+      setState(() => _media = null);
+      return;
+    }
+    if (!widget.settingsController.microphoneEnabled) {
+      await showAlert(
+        context,
+        title: 'Microfone desligado',
+        message: 'Ativa o microfone no Perfil, em Privacidade e permissões, para juntar áudio ou vídeo ao registo.',
+      );
+      return;
+    }
+
+    final media = type == AttachmentType.audio ? await showAudioRecorder(context) : await _pickVideo();
+    if (media == null || !mounted) return;
+    if (media.bytes.length > 20 * 1024 * 1024) {
+      await showAlert(context, title: 'Ficheiro grande demais', message: 'O vídeo pode ter no máximo 20 MB.');
+      return;
+    }
+    setState(() => _media = media);
+  }
+
+  Future<MediaFile?> _pickVideo() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.videocam_outlined),
+              title: const Text('Gravar vídeo'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.video_library_outlined),
+              title: const Text('Escolher da galeria'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return null;
+
+    final file = await ImagePicker().pickVideo(source: source, maxDuration: const Duration(seconds: 30));
+    if (file == null) return null;
+    final extension = file.name.toLowerCase().endsWith('.mov') ? 'mov' : 'mp4';
+    return MediaFile(type: AttachmentType.video, bytes: await file.readAsBytes(), extension: extension);
   }
 
   Future<void> _choosePhoto() async {
@@ -184,7 +233,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           latitude: _location?.latitude,
           longitude: _location?.longitude,
           photo: _photo,
-          mediaType: _media,
+          media: _media,
         );
         if (!mounted) return;
         showMessage(context, 'Registo guardado.');
@@ -247,12 +296,16 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         AttachmentButtons(
                           selected: {
                             if (_photo != null) AttachmentType.photo,
-                            if (_media != null) _media!,
+                            if (_media != null) _media!.type,
                             if (_location != null) AttachmentType.location,
                           },
                           loading: _isLocating ? AttachmentType.location : null,
                           onTap: _selectAttachment,
                         ),
+                      if (_media != null) ...[
+                        const SizedBox(height: 12),
+                        MediaPreview(media: _media!, onRemove: () => setState(() => _media = null)),
+                      ],
                       if (_photo != null) ...[
                         const SizedBox(height: 12),
                         PhotoPreview(

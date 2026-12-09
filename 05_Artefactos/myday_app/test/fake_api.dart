@@ -352,7 +352,8 @@ class FakeServer {
       final me = sessao['id'] as int;
       if (segments[2] == 'ficheiros') {
         // Como a API: guarda o caminho da imagem da app ou um ficheiro em uploads/notas/<id>/.
-        nota['foto'] = body!['caminho'] ?? '/uploads/notas/$id/foto.${body['extensao']}';
+        final tipo = body!['tipo'] as String;
+        nota[tipo] = body['caminho'] ?? '/uploads/notas/$id/$tipo.${body['extensao']}';
         return _json(nota, 201);
       }
       if (segments[2] == 'favorito') {

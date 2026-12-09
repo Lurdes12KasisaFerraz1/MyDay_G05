@@ -20,6 +20,7 @@ class Entry {
     this.imagePath,
     this.mediaType,
     this.mediaLabel,
+    this.mediaPath,
     this.tags = const [],
     this.isFavorite = false,
     this.favoritesCount = 0,
@@ -30,6 +31,14 @@ class Entry {
 
   factory Entry.fromJson(Map<String, dynamic> json) {
     final subject = Subject.fromDiscipline(json['disciplina'] as String?);
+    // Um registo pode ter um vídeo ou um áudio guardado na API.
+    final video = json['video'] as String?;
+    final audio = json['audio'] as String?;
+    final mediaType = video != null
+        ? AttachmentType.video
+        : audio != null
+            ? AttachmentType.audio
+            : null;
     final comments = [
       for (final comment in json['comentarios'] as List<dynamic>? ?? const [])
         Comment.fromJson(comment as Map<String, dynamic>),
@@ -48,6 +57,9 @@ class Entry {
       longitude: (json['longitude'] as num?)?.toDouble(),
       // A foto guardada na API; sem foto, a imagem da disciplina.
       imagePath: json['foto'] as String? ?? AppImages.forSubject(subject),
+      mediaType: mediaType,
+      mediaLabel: mediaType?.label,
+      mediaPath: video ?? audio,
       tags: [for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String],
       comments: comments,
       author: json['autor'] == null ? null : User.fromJson(json['autor'] as Map<String, dynamic>),
@@ -73,6 +85,9 @@ class Entry {
   final String? imagePath;
   final AttachmentType? mediaType;
   final String? mediaLabel;
+
+  /// Endereço do vídeo ou do áudio na API (/uploads/notas/...).
+  final String? mediaPath;
   final List<String> tags;
   final List<Comment> comments;
   bool isFavorite;
@@ -84,9 +99,8 @@ class Entry {
 
   bool get hasCoordinates => latitude != null && longitude != null;
 
-  /// Cópia com os dados que só existem na app (anexo de vídeo ou áudio,
-  /// autor e comentários já carregados), para não se perderem quando a
-  /// nota volta da API depois de editada.
+  /// Cópia com os dados que só existem na app (autor e comentários já
+  /// carregados), para não se perderem quando a nota volta da API depois de editada.
   Entry withLocalDataFrom(Entry previous) {
     return Entry(
       id: id,
@@ -101,8 +115,9 @@ class Entry {
       latitude: latitude,
       longitude: longitude,
       imagePath: imagePath,
-      mediaType: previous.mediaType,
-      mediaLabel: previous.mediaLabel,
+      mediaType: mediaType,
+      mediaLabel: mediaLabel,
+      mediaPath: mediaPath,
       tags: tags,
       isFavorite: isFavorite,
       favoritesCount: favoritesCount,

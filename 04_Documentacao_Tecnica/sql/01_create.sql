@@ -1,5 +1,3 @@
--- Criação da base de dados MyDay
-
 create database if not exists myday;
 use myday;
 

@@ -150,7 +150,7 @@ Authorization: Bearer {{login.response.body.token}}
 DELETE http://localhost:3000/notas/{{nova.response.body.id}}
 Authorization: Bearer {{login.response.body.token}}
 
-### ---------- Dados do mockup (03_dados_mockup.sql) ----------
+### ---------- Dados oficiais (02_inserts.sql) ----------
 
 ### Entrar como Lurdes Ferraz
 # @name lurdes

@@ -182,16 +182,16 @@ flutter analyze
 flutter test
 ```
 
-Contas (da base de dados, com a API a correr e os três scripts SQL executados). Todas usam a palavra-passe `myday123`:
+Contas (da base de dados, com a API a correr e os dois scripts SQL executados: `01_create.sql` e `02_inserts.sql`). Todas usam a palavra-passe `myday123`:
 
-| Conta | Email | O que mostra |
+| Perfil | Email | O que se vê |
 | --- | --- | --- |
-| Estudante | lurdesferraz@myday.pt | O mockup: Diário com 12 dias seguidos, 3 projetos (Preparação para o teste de BD, Química – laboratório, Bases de Dados), registos no Mapa, Catarina Lopes em *A seguir*, Mariana e Sofia em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criado por ela), desafio *Dezembro produtivo* (A participar), mensagens |
-| Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina no laboratório* com 5 registos |
-| Estudante | inesfonseca@myday.pt | Publicação *Titulação ácido-base* (aparece no *Descobrir* da Lurdes) |
-| Administradora | carlasebastiao@myday.pt | Painel de administração (o Bruno Tavares aparece bloqueado). O botão *Administradora* do ecrã Entrar preenche este email |
+| Estudante | lurdesferraz@myday.pt | Projeto *Preparação para o teste de BD* com 3 registos, Catarina Lopes em *A seguir*, Mariana, Miguel e Sofia em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criados por ela), desafio *Dezembro produtivo* (A participar), mensagens com o Rodrigo |
+| Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina no laboratório* com 5 registos e grupo *Laboratório de Química Orgânica* |
+| Estudante | ritaalmeida@myday.pt | Projeto *Observação de células ao microscópio* (só amigos) |
+| Administradora | carlasebastiao@myday.pt | Painel de administração. O botão *Administradora* do ecrã Entrar preenche este email |
+| Administrador | cristianoz@myday.pt | Painel de administração |
 
-- **Convidado:** em *Explorar como convidado* (Boas-vindas) ou no botão *Convidado* (Entrar). Abre o separador *Explorar*, com a faixa *Estás como convidado*. Diário, Projetos, Perfil e o botão + pedem para criar conta.
 - **Administrador:** não tem diário, projetos nem dias seguidos — só gere a app. Ao entrar vai diretamente para o painel com os totais da base de dados, as contas bloqueadas (*Desbloquear*), os desafios com o número de participantes (*Novo* para lançar um desafio), todas as contas com pesquisa (*Bloquear* / *Desbloquear*) e as publicações recentes (*Remover* para moderar). No topo tem a Língua e *Terminar sessão*.
 - **Língua:** no Perfil (*Língua*) ou no globo das Boas-vindas. A escolha fica guardada, mas por agora a app só está traduzida em português de Portugal.
 

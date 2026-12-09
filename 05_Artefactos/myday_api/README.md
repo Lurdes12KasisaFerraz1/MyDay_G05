@@ -14,11 +14,11 @@ src/
 └── middleware/        erros.js (respostas de erro) e autenticacao.js (token da sessão)
 ```
 
-Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create.sql`, `02_inserts.sql` e `03_dados_mockup.sql` (os dados que aparecem no mockup final: projetos e registos do Diogo, a publicação da Inês, mensagens, seguidores e o desafio da semana).
+Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create.sql` (tabelas e chaves estrangeiras) e `02_inserts.sql` (os dados oficiais: 15 utilizadores, 2 administradores, projetos, notas, grupos, mensagens e desafios).
 
 ## Como correr
 
-1. **Base de dados.** No MySQL Workbench, abre e executa `01_create.sql`, depois `02_inserts.sql` e por fim `03_dados_mockup.sql`. As datas do `03` são relativas ao dia em que o executas (o Diário mostra "Hoje"): para atualizar, volta a executar os três.
+1. **Base de dados.** No MySQL Workbench, abre e executa `01_create.sql` e depois `02_inserts.sql`. Para voltar aos dados iniciais, corre `drop database myday;` e volta a executar os dois.
 2. **Instalar as dependências**, só na primeira vez:
    ```
    cd 05_Artefactos/myday_api
@@ -48,7 +48,7 @@ Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create
 - **Comentários:** na base de dados um comentário pertence a uma partilha (`com_par_id`). Quem comenta um registo sem ter partilha nesse projeto recebe uma partilha "ver" automaticamente.
 - **Fotos:** `uti_foto` guarda o caminho (`uploads/fotos/diogomartins.jpg`). A API serve a pasta `uploads/` e só devolve o endereço se o ficheiro existir; sem ficheiro, a app mostra as iniciais.
 
-Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `lurdesferraz@myday.pt` (estudante) e `carlasebastiao@myday.pt` (administradora). Os papéis e os dados do mockup ficam assim depois de correr o `03_dados_mockup.sql`.
+Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `lurdesferraz@myday.pt` (estudante) e `carlasebastiao@myday.pt` (administradora). Os administradores são a Carla Sebastião e o Cristiano Zanzala (`cristianoz@myday.pt`).
 
 ## Rotas
 

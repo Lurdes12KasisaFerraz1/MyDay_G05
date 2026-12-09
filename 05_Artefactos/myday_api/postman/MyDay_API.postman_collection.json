@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "f13c6817-3df8-4497-8173-ff4f6997f867",
+    "_postman_id": "582a004f-f634-4faf-a44e-9a4b5d63768e",
     "name": "MyDay API",
-    "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os três scripts SQL executados (01_create, 02_inserts, 03_dados_mockup) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
+    "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os dois scripts SQL executados (01_create e 02_inserts) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -1928,19 +1928,19 @@
           ]
         },
         {
-          "name": "Desbloquear a conta 6 (Bruno Tavares)",
+          "name": "Bloquear a conta 6 (Bruno Tavares)",
           "request": {
             "method": "PATCH",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/utilizadores/6/desbloquear",
+              "raw": "{{baseUrl}}/utilizadores/6/bloquear",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "utilizadores",
                 "6",
-                "desbloquear"
+                "bloquear"
               ]
             },
             "auth": {
@@ -1967,19 +1967,19 @@
           ]
         },
         {
-          "name": "Bloquear a conta 6 (Bruno Tavares)",
+          "name": "Desbloquear a conta 6 (Bruno Tavares)",
           "request": {
             "method": "PATCH",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/utilizadores/6/bloquear",
+              "raw": "{{baseUrl}}/utilizadores/6/desbloquear",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "utilizadores",
                 "6",
-                "bloquear"
+                "desbloquear"
               ]
             },
             "auth": {
@@ -2136,7 +2136,7 @@
           ]
         }
       ],
-      "description": "Usa {{tokenAdmin}}. A conta 6 é primeiro desbloqueada e depois bloqueada, para ficar como no mockup."
+      "description": "Usa {{tokenAdmin}}. A conta 6 é bloqueada e logo desbloqueada, para os dados ficarem como estavam."
     }
   ]
 }

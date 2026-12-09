@@ -3,10 +3,13 @@ const { podeVerProjeto } = require('../utils/visibilidade');
 
 // A disciplina vem de uma subconsulta porque prj_dis_id pode ser nulo:
 // assim os projetos sem disciplina também aparecem.
+// A capa é o ficheiro mais recente do projeto com fic_tipo = 'capa'.
 const CAMPOS = `
   prj_id, prj_name, prj_descricao, prj_visibilidade, prj_dt_criacao, prj_dis_id, prj_uti_id,
   uti_name as dono,
-  (select dis_nome from disciplina where dis_id = prj_dis_id) as disciplina`;
+  (select dis_nome from disciplina where dis_id = prj_dis_id) as disciplina,
+  (select fic_caminho from ficheiro where fic_prj_id = prj_id and fic_tipo = 'capa'
+    order by fic_id desc limit 1) as capa`;
 
 // Projetos que "quem" pode ver (os seus, os públicos, os "só amigos" de quem
 // segue e os partilhados com ele).
@@ -46,7 +49,20 @@ async function criar(projeto) {
      values (?, ?, ?, ?, ?, now())`,
     [projeto.nome, projeto.donoId, projeto.disciplinaId, projeto.descricao, projeto.visibilidade],
   );
+  if (projeto.capa) {
+    await guardarCapa(result.insertId, projeto.capa);
+  }
   return obter(result.insertId);
+}
+
+// A capa escolhida na app fica na tabela ficheiro, com fic_tipo = 'capa'
+// (é uma imagem da app, por isso o tamanho fica 0).
+async function guardarCapa(projetoId, caminho) {
+  await db.query(
+    `insert into ficheiro (fic_prj_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio)
+     values (?, 'capa', ?, 0, now())`,
+    [projetoId, caminho],
+  );
 }
 
 module.exports = { listar, obter, existe, nomeExiste, criar };

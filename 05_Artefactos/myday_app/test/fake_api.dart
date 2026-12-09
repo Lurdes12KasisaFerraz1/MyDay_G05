@@ -221,6 +221,12 @@ class FakeServer {
       u['tentativas'] = 0;
       return _json({'token': 'token-${u['id']}', 'utilizador': _publico(u)});
     }
+    if (path == '/auth/eu' && request.method == 'DELETE') {
+      if (sessao == null) return _json({'erro': 'Sessão em falta.'}, 401);
+      if (sessao['admin'] == true) return _json({'erro': 'Uma conta de administrador não pode ser apagada na app.'}, 403);
+      utilizadores.removeWhere((x) => x['id'] == sessao['id']);
+      return http.Response('', 204);
+    }
     if (path == '/auth/registo') {
       final email = (body!['email'] as String).toLowerCase();
       if (utilizadores.any((x) => x['email'] == email)) {
@@ -447,6 +453,7 @@ class FakeServer {
         'visibilidade': body['visibilidade'],
         'disciplina': disciplina?['nome'],
         'donoId': sessao?['id'],
+        'capa': body['capa'],
       };
       _projetos.add(projeto);
       return _json(projeto, 201);

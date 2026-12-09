@@ -149,25 +149,13 @@ class ProjectController extends ChangeNotifier {
       throw const AppException('Já tens um projeto com este nome.', title: 'Projeto repetido');
     }
 
-    final created = await _api.createProject(
+    final project = await _api.createProject(
       name: cleanName,
       description: description.trim(),
       visibility: visibility,
       disciplineId: discipline?.id,
+      coverImage: coverImage,
     );
-    // A capa escolhida ainda não vai para o servidor: fica só na app.
-    final project = coverImage == null
-        ? created
-        : Project(
-            id: created.id,
-            ownerId: created.ownerId,
-            name: created.name,
-            coverImage: coverImage,
-            visibility: created.visibility,
-            subject: created.subject,
-            disciplineName: created.disciplineName,
-            description: created.description,
-          );
     _projects = [project, ..._projects];
     notifyListeners();
     return project;

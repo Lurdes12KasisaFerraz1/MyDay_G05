@@ -60,6 +60,7 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | POST | `/auth/login` | Entra (`email`, `password`); devolve `token` e `utilizador` | 200, 400, 401, 423 |
 | POST | `/auth/registo` | Cria conta (`nome`, `email`, `password` com 8+ caracteres, `curso` e `instituicao` opcionais) | 201, 400, 409 |
 | GET | `/auth/eu` 🔒 | Dados de quem tem a sessão | 200, 401 |
+| DELETE | `/auth/eu` 🔒 | Apaga a conta de quem tem a sessão e todos os dados dela (projetos, notas, grupos criados, mensagens, seguidores…), numa transação. Os administradores não podem apagar a conta | 204, 401, 403 |
 | GET | `/utilizadores` 🔒 | Lista das contas com `bloqueado` (só administradores) | 200, 401, 403 |
 | PATCH | `/utilizadores/:id/desbloquear` 🔒 | Põe `uti_tentativas` a 0 (só administradores) | 204, 403, 404 |
 | PATCH | `/utilizadores/:id/bloquear` 🔒 | Bloqueia a conta (`uti_tentativas` = 3); um administrador não pode ser bloqueado | 204, 400, 403, 404 |
@@ -84,8 +85,8 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | POST | `/auth/recuperar` | Pede o código para mudar a palavra-passe (em modo demonstração vem em `codigoDemo`) | 200, 404 |
 | POST | `/auth/recuperar/confirmar` | Muda a palavra-passe (`email`, `codigo`, `password`) e desbloqueia a conta | 204, 400 |
 | GET | `/uploads/fotos/:ficheiro` | Fotos dos utilizadores | 200, 404 |
-| GET | `/projetos` | Lista os projetos que podes ver, com dono e disciplina | 200 |
-| POST | `/projetos` 🔒 | Cria um projeto de quem tem a sessão (`nome`, `descricao`, `visibilidade`, `disciplinaId` opcional) | 201, 400, 401 |
+| GET | `/projetos` | Lista os projetos que podes ver, com dono, disciplina e `capa` | 200 |
+| POST | `/projetos` 🔒 | Cria um projeto de quem tem a sessão (`nome`, `descricao`, `visibilidade`, `disciplinaId` e `capa` opcionais). A capa é uma imagem da app (`assets/images/...`) e fica na tabela `ficheiro` com `fic_tipo = 'capa'` | 201, 400, 401 |
 | GET | `/disciplinas` | Lista as disciplinas (para escolher ao criar um projeto) | 200 |
 | GET | `/notas` | Lista as notas que podes ver, com autor, favoritos e número de comentários (`?projeto=2` filtra por projeto) | 200 |
 | GET | `/notas/:id` | Uma nota, com tags e comentários (404 se não a podes ver) | 200, 404 |
@@ -113,7 +114,7 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 
 ## Testar no Postman
 
-A coleção `postman/MyDay_API.postman_collection.json` tem 56 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+A coleção `postman/MyDay_API.postman_collection.json` tem 60 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
 
 1. No Postman: **Import** → escolher o ficheiro.
 2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.

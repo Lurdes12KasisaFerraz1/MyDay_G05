@@ -60,7 +60,53 @@ async function criar(u) {
   return obter(result.insertId);
 }
 
+// Apaga a conta e tudo o que depende dela. As chaves estrangeiras são
+// ON DELETE NO ACTION, por isso apaga-se primeiro o que aponta para a conta,
+// numa transação: ou sai tudo, ou não sai nada.
+async function apagar(id) {
+  const ligacao = await db.getConnection();
+  const passos = [
+    // 1. O que está dentro dos projetos do utilizador.
+    ['delete from nota_tag where ntg_nta_id in (select nta_id from nota, projeto where nta_prj_id = prj_id and prj_uti_id = ?)', 1],
+    ['delete from favorito where fav_nta_id in (select nta_id from nota, projeto where nta_prj_id = prj_id and prj_uti_id = ?)', 1],
+    ['delete from comentario where com_nta_id in (select nta_id from nota, projeto where nta_prj_id = prj_id and prj_uti_id = ?)', 1],
+    // 2. Comentários feitos através de partilhas que vão desaparecer.
+    ['delete from comentario where com_par_id in (select par_id from partilha, projeto where par_prj_id = prj_id and prj_uti_id = ?)', 1],
+    ['delete from comentario where com_par_id in (select par_id from partilha where par_uti_id = ?)', 1],
+    // 3. Os projetos e o que lhes pertence.
+    ['delete from nota where nta_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 1],
+    ['delete from ficheiro where fic_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 1],
+    ['delete from partilha where par_uti_id = ? or par_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 2],
+    ['delete from projeto where prj_uti_id = ?', 1],
+    // 4. Relações com outras pessoas.
+    ['delete from favorito where fav_uti_id = ?', 1],
+    ['delete from seguidor where seg_seguidor_id = ? or seg_seguido_id = ?', 2],
+    ['delete from mensagem where msg_remetente_id = ? or msg_destinatario_id = ?', 2],
+    ['delete from utilizador_desafio where ude_uti_id = ?', 1],
+    ['delete from utilizador_disciplina where udi_uti_id = ?', 1],
+    // 5. Grupos: os lembretes e membros dos grupos que criou, depois os grupos.
+    ['delete from lembrete where lem_uti_id = ? or lem_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 2],
+    ['delete from utilizador_grupo where ugr_uti_id = ? or ugr_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 2],
+    ['delete from grupo where gru_criador_id = ?', 1],
+    // 6. Por fim, a conta.
+    ['delete from utilizador where uti_id = ?', 1],
+  ];
+  try {
+    await ligacao.beginTransaction();
+    for (const [sql, vezes] of passos) {
+      await ligacao.query(sql, Array(vezes).fill(id));
+    }
+    await ligacao.commit();
+  } catch (error) {
+    await ligacao.rollback();
+    throw error;
+  } finally {
+    ligacao.release();
+  }
+}
+
 module.exports = {
+  apagar,
   existe,
   obter,
   listar,

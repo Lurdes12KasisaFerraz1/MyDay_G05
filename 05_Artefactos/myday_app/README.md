@@ -71,7 +71,7 @@ Estados da interface: **a carregar** (indicador), **vazio** (mensagem e botão p
 
 Endereço da API: `http://localhost:3000` no browser e no Windows, `http://10.0.2.2:3000` no emulador Android. Para outro endereço (por exemplo um telemóvel real na mesma rede): `flutter run --dart-define=API_URL=http://192.168.1.50:3000`.
 
-Ainda ficam só na app (não vão para a base de dados): a fotografia e o anexo (áudio, vídeo) de cada registo e a capa escolhida do projeto — a tabela `ficheiro` liga os ficheiros ao projeto e não ao registo. Os códigos (2.º fator e recuperação) aparecem no ecrã em modo demonstração, porque ainda não há envio de emails.
+Ainda ficam só na app (não vão para a base de dados): a fotografia e o anexo (áudio, vídeo) de cada registo — a tabela `ficheiro` liga os ficheiros ao projeto e não ao registo. A capa escolhida do projeto já é guardada (tabela `ficheiro`, com `fic_tipo = 'capa'`). Os códigos (2.º fator e recuperação) aparecem no ecrã em modo demonstração, porque ainda não há envio de emails.
 
 ## Registos
 
@@ -80,7 +80,8 @@ Ainda ficam só na app (não vão para a base de dados): a fotografia e o anexo 
 - **Detalhe do projeto:** toca num projeto (ou no chip do projeto num registo) para ver a descrição, os números, as disciplinas e os registos, e criar um registo já associado a esse projeto.
 - **Mapa:** em Diário → *Mapa*, ou *Ver no mapa* num registo. Mostra os registos com posição GPS sobre o OpenStreetMap; tocar num marcador mostra o registo.
 - **Calendário com recompensas:** em Diário → *Calendário*, ou no cartão dos dias seguidos. Mostra o mês com os dias com registo, a sequência atual e a melhor, a barra de progresso até à próxima recompensa e as medalhas (3, 7, 14, 30, 60 e 100 dias seguidos). Tocar num dia mostra os registos desse dia.
-- **Novo projeto:** em Projetos → *Novo*: nome (obrigatório, até 40 caracteres e sem repetir), descrição, disciplina, visibilidade e capa escolhida por categoria. Ao criar abre o detalhe do projeto, onde *Novo registo neste projeto* adiciona registos. O número de registos e a última atividade de cada projeto são calculados a partir dos registos, e um registo novo herda a disciplina do projeto.
+- **Apagar conta:** no Perfil, *Apagar conta* pede confirmação e apaga a conta na base de dados com todos os dados dela (`DELETE /auth/eu`). A conta de administrador não pode ser apagada.
+- **Novo projeto:** em Projetos → *Novo*: nome (obrigatório, até 40 caracteres e sem repetir), descrição, disciplina, visibilidade e capa escolhida por categoria (guardada na base de dados). Ao criar abre o detalhe do projeto, onde *Novo registo neste projeto* adiciona registos. O número de registos e a última atividade de cada projeto são calculados a partir dos registos, e um registo novo herda a disciplina do projeto.
 - **Pesquisa:** lupa no Diário. Procura em registos (título, texto, tags, projeto, disciplina), projetos, grupos e pessoas, sem ligar a maiúsculas nem acentos.
 - **Notificações:** sino no Diário, com ponto azul quando há notificações por ler. Mostra mensagens por ler, comentários nos registos, lembretes dos grupos, o desafio da semana e a sequência de dias. Tocar abre o ecrã certo; *Marcar todas como lidas* limpa o ponto.
 - **Grupos de estudo:** em Projetos → *Ver todos* (os meus grupos e outros grupos) ou tocando num grupo. O detalhe mostra a descrição, o dono, os números, o lembrete do grupo (só o dono o liga/desliga) e os membros com o papel *Dono* ou *Membro*; dá para entrar ou sair do grupo e enviar mensagem a qualquer membro.

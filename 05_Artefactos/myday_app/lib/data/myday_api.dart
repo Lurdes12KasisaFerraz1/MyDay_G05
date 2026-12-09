@@ -67,6 +67,11 @@ class MyDayApi {
     return AuthSession.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Apaga a conta de quem tem a sessão e todos os dados dela.
+  Future<void> deleteAccount() async {
+    await _send(() => _client.delete(_uri('/auth/eu'), headers: _headers));
+  }
+
   /// Todas as contas, com o estado de bloqueio (só para administradores).
   Future<List<User>> fetchUsers() async {
     final data = await _send(() => _client.get(_uri('/utilizadores'), headers: _headers)) as List<dynamic>;
@@ -186,12 +191,14 @@ class MyDayApi {
     required String description,
     required EntryVisibility visibility,
     int? disciplineId,
+    String? coverImage,
   }) async {
     final body = jsonEncode({
       'nome': name,
       'descricao': description,
       'visibilidade': visibility.apiValue,
       'disciplinaId': disciplineId,
+      'capa': coverImage,
     });
     final data = await _send(() => _client.post(_uri('/projetos'), headers: _jsonHeaders, body: body));
     return Project.fromJson(data as Map<String, dynamic>);

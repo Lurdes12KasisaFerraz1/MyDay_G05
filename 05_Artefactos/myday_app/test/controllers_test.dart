@@ -586,6 +586,31 @@ void main() {
       expect(diary.canEdit(entry), isTrue);
     });
 
+    test('apagar a conta remove-a da base de dados e termina a sessão', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+
+      await auth.deleteAccount();
+
+      expect(auth.currentUser, isNull);
+      expect(server.utilizadores.any((u) => u['id'] == 8), isFalse);
+    });
+
+    test('a capa escolhida fica guardada e volta da API', () async {
+      final (projects, _) = await _loaded(FakeServer());
+
+      await projects.createProject(
+        name: 'Projeto com capa',
+        description: '',
+        visibility: EntryVisibility.private,
+        coverImage: AppImages.derivatives,
+      );
+      await projects.load();
+
+      final project = projects.allProjects.firstWhere((p) => p.name == 'Projeto com capa');
+      expect(project.coverImage, AppImages.derivatives);
+    });
+
     test('criar um projeto e adicionar-lhe registos', () async {
       final (projects, diary) = await _loaded(FakeServer());
 

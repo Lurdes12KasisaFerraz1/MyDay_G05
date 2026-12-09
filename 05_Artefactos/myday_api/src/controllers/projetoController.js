@@ -15,6 +15,7 @@ function paraJson(linha) {
     dono: linha.dono,
     disciplinaId: linha.prj_dis_id,
     disciplina: linha.disciplina,
+    capa: linha.capa ?? null,
   };
 }
 
@@ -52,12 +53,22 @@ async function criar(req, res, next) {
       }
     }
 
+    // A capa é opcional: o caminho de uma das imagens da app (assets/images/...).
+    let capa = null;
+    if (body.capa != null) {
+      if (typeof body.capa !== 'string' || !body.capa.startsWith('assets/images/') || body.capa.length > 500) {
+        throw new ErroApi(400, 'A capa tem de ser uma das imagens da app.');
+      }
+      capa = body.capa;
+    }
+
     const projeto = await projetoModel.criar({
       nome,
       donoId,
       disciplinaId,
       visibilidade,
       descricao: typeof body.descricao === 'string' ? body.descricao.trim() : '',
+      capa,
     });
     res.status(201).json(paraJson(projeto));
   } catch (error) {

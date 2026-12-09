@@ -109,6 +109,20 @@ async function eu(req, res, next) {
   }
 }
 
+// Apaga a conta de quem tem a sessão e todos os dados dela. Um administrador
+// não pode apagar a conta, porque os desafios ficam ligados a ele (tabela admin).
+async function apagarConta(req, res, next) {
+  try {
+    if (req.utilizador.admin) {
+      throw new ErroApi(403, 'Uma conta de administrador não pode ser apagada na app.');
+    }
+    await utilizadorModel.apagar(req.utilizador.id);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
 // ---------- Recuperar a palavra-passe ----------
 // Ainda não há envio de emails: o código fica em memória 10 minutos e, em
 // modo demonstração, vai na resposta para a app o mostrar (como no 2.º fator).
@@ -149,6 +163,7 @@ async function confirmarRecuperacao(req, res, next) {
 }
 
 module.exports = {
+  apagarConta,
   login,
   registo,
   eu,

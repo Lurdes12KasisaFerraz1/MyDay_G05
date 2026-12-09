@@ -133,6 +133,12 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Apaga a conta na base de dados e termina a sessão.
+  Future<void> deleteAccount() async {
+    await _api.deleteAccount();
+    logout();
+  }
+
   void logout() {
     _api.token = null;
     _currentUser = null;

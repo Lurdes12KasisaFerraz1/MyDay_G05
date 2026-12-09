@@ -5,6 +5,7 @@ import '../controllers/diary_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../widgets/gradient_button.dart';
@@ -39,7 +40,9 @@ class ProfileScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const Text('Apagar conta?'),
-        content: const Text('Os teus registos e projetos deixam de estar disponíveis.'),
+        content: const Text(
+          'A conta é apagada de vez, com os teus registos, projetos, grupos, mensagens e seguidores.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -52,8 +55,14 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed == true && context.mounted) {
-      _logout(context);
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await authController.deleteAccount();
+      if (!context.mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.welcome, (_) => false);
+      showMessage(context, 'A tua conta foi apagada.');
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
     }
   }
 

@@ -32,12 +32,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
   void _save() {
     widget.settingsController.setLanguage(_selected);
-    showMessage(
-      context,
-      _selected.isTranslated
-          ? 'Língua alterada para ${_selected.portugueseName}.'
-          : 'Guardámos a tua escolha. A tradução para ${_selected.portugueseName} ainda está a ser feita.',
-    );
+    showMessage(context, 'Língua alterada para ${_selected.portugueseName}.');
     Navigator.pop(context);
   }
 
@@ -87,10 +82,11 @@ class _LanguageScreenState extends State<LanguageScreen> {
                         children: [
                           for (final (index, language) in languages.indexed) ...[
                             if (index > 0) const Divider(height: 1, color: AppColors.glassBorder),
+                            // As línguas ainda sem tradução aparecem, mas não se escolhem.
                             _LanguageOption(
                               language: language,
                               isSelected: language == _selected,
-                              onTap: () => setState(() => _selected = language),
+                              onTap: language.isTranslated ? () => setState(() => _selected = language) : null,
                             ),
                           ],
                         ],
@@ -128,48 +124,57 @@ class _LanguageOption extends StatelessWidget {
 
   final AppLanguage language;
   final bool isSelected;
-  final VoidCallback onTap;
+
+  /// null quando a língua ainda não está traduzida.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       selected: isSelected,
       button: true,
-      child: Material(
-        color: isSelected ? const Color(0x263A93FF) : Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 19,
-                  backgroundColor: isSelected ? AppColors.primary : AppColors.glass,
-                  child: Text(
-                    language.code,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
+      enabled: onTap != null,
+      child: Opacity(
+        opacity: onTap == null ? 0.45 : 1,
+        child: Material(
+          color: isSelected ? const Color(0x263A93FF) : Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 19,
+                    backgroundColor: isSelected ? AppColors.primary : AppColors.glass,
+                    child: Text(
+                      language.code,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        language.nativeName,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
-                      ),
-                      Text(language.portugueseName, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
-                    ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          language.nativeName,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                        ),
+                        Text(
+                          language.isTranslated ? language.portugueseName : '${language.portugueseName} · Em breve',
+                          style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Icon(
-                  isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                  size: 26,
-                  color: isSelected ? AppColors.primaryLight : AppColors.textSubtle,
-                ),
-              ],
+                  Icon(
+                    isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                    size: 26,
+                    color: isSelected ? AppColors.primaryLight : AppColors.textSubtle,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

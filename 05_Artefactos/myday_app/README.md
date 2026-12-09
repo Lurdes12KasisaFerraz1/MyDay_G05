@@ -227,7 +227,7 @@ Contas (da base de dados, com a API a correr e os dois scripts SQL executados: `
 | Administrador | cristianoz@myday.pt | Painel de administração |
 
 - **Administrador:** não tem diário, projetos nem dias seguidos — só gere a app. Ao entrar vai diretamente para o painel com os totais da base de dados, as contas bloqueadas (*Desbloquear*), os desafios com o número de participantes (*Novo* para lançar um desafio), todas as contas com pesquisa (*Bloquear* / *Desbloquear*) e as publicações recentes (*Remover* para moderar). No topo tem a Língua e *Terminar sessão*.
-- **Língua:** no Perfil (*Língua*) ou no globo das Boas-vindas. A escolha fica guardada, mas por agora a app só está traduzida em português de Portugal.
+- **Língua:** no Perfil (*Língua*) ou no globo das Boas-vindas. Por agora a app só está traduzida em português de Portugal; as outras línguas aparecem como *Em breve* e não se podem escolher.
 
 Tudo o que se faz na app fica na base de dados: registos, projetos, comentários, favoritos, grupos, mensagens, seguidores e inscrições nos desafios.
 

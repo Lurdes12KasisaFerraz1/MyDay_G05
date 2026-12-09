@@ -913,7 +913,8 @@ void main() {
       expect(reopened.microphoneEnabled, isTrue);
       expect(reopened.remindersEnabled, isFalse);
       expect(reopened.locationEnabled, isTrue);
-      expect(reopened.language, AppLanguage.en);
+      // O inglês ainda não está traduzido, por isso a app fica em português.
+      expect(reopened.language, AppLanguage.ptPT);
     });
   });
 

@@ -42,7 +42,11 @@ class SettingsController extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final code = prefs.getString(_languageKey);
-      _language = AppLanguage.values.firstWhere((l) => l.code == code, orElse: () => AppLanguage.ptPT);
+      // Só as línguas já traduzidas; uma escolha antiga de outra volta ao português.
+      _language = AppLanguage.values.firstWhere(
+        (l) => l.code == code && l.isTranslated,
+        orElse: () => AppLanguage.ptPT,
+      );
       _locationEnabled = prefs.getBool(_locationKey) ?? true;
       _microphoneEnabled = prefs.getBool(_microphoneKey) ?? false;
       _remindersEnabled = prefs.getBool(_remindersKey) ?? true;

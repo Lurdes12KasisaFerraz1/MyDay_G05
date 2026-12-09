@@ -46,6 +46,7 @@ Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create
 - **Permissões:** criar projetos e criar, editar ou apagar notas exige sessão; as notas só podem ser alteradas pelo dono do projeto (ou por um administrador), senão a resposta é 403.
 - **Quem vê o quê:** sem sessão (convidado) só se veem notas e projetos públicos. Com sessão vêem-se os próprios, os públicos, os "só amigos" de quem se segue e os projetos partilhados contigo (tabela `partilha`). O administrador vê tudo.
 - **Comentários:** na base de dados um comentário pertence a uma partilha (`com_par_id`). Quem comenta um registo sem ter partilha nesse projeto recebe uma partilha "ver" automaticamente.
+- **Mensagens de grupo:** a tabela `mensagem` tem a coluna `msg_gru_id`. Uma mensagem privada tem `msg_destinatario_id`; uma mensagem de grupo tem `msg_gru_id` e fica sem destinatário.
 - **Ficheiros dos registos:** a tabela `ficheiro` tem a coluna `fic_nta_id`, que liga cada foto à nota (e `fic_prj_id` ao projeto). Os ficheiros enviados ficam em `uploads/notas/<id>/` (fora do Git) e saem do disco quando a nota ou a conta é apagada.
 - **Fotos:** `uti_foto` guarda o caminho (`uploads/fotos/diogomartins.jpg`). A API serve a pasta `uploads/` e só devolve o endereço se o ficheiro existir; sem ficheiro, a app mostra as iniciais.
 
@@ -77,6 +78,8 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | GET | `/grupos` 🔒 | Grupos com membros, lembrete e número de projetos partilhados entre membros | 200, 401 |
 | POST / DELETE | `/grupos/:id/membros` 🔒 | Entrar / sair do grupo (o dono não sai) | 200, 400, 401, 404 |
 | PATCH | `/grupos/:id/lembrete` 🔒 | Liga ou desliga o lembrete (`ativo`), só membros | 200, 403 |
+| GET | `/grupos/:id/mensagens` 🔒 | Conversa do grupo, com o autor de cada mensagem (só membros) | 200, 403, 404 |
+| POST | `/grupos/:id/mensagens` 🔒 | Escreve na conversa do grupo (`texto`); devolve a conversa | 201, 400, 403, 404 |
 | GET | `/mensagens` 🔒 | Mensagens de quem tem a sessão, com o contacto | 200, 401 |
 | POST | `/mensagens` 🔒 | Envia (`destinatarioId`, `texto`) | 201, 400, 401 |
 | PATCH | `/mensagens/lidas/:contactoId` 🔒 | Marca como lidas as mensagens recebidas desse contacto | 204, 401 |
@@ -116,7 +119,7 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 
 ## Testar no Postman
 
-A coleção `postman/MyDay_API.postman_collection.json` tem 60 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+A coleção `postman/MyDay_API.postman_collection.json` tem 62 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
 
 1. No Postman: **Import** → escolher o ficheiro.
 2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.

@@ -1,7 +1,8 @@
 const db = require('../config/db');
 
-// Mensagens em que o utilizador é remetente ou destinatário, com os dados da
-// outra pessoa ("contacto").
+// Mensagens privadas em que o utilizador é remetente ou destinatário, com os
+// dados da outra pessoa ("contacto"). As mensagens de grupo não têm
+// destinatário, por isso não entram aqui.
 async function doUtilizador(id) {
   const [rows] = await db.query(
     `select msg_id, msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_envio, msg_dt_leitura,

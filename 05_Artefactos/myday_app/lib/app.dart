@@ -19,6 +19,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/entry_detail_screen.dart';
 import 'screens/forgot_password_screen.dart';
+import 'screens/group_chat_screen.dart';
 import 'screens/group_detail_screen.dart';
 import 'screens/groups_screen.dart';
 import 'screens/language_screen.dart';
@@ -152,6 +153,11 @@ class _MyDayAppState extends State<MyDayApp> {
       AppRoutes.groupDetail => GroupDetailScreen(
           group: settings.arguments! as StudyGroup,
           projectController: _projectController,
+          authController: _authController,
+        ),
+      AppRoutes.groupChat => GroupChatScreen(
+          group: settings.arguments! as StudyGroup,
+          messageController: _messageController,
           authController: _authController,
         ),
       AppRoutes.newProject => NewProjectScreen(projectController: _projectController),

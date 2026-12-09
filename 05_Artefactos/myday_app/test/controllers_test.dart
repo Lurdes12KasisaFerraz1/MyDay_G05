@@ -378,6 +378,23 @@ void main() {
       expect(conversation.last.text, 'Tenho, envio-te já!');
     });
 
+    test('os membros conversam no grupo e quem não é membro não entra', () async {
+      final (messages, server) = await diogo();
+
+      // O Diogo (id 8) é membro do grupo 2.
+      await messages.sendToGroup(2, '  Amanhã estudamos às 18h?  ');
+      expect(messages.groupMessages(2).single.text, 'Amanhã estudamos às 18h?');
+      expect(messages.groupMessages(2).single.author.name, 'Diogo Martins');
+
+      // O Rodrigo (id 3) também é membro e vê a mensagem do Diogo.
+      final rodrigo = MessageController(server.api, await _loggedIn(server));
+      await rodrigo.loadGroupMessages(2);
+      expect(rodrigo.groupMessages(2).length, 1);
+
+      // Ninguém do grupo 1 é o Rodrigo: a API recusa.
+      await expectLater(rodrigo.loadGroupMessages(1), throwsA(isA<AppException>()));
+    });
+
     test('as mensagens novas aparecem sem sair da app', () async {
       final (messages, server) = await diogo();
       final before = messages.unreadCount;

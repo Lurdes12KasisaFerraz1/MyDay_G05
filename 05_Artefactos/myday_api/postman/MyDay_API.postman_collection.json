@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "09a097bd-e027-4ba0-8c3d-ab43cf16c83a",
+    "_postman_id": "066e40ef-c7a6-4fc8-9611-baa6a659993c",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os dois scripts SQL executados (01_create e 02_inserts) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -1832,6 +1832,79 @@
                   "language": "json"
                 }
               }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Escrever na conversa do grupo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/grupos/{{grupoId}}/mensagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grupos",
+                "{{grupoId}}",
+                "mensagens"
+              ]
+            },
+            "description": "Só os membros do grupo leem e escrevem na conversa (403 para quem não é membro).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Mensagem para o grupo, enviada no Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver a conversa do grupo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grupos/{{grupoId}}/mensagens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grupos",
+                "{{grupoId}}",
+                "mensagens"
+              ]
             }
           },
           "event": [

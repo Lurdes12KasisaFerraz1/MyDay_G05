@@ -118,6 +118,15 @@ class GroupDetailScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   _GroupStats(group: group),
                   const SizedBox(height: 18),
+                  // Só os membros veem e escrevem na conversa do grupo.
+                  if (isMember) ...[
+                    GradientButton(
+                      label: 'Conversa do grupo',
+                      icon: Icons.forum_rounded,
+                      onPressed: () => Navigator.pushNamed(context, AppRoutes.groupChat, arguments: group),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   if (!isMember)
                     GradientButton(
                       label: 'Entrar no grupo',

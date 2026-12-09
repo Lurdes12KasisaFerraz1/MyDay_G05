@@ -10,6 +10,7 @@ import '../models/comment.dart';
 import '../models/discipline.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
+import '../models/group_message.dart';
 import '../models/message.dart';
 import '../models/post.dart';
 import '../models/project.dart';
@@ -305,6 +306,21 @@ class MyDayApi {
   Future<List<Message>> fetchMessages() async {
     final data = await _send(() => _client.get(_uri('/mensagens'), headers: _headers)) as List<dynamic>;
     return data.map((json) => Message.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// Conversa de um grupo (só para os membros).
+  Future<List<GroupMessage>> fetchGroupMessages(int groupId) async {
+    final data = await _send(() => _client.get(_uri('/grupos/$groupId/mensagens'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => GroupMessage.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
+  /// Escreve na conversa do grupo e devolve a conversa já com a mensagem nova.
+  Future<List<GroupMessage>> sendGroupMessage(int groupId, String text) async {
+    final body = jsonEncode({'texto': text});
+    final data = await _send(
+      () => _client.post(_uri('/grupos/$groupId/mensagens'), headers: _jsonHeaders, body: body),
+    ) as List<dynamic>;
+    return data.map((json) => GroupMessage.fromJson(json as Map<String, dynamic>)).toList();
   }
 
   /// Envia e devolve todas as mensagens do utilizador, já com a nova.

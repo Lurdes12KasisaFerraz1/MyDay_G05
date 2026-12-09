@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
+import '../models/group_message.dart';
 import '../models/message.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
@@ -61,6 +62,7 @@ class MessageController extends ChangeNotifier {
   void clear() {
     _messages = [];
     _people = [];
+    _groupMessages.clear();
     notifyListeners();
   }
 
@@ -134,6 +136,31 @@ class MessageController extends ChangeNotifier {
     if (contactId == null) throw const AppException('Esta pessoa não existe na base de dados.');
 
     _messages = await _api.sendMessage(contactId, content);
+    notifyListeners();
+  }
+
+  // ---------- Conversa dos grupos ----------
+
+  /// Mensagens de cada grupo já carregadas (id do grupo → mensagens).
+  final Map<int, List<GroupMessage>> _groupMessages = {};
+
+  List<GroupMessage> groupMessages(int groupId) => _groupMessages[groupId] ?? const [];
+
+  /// Vai buscar a conversa do grupo. Só avisa os ecrãs se chegou algo novo.
+  Future<void> loadGroupMessages(int groupId) async {
+    final messages = await _api.fetchGroupMessages(groupId);
+    final changed = messages.length != groupMessages(groupId).length;
+    _groupMessages[groupId] = messages;
+    if (changed) notifyListeners();
+  }
+
+  Future<void> sendToGroup(int groupId, String text) async {
+    final content = text.trim();
+    if (content.isEmpty) return;
+    if (content.length > maxLength) {
+      throw const AppException('A mensagem pode ter no máximo $maxLength caracteres.', title: 'Mensagem demasiado longa');
+    }
+    _groupMessages[groupId] = await _api.sendGroupMessage(groupId, content);
     notifyListeners();
   }
 }

@@ -92,7 +92,8 @@ async function apagar(id) {
     ['delete from mensagem where msg_remetente_id = ? or msg_destinatario_id = ?', 2],
     ['delete from utilizador_desafio where ude_uti_id = ?', 1],
     ['delete from utilizador_disciplina where udi_uti_id = ?', 1],
-    // 5. Grupos: os lembretes e membros dos grupos que criou, depois os grupos.
+    // 5. Grupos: as mensagens, os lembretes e os membros dos grupos que criou, depois os grupos.
+    ['delete from mensagem where msg_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 1],
     ['delete from lembrete where lem_uti_id = ? or lem_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 2],
     ['delete from utilizador_grupo where ugr_uti_id = ? or ugr_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 2],
     ['delete from grupo where gru_criador_id = ?', 1],

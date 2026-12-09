@@ -160,6 +160,9 @@ class FakeServer {
     {'id': 4, 'de': 9, 'para': 3, 'texto': 'Gostei do teu registo!', 'envio': DateTime(2026, 12, 6, 9), 'leitura': null},
   ];
 
+  // ---------- Conversa dos grupos (id do grupo → mensagens) ----------
+  final Map<int, List<Map<String, dynamic>>> _mensagensGrupo = {};
+
   /// Simula uma mensagem enviada por outra pessoa (noutro telemóvel).
   void receiveMessage({required int from, required int to, required String text}) {
     _mensagens.add({
@@ -384,6 +387,23 @@ class FakeServer {
       final grupo = _grupos.firstWhere((g) => g['id'] == int.parse(segments[1]));
       final membros = grupo['membros'] as List;
       final me = sessao['id'] as int;
+      if (segments[2] == 'mensagens') {
+        // Como a API: só os membros leem e escrevem na conversa do grupo.
+        if (!membros.any((m) => m['id'] == me)) {
+          return _json({'erro': 'Só os membros do grupo veem a conversa.'}, 403);
+        }
+        final conversa = _mensagensGrupo.putIfAbsent(grupo['id'] as int, () => []);
+        if (request.method == 'POST') {
+          conversa.add({
+            'id': conversa.length + 1,
+            'texto': body!['texto'],
+            'dataEnvio': _formatDate(DateTime.now()),
+            'autor': _pessoa(me),
+          });
+          return _json(conversa, 201);
+        }
+        return _json(conversa);
+      }
       if (segments[2] == 'membros' && request.method == 'POST') {
         membros.add({..._pessoa(me), 'papel': 'membro', 'dataEntrada': _formatDate(DateTime.now())});
       } else if (segments[2] == 'membros' && request.method == 'DELETE') {

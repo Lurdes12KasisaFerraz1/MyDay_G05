@@ -24,7 +24,8 @@ create table admin (
 create table mensagem (
 			msg_id int not null auto_increment,
 			msg_remetente_id int not null,
-			msg_destinatario_id int not null,
+			msg_destinatario_id int,
+			msg_gru_id int,
 			msg_texto text not null,
 			msg_dt_leitura datetime,
 			msg_dt_envio datetime not null,
@@ -191,6 +192,11 @@ ON DELETE NO ACTION ON UPDATE NO ACTION;
 alter table mensagem
 add constraint mensagem_fk_destinatario
 foreign key (msg_destinatario_id) references utilizador(uti_id)
+ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+alter table mensagem
+add constraint mensagem_fk_grupo
+foreign key (msg_gru_id) references grupo(gru_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table desafio

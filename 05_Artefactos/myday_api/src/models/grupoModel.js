@@ -64,4 +64,35 @@ async function ativarLembrete(grupoId, ativo) {
   await db.query('update lembrete set lem_ativo = ? where lem_gru_id = ?', [ativo, grupoId]);
 }
 
-module.exports = { listar, membros, lembretes, existe, papel, entrar, sair, ativarLembrete };
+// Mensagens da conversa do grupo (mensagem com msg_gru_id), com o autor.
+async function mensagens(grupoId) {
+  const [rows] = await db.query(
+    `select msg_id, msg_texto, msg_dt_envio, uti_id, uti_name, uti_foto, uti_curso, uti_instituicao
+       from mensagem, utilizador
+      where msg_gru_id = ? and msg_remetente_id = uti_id
+      order by msg_dt_envio`,
+    [grupoId],
+  );
+  return rows;
+}
+
+async function enviarMensagem(grupoId, remetenteId, texto) {
+  await db.query(
+    `insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio)
+     values (?, null, ?, ?, null, now())`,
+    [remetenteId, grupoId, texto],
+  );
+}
+
+module.exports = {
+  listar,
+  membros,
+  lembretes,
+  existe,
+  papel,
+  entrar,
+  sair,
+  ativarLembrete,
+  mensagens,
+  enviarMensagem,
+};

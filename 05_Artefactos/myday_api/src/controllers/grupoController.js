@@ -96,4 +96,42 @@ async function lembrete(req, res, next) {
   }
 }
 
-module.exports = { listar, entrar, sair, lembrete };
+function mensagemJson(m) {
+  return { id: m.msg_id, texto: m.msg_texto, dataEnvio: m.msg_dt_envio, autor: pessoaJson(m) };
+}
+
+// Só os membros do grupo leem e escrevem na conversa do grupo.
+async function exigirMembro(req, id) {
+  if (!(await grupoModel.existe(id))) throw new ErroApi(404, 'Grupo não encontrado.');
+  if (!(await grupoModel.papel(id, req.utilizador.id))) {
+    throw new ErroApi(403, 'Só os membros do grupo veem a conversa.');
+  }
+}
+
+async function mensagens(req, res, next) {
+  try {
+    const id = lerId(req);
+    await exigirMembro(req, id);
+    const linhas = await grupoModel.mensagens(id);
+    res.json(linhas.map(mensagemJson));
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function enviarMensagem(req, res, next) {
+  try {
+    const id = lerId(req);
+    await exigirMembro(req, id);
+    const texto = typeof req.body.texto === 'string' ? req.body.texto.trim() : '';
+    if (!texto) throw new ErroApi(400, 'Escreve a mensagem.');
+    if (texto.length > 1000) throw new ErroApi(400, 'A mensagem pode ter no máximo 1000 caracteres.');
+    await grupoModel.enviarMensagem(id, req.utilizador.id, texto);
+    const linhas = await grupoModel.mensagens(id);
+    res.status(201).json(linhas.map(mensagemJson));
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listar, entrar, sair, lembrete, mensagens, enviarMensagem };

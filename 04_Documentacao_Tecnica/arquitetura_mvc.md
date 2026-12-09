@@ -64,7 +64,7 @@ Cada controlador estende `ChangeNotifier` e chama `notifyListeners()` quando o e
 | `DiaryController` | registos de hoje e de ontem, estatísticas da semana, criar registo, localização atual, favoritos e comentários |
 | `ProjectController` | projetos (criar, filtrar, pesquisar) e grupos de estudo (entrar, sair, lembrete) |
 | `CommunityController` | feed escolhido (A seguir, Descobrir, Grupos), pesquisa, favoritos, "Seguem-te" e desafio (participar só uma vez) |
-| `MessageController` | conversas, mensagens por ler, enviar e marcar como lidas |
+| `MessageController` | conversas privadas, mensagens por ler, enviar e marcar como lidas, e a conversa dos grupos |
 | `NotificationController` | junta as notificações (mensagens, comentários, lembretes, desafio, sequência) e guarda as lidas |
 | `AdminController` | totais da base de dados, contas (pesquisar, bloquear, desbloquear), desafios e moderação das publicações |
 | `SettingsController` | permissões de localização e microfone, lembretes |
@@ -116,4 +116,4 @@ Abertura ──► Boas-vindas ──► Criar conta ◄──► Entrar ──�
 - A `MainScreen` usa um `IndexedStack`, por isso cada separador mantém o seu estado (scroll, filtros) ao trocar.
 - O botão `+` aparece em todos os separadores.
 - Depois de guardar, o novo registo abre logo no ecrã de detalhe.
-- Os botões de funcionalidades que ainda não existem (entrar com Google ou Apple, exportar dados ou PDF) mostram uma mensagem a avisar que ficam para uma próxima versão.
+- Os botões de funcionalidades que ainda não existem (entrar com Google ou Apple) mostram uma mensagem a avisar que ficam para uma próxima versão.

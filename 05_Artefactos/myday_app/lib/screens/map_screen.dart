@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../controllers/diary_controller.dart';
 import '../models/entry.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../widgets/entry_card.dart';
 
@@ -164,7 +165,7 @@ class _EntryMarker extends StatelessWidget {
             ),
             child: CircleAvatar(
               backgroundColor: AppColors.primary,
-              backgroundImage: imagePath == null ? null : AssetImage(imagePath),
+              backgroundImage: imagePath == null ? null : AppImages.provider(imagePath),
               child: imagePath == null ? const Icon(Icons.edit_note_rounded, color: Colors.white, size: 20) : null,
             ),
           ),

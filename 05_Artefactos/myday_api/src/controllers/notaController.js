@@ -1,7 +1,9 @@
+const fs = require('fs');
+const path = require('path');
 const notaModel = require('../models/notaModel');
 const projetoModel = require('../models/projetoModel');
 const { ErroApi } = require('../middleware/erros');
-const { pessoaJson } = require('../utils/pessoas');
+const { pessoaJson, RAIZ } = require('../utils/pessoas');
 
 const VISIBILIDADES = ['privado', 'amigos', 'publico'];
 
@@ -24,8 +26,24 @@ function paraJson(linha) {
     favoritos: Number(linha.favoritos ?? 0),
     numComentarios: Number(linha.num_comentarios ?? 0),
     favorito: Boolean(linha.favorito),
+    foto: fotoDaNota(linha.foto),
   };
 }
+
+// Uma imagem da app (assets/...) vai tal como está; um ficheiro enviado vai
+// como endereço da API (/uploads/notas/...).
+function fotoDaNota(caminho) {
+  if (!caminho) return null;
+  return caminho.startsWith('assets/') ? caminho : `/${caminho}`;
+}
+
+// Tipos de ficheiro aceites e as extensões de cada um.
+const EXTENSOES = {
+  foto: ['jpg', 'jpeg', 'png', 'webp', 'heic'],
+  video: ['mp4', 'mov'],
+  audio: ['m4a', 'mp3', 'aac', 'wav'],
+};
+const TAMANHO_MAXIMO = 10 * 1024 * 1024; // 10 MB
 
 function comentarioJson(c) {
   return { id: c.com_id, texto: c.com_texto, data: c.com_dt_criacao, autor: pessoaJson(c) };
@@ -152,6 +170,50 @@ function favorito(marcar) {
   };
 }
 
+// Junta um ficheiro a uma nota. Pode ser uma das imagens da app
+// ({ tipo: 'foto', caminho: 'assets/images/...' }) ou um ficheiro enviado em
+// base64 ({ tipo, extensao, conteudo }), que fica em uploads/notas/<id>/.
+async function adicionarFicheiro(req, res, next) {
+  try {
+    const id = lerId(req);
+    const nota = await notaModel.obter(id);
+    if (!nota) throw new ErroApi(404, 'Nota não encontrada.');
+    await exigirDono(req, nota.nta_prj_id);
+
+    const tipo = req.body.tipo;
+    if (!EXTENSOES[tipo]) throw new ErroApi(400, 'O tipo tem de ser: foto, video ou audio.');
+
+    let caminho;
+    let tamanho = 0;
+    if (typeof req.body.caminho === 'string') {
+      if (tipo !== 'foto' || !req.body.caminho.startsWith('assets/images/')) {
+        throw new ErroApi(400, 'O caminho tem de ser uma das imagens da app.');
+      }
+      caminho = req.body.caminho;
+    } else {
+      const extensao = String(req.body.extensao ?? '').toLowerCase();
+      if (!EXTENSOES[tipo].includes(extensao)) {
+        throw new ErroApi(400, `Para ${tipo}, a extensão tem de ser: ${EXTENSOES[tipo].join(', ')}.`);
+      }
+      const conteudo = Buffer.from(String(req.body.conteudo ?? ''), 'base64');
+      if (conteudo.length === 0) throw new ErroApi(400, 'O ficheiro está vazio.');
+      if (conteudo.length > TAMANHO_MAXIMO) throw new ErroApi(400, 'O ficheiro tem no máximo 10 MB.');
+
+      const pasta = path.join('uploads', 'notas', String(id));
+      fs.mkdirSync(path.join(RAIZ, pasta), { recursive: true });
+      const nome = `${Date.now()}.${extensao}`;
+      fs.writeFileSync(path.join(RAIZ, pasta, nome), conteudo);
+      caminho = `uploads/notas/${id}/${nome}`;
+      tamanho = conteudo.length;
+    }
+
+    await notaModel.guardarFicheiro({ notaId: id, projetoId: nota.nta_prj_id, tipo, caminho, tamanho });
+    res.status(201).json(paraJson(await notaModel.obter(id, req.utilizador)));
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function criar(req, res, next) {
   try {
     const dados = validar(req.body);
@@ -186,6 +248,8 @@ async function apagar(req, res, next) {
     if (!atual) throw new ErroApi(404, 'Nota não encontrada.');
     await exigirDono(req, atual.nta_prj_id);
     await notaModel.apagar(id);
+    // Os ficheiros enviados para esta nota também saem do disco.
+    fs.rmSync(path.join(RAIZ, 'uploads', 'notas', String(id)), { recursive: true, force: true });
     res.status(204).end();
   } catch (error) {
     next(error);
@@ -193,6 +257,7 @@ async function apagar(req, res, next) {
 }
 
 module.exports = {
+  adicionarFicheiro,
   listar,
   obter,
   comunidade,

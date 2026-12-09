@@ -9,6 +9,7 @@ router.post('/', autenticar, notas.criar);
 router.put('/:id', autenticar, notas.atualizar);
 router.delete('/:id', autenticar, notas.apagar);
 
+router.post('/:id/ficheiros', autenticar, notas.adicionarFicheiro);
 router.post('/:id/comentarios', autenticar, notas.comentar);
 router.put('/:id/favorito', autenticar, notas.favoritar);
 router.delete('/:id/favorito', autenticar, notas.desfavoritar);

@@ -4,6 +4,7 @@ import '../data/location_service.dart';
 import '../data/myday_api.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
+import '../models/photo_choice.dart';
 import '../models/project.dart';
 import '../models/streak_reward.dart';
 import '../utils/app_exception.dart';
@@ -117,7 +118,7 @@ class DiaryController extends ChangeNotifier {
     String? location,
     double? latitude,
     double? longitude,
-    String? imagePath,
+    PhotoChoice? photo,
     AttachmentType? mediaType,
   }) async {
     final projectId = projectNamed(project)?.id;
@@ -125,7 +126,7 @@ class DiaryController extends ChangeNotifier {
       throw const AppException('Escolhe um dos teus projetos.', title: 'Projeto inválido');
     }
 
-    final created = await _api.createEntry(
+    var created = await _api.createEntry(
       projectId: projectId,
       title: title.trim(),
       text: text.trim(),
@@ -135,6 +136,15 @@ class DiaryController extends ChangeNotifier {
       latitude: latitude,
       longitude: longitude,
     );
+    // A fotografia vai num segundo pedido, já com o id da nota criada.
+    if (photo != null) {
+      created = await _api.addEntryPhoto(
+        created.id,
+        assetPath: photo.assetPath,
+        bytes: photo.bytes,
+        extension: photo.extension,
+      );
+    }
     final entry = Entry(
       id: created.id,
       title: created.title,
@@ -147,7 +157,7 @@ class DiaryController extends ChangeNotifier {
       location: created.location,
       latitude: created.latitude,
       longitude: created.longitude,
-      imagePath: imagePath ?? created.imagePath,
+      imagePath: created.imagePath,
       mediaType: mediaType,
       mediaLabel: mediaType?.label,
       tags: created.tags,

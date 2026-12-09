@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/entry.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_images.dart';
 import '../utils/date_formatter.dart';
 import 'tags.dart';
 
@@ -56,7 +57,7 @@ class _Thumbnail extends StatelessWidget {
                 color: AppColors.glass,
                 child: Icon(Icons.edit_note_rounded, color: AppColors.textSubtle, size: 32),
               )
-            : Image.asset(imagePath!, fit: BoxFit.cover),
+            : Image(image: AppImages.provider(imagePath!), fit: BoxFit.cover),
       ),
     );
   }

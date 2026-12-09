@@ -46,7 +46,8 @@ class Entry {
       location: json['local'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
-      imagePath: AppImages.forSubject(subject),
+      // A foto guardada na API; sem foto, a imagem da disciplina.
+      imagePath: json['foto'] as String? ?? AppImages.forSubject(subject),
       tags: [for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String],
       comments: comments,
       author: json['autor'] == null ? null : User.fromJson(json['autor'] as Map<String, dynamic>),
@@ -83,8 +84,8 @@ class Entry {
 
   bool get hasCoordinates => latitude != null && longitude != null;
 
-  /// Cópia com os dados que só existem na app (foto escolhida, anexo,
-  /// favorito e comentários já carregados), para não se perderem quando a
+  /// Cópia com os dados que só existem na app (anexo de vídeo ou áudio,
+  /// autor e comentários já carregados), para não se perderem quando a
   /// nota volta da API depois de editada.
   Entry withLocalDataFrom(Entry previous) {
     return Entry(
@@ -99,7 +100,7 @@ class Entry {
       location: location,
       latitude: latitude,
       longitude: longitude,
-      imagePath: previous.imagePath ?? imagePath,
+      imagePath: imagePath,
       mediaType: previous.mediaType,
       mediaLabel: previous.mediaLabel,
       tags: tags,

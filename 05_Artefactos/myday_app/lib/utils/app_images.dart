@@ -1,7 +1,17 @@
+import 'package:flutter/painting.dart';
+
+import '../data/api_config.dart';
 import '../models/subject.dart';
 
 class AppImages {
   AppImages._();
+
+  /// Imagem de um registo: uma das imagens da app (assets/...) ou uma
+  /// fotografia guardada na API (/uploads/notas/...).
+  static ImageProvider provider(String path) {
+    if (path.startsWith('assets/')) return AssetImage(path);
+    return NetworkImage(path.startsWith('http') ? path : '${ApiConfig.baseUrl}$path');
+  }
 
   static const String logoIcon = 'assets/icons/logo_icon.png';
   static const String logoWordmark = 'assets/icons/logo_wordmark.png';

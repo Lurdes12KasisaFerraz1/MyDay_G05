@@ -4,6 +4,7 @@ import '../controllers/diary_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
+import '../models/photo_choice.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
@@ -50,7 +51,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   bool _isSaving = false;
   AttachmentType? _media;
-  String? _imagePath;
+  PhotoChoice? _photo;
   ({double latitude, double longitude})? _location;
   bool _isLocating = false;
 
@@ -99,8 +100,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   }
 
   Future<void> _choosePhoto() async {
-    final path = await showPhotoPicker(context, selected: _imagePath);
-    if (path != null) setState(() => _imagePath = path);
+    final photo = await showEntryPhotoPicker(context, selected: _photo?.assetPath);
+    if (photo != null) setState(() => _photo = photo);
   }
 
   Future<void> _toggleLocation() async {
@@ -173,7 +174,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           location: _locationLabel,
           latitude: _location?.latitude,
           longitude: _location?.longitude,
-          imagePath: _imagePath,
+          photo: _photo,
           mediaType: _media,
         );
         if (!mounted) return;
@@ -229,18 +230,20 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         const SizedBox(height: 16),
                         AttachmentButtons(
                           selected: {
-                            if (_imagePath != null) AttachmentType.photo,
+                            if (_photo != null) AttachmentType.photo,
                             if (_media != null) _media!,
                             if (_location != null) AttachmentType.location,
                           },
                           loading: _isLocating ? AttachmentType.location : null,
                           onTap: _selectAttachment,
                         ),
-                        if (_imagePath != null) ...[
+                        if (_photo != null) ...[
                           const SizedBox(height: 12),
                           PhotoPreview(
-                            imagePath: _imagePath!,
-                            onRemove: () => setState(() => _imagePath = null),
+                            image: _photo!.bytes != null
+                                ? MemoryImage(_photo!.bytes!)
+                                : AssetImage(_photo!.assetPath!),
+                            onRemove: () => setState(() => _photo = null),
                           ),
                         ],
                       ],

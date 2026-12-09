@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_api.dart';
@@ -13,6 +15,7 @@ import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/entry_visibility.dart';
+import 'package:myday_app/models/photo_choice.dart';
 import 'package:myday_app/models/post.dart';
 import 'package:myday_app/models/project.dart';
 import 'package:myday_app/utils/app_exception.dart';
@@ -634,6 +637,41 @@ void main() {
       );
       expect(diary.entriesForProject('Física I').length, 1);
       expect(diary.lastActivityFor('Física I'), 'hoje');
+    });
+
+    test('a fotografia do registo fica guardada na API', () async {
+      final server = FakeServer();
+      final (projects, diary) = await _loaded(server, await _loggedIn(server));
+      final project = await projects.createProject(
+        name: 'Projeto com fotos',
+        description: '',
+        visibility: EntryVisibility.private,
+      );
+
+      final fromApp = await diary.addEntry(
+        title: 'Com imagem da app',
+        text: '',
+        project: project.name,
+        visibility: EntryVisibility.private,
+        tags: const [],
+        photo: const PhotoChoice.asset(AppImages.databases),
+      );
+      expect(fromApp.imagePath, AppImages.databases);
+
+      final fromPhone = await diary.addEntry(
+        title: 'Com foto do telemóvel',
+        text: '',
+        project: project.name,
+        visibility: EntryVisibility.private,
+        tags: const [],
+        photo: PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg'),
+      );
+      expect(fromPhone.imagePath, '/uploads/notas/${fromPhone.id}/foto.jpg');
+
+      // Ao voltar a carregar, a foto vem da API.
+      await diary.load();
+      final reloaded = diary.entriesForProject(project.name).firstWhere((e) => e.id == fromPhone.id);
+      expect(reloaded.imagePath, fromPhone.imagePath);
     });
 
     test('não aceita nomes vazios nem repetidos', () async {

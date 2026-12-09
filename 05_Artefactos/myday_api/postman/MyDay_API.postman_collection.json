@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "ab855c14-d171-4136-a463-5de3dd539e87",
+    "_postman_id": "9599d367-8bbd-4947-8508-de3043c55475",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os dois scripts SQL executados (01_create e 02_inserts) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -1129,6 +1129,51 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Juntar uma foto à nota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notas/{{notaId}}/ficheiros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notas",
+                "{{notaId}}",
+                "ficheiros"
+              ]
+            },
+            "description": "Liga uma imagem da app à nota. Para enviar uma foto do telemóvel: {\"tipo\": \"foto\", \"extensao\": \"jpg\", \"conteudo\": \"<base64>\"} — fica em uploads/notas/<id>/.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"foto\",\n  \"caminho\": \"assets/images/databases.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test(\"A nota tem a foto\", () => pm.expect(pm.response.json().foto).to.eql(\"assets/images/databases.jpg\"));"
                 ]
               }
             }

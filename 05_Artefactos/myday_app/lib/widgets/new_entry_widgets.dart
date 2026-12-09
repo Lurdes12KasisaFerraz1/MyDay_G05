@@ -91,9 +91,9 @@ class AttachmentButton extends StatelessWidget {
 }
 
 class PhotoPreview extends StatelessWidget {
-  const PhotoPreview({super.key, required this.imagePath, required this.onRemove});
+  const PhotoPreview({super.key, required this.image, required this.onRemove});
 
-  final String imagePath;
+  final ImageProvider image;
   final VoidCallback onRemove;
 
   @override
@@ -102,7 +102,7 @@ class PhotoPreview extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: Stack(
         children: [
-          Image.asset(imagePath, height: 150, width: double.infinity, fit: BoxFit.cover),
+          Image(image: image, height: 150, width: double.infinity, fit: BoxFit.cover),
           Positioned(
             top: 8,
             right: 8,

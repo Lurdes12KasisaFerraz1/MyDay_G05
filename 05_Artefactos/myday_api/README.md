@@ -46,6 +46,7 @@ Os scripts da base de dados estão em `04_Documentacao_Tecnica/sql/`: `01_create
 - **Permissões:** criar projetos e criar, editar ou apagar notas exige sessão; as notas só podem ser alteradas pelo dono do projeto (ou por um administrador), senão a resposta é 403.
 - **Quem vê o quê:** sem sessão (convidado) só se veem notas e projetos públicos. Com sessão vêem-se os próprios, os públicos, os "só amigos" de quem se segue e os projetos partilhados contigo (tabela `partilha`). O administrador vê tudo.
 - **Comentários:** na base de dados um comentário pertence a uma partilha (`com_par_id`). Quem comenta um registo sem ter partilha nesse projeto recebe uma partilha "ver" automaticamente.
+- **Ficheiros dos registos:** a tabela `ficheiro` tem a coluna `fic_nta_id`, que liga cada foto à nota (e `fic_prj_id` ao projeto). Os ficheiros enviados ficam em `uploads/notas/<id>/` (fora do Git) e saem do disco quando a nota ou a conta é apagada.
 - **Fotos:** `uti_foto` guarda o caminho (`uploads/fotos/diogomartins.jpg`). A API serve a pasta `uploads/` e só devolve o endereço se o ficheiro existir; sem ficheiro, a app mostra as iniciais.
 
 Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `lurdesferraz@myday.pt` (estudante) e `carlasebastiao@myday.pt` (administradora). Os administradores são a Carla Sebastião e o Cristiano Zanzala (`cristianoz@myday.pt`).
@@ -85,6 +86,7 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | POST | `/auth/recuperar` | Pede o código para mudar a palavra-passe (em modo demonstração vem em `codigoDemo`) | 200, 404 |
 | POST | `/auth/recuperar/confirmar` | Muda a palavra-passe (`email`, `codigo`, `password`) e desbloqueia a conta | 204, 400 |
 | GET | `/uploads/fotos/:ficheiro` | Fotos dos utilizadores | 200, 404 |
+| GET | `/uploads/notas/:id/:ficheiro` | Fotos enviadas para os registos | 200, 404 |
 | GET | `/projetos` | Lista os projetos que podes ver, com dono, disciplina e `capa` | 200 |
 | POST | `/projetos` 🔒 | Cria um projeto de quem tem a sessão (`nome`, `descricao`, `visibilidade`, `disciplinaId` e `capa` opcionais). A capa é uma imagem da app (`assets/images/...`) e fica na tabela `ficheiro` com `fic_tipo = 'capa'` | 201, 400, 401 |
 | GET | `/disciplinas` | Lista as disciplinas (para escolher ao criar um projeto) | 200 |
@@ -92,7 +94,8 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | GET | `/notas/:id` | Uma nota, com tags e comentários (404 se não a podes ver) | 200, 404 |
 | POST | `/notas` 🔒 | Cria uma nota num projeto teu | 201, 400, 401, 403 |
 | PUT | `/notas/:id` 🔒 | Edita título, texto, local e visibilidade | 200, 400, 401, 403, 404 |
-| DELETE | `/notas/:id` 🔒 | Apaga a nota (e os seus comentários, favoritos e tags) | 204, 401, 403, 404 |
+| POST | `/notas/:id/ficheiros` 🔒 | Junta uma foto (ou vídeo/áudio) à nota: `{ tipo: 'foto', caminho: 'assets/images/…' }` para uma imagem da app, ou `{ tipo, extensao, conteudo }` com o ficheiro em base64 (máx. 10 MB), guardado em `uploads/notas/<id>/`. Devolve a nota com `foto` | 201, 400, 401, 403, 404 |
+| DELETE | `/notas/:id` 🔒 | Apaga a nota (e os seus comentários, favoritos, tags e ficheiros) | 204, 401, 403, 404 |
 
 Exemplo de corpo para `POST /notas`:
 ```json
@@ -114,7 +117,7 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 
 ## Testar no Postman
 
-A coleção `postman/MyDay_API.postman_collection.json` tem 60 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+A coleção `postman/MyDay_API.postman_collection.json` tem 61 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
 
 1. No Postman: **Import** → escolher o ficheiro.
 2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.

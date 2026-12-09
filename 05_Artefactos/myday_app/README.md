@@ -64,6 +64,7 @@ Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Arte
 | Perfil (contadores) e pessoas | `GET /pessoas/:id`, `GET /pessoas` |
 | Recuperar a palavra-passe | `POST /auth/recuperar`, `POST /auth/recuperar/confirmar` |
 | Fotos das pessoas | `GET /uploads/fotos/…` (sem foto, a app mostra as iniciais) |
+| Fotografia de um registo (app, câmara ou galeria) | `POST /notas/:id/ficheiros`; aparece com `GET /uploads/notas/…` |
 
 O **Diário** mostra só os registos dos projetos de quem entrou, e só nesses projetos se podem criar, editar ou apagar registos (o administrador pode alterar todos). Os projetos dos outros continuam visíveis em *Projetos*.
 
@@ -71,12 +72,12 @@ Estados da interface: **a carregar** (indicador), **vazio** (mensagem e botão p
 
 Endereço da API: `http://localhost:3000` no browser e no Windows, `http://10.0.2.2:3000` no emulador Android. Para outro endereço (por exemplo um telemóvel real na mesma rede): `flutter run --dart-define=API_URL=http://192.168.1.50:3000`.
 
-Ainda ficam só na app (não vão para a base de dados): a fotografia e o anexo (áudio, vídeo) de cada registo — a tabela `ficheiro` liga os ficheiros ao projeto e não ao registo. A capa escolhida do projeto já é guardada (tabela `ficheiro`, com `fic_tipo = 'capa'`). Os códigos (2.º fator e recuperação) aparecem no ecrã em modo demonstração, porque ainda não há envio de emails.
+A fotografia de cada registo já é guardada (tabela `ficheiro`, coluna `fic_nta_id`). Ainda fica só na app a marca de vídeo ou áudio: gravar e enviar esses ficheiros fica para uma próxima versão (a API já aceita `tipo: 'video'` e `'audio'`). A capa escolhida do projeto já é guardada (tabela `ficheiro`, com `fic_tipo = 'capa'`). Os códigos (2.º fator e recuperação) aparecem no ecrã em modo demonstração, porque ainda não há envio de emails.
 
 ## Registos
 
 - **GPS:** o botão *Local* do novo registo vai buscar a posição atual do telemóvel (é preciso a permissão de localização e o interruptor *Localização* ativo no Perfil).
-- **Fotografias por categoria:** o botão *Foto* abre as fotografias da app organizadas em Matemática, Bases de Dados, Programação, Química e Estudo. Um registo sem fotografia usa a imagem da disciplina.
+- **Fotografias:** o botão *Foto* deixa tirar uma foto (*Câmara*), escolher da *Galeria* (pacote `image_picker`) ou usar uma das fotografias da app, organizadas em Matemática, Bases de Dados, Programação, Química e Estudo. A foto é enviada para a API depois de o registo ser criado. Um registo sem fotografia usa a imagem da disciplina.
 - **Detalhe do projeto:** toca num projeto (ou no chip do projeto num registo) para ver a descrição, os números, as disciplinas e os registos, e criar um registo já associado a esse projeto.
 - **Mapa:** em Diário → *Mapa*, ou *Ver no mapa* num registo. Mostra os registos com posição GPS sobre o OpenStreetMap; tocar num marcador mostra o registo.
 - **Calendário com recompensas:** em Diário → *Calendário*, ou no cartão dos dias seguidos. Mostra o mês com os dias com registo, a sequência atual e a melhor, a barra de progresso até à próxima recompensa e as medalhas (3, 7, 14, 30, 60 e 100 dias seguidos). Tocar num dia mostra os registos desse dia.
@@ -153,6 +154,19 @@ iOS – em `ios/Runner/Info.plist`:
 ```xml
 <key>NSLocationWhenInUseUsageDescription</key>
 <string>O MyDay usa a localização para guardar onde fizeste cada registo.</string>
+```
+
+### Câmara e galeria (depois do `flutter create .`)
+
+Android – não é preciso mudar nada (o `image_picker` usa a app da câmara e a galeria do telemóvel).
+
+iOS – em `ios/Runner/Info.plist`:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>O MyDay usa a câmara para tirares fotos dos teus registos.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>O MyDay usa a galeria para juntares fotos aos teus registos.</string>
 ```
 
 ### No telemóvel Android

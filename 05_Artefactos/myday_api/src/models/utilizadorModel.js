@@ -1,4 +1,7 @@
+const fs = require('fs');
+const path = require('path');
 const db = require('../config/db');
+const { RAIZ } = require('../utils/pessoas');
 
 // "admin" é 1 quando o utilizador está na tabela admin.
 const CAMPOS = `
@@ -64,6 +67,10 @@ async function criar(u) {
 // ON DELETE NO ACTION, por isso apaga-se primeiro o que aponta para a conta,
 // numa transação: ou sai tudo, ou não sai nada.
 async function apagar(id) {
+  const [notas] = await db.query(
+    'select nta_id from nota, projeto where nta_prj_id = prj_id and prj_uti_id = ?',
+    [id],
+  );
   const ligacao = await db.getConnection();
   const passos = [
     // 1. O que está dentro dos projetos do utilizador.
@@ -73,9 +80,10 @@ async function apagar(id) {
     // 2. Comentários feitos através de partilhas que vão desaparecer.
     ['delete from comentario where com_par_id in (select par_id from partilha, projeto where par_prj_id = prj_id and prj_uti_id = ?)', 1],
     ['delete from comentario where com_par_id in (select par_id from partilha where par_uti_id = ?)', 1],
-    // 3. Os projetos e o que lhes pertence.
-    ['delete from nota where nta_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 1],
+    // 3. Os projetos e o que lhes pertence (os ficheiros antes das notas,
+    // porque fic_nta_id aponta para a nota).
     ['delete from ficheiro where fic_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 1],
+    ['delete from nota where nta_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 1],
     ['delete from partilha where par_uti_id = ? or par_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 2],
     ['delete from projeto where prj_uti_id = ?', 1],
     // 4. Relações com outras pessoas.
@@ -102,6 +110,10 @@ async function apagar(id) {
     throw error;
   } finally {
     ligacao.release();
+  }
+  // Os ficheiros enviados para as notas apagadas também saem do disco.
+  for (const nota of notas) {
+    fs.rmSync(path.join(RAIZ, 'uploads', 'notas', String(nota.nta_id)), { recursive: true, force: true });
   }
 }
 

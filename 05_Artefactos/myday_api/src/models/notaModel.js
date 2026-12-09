@@ -16,7 +16,9 @@ function campos(quem) {
       where ntg_tag_id = tag_id and ntg_nta_id = nta_id) as tags,
     (select count(*) from favorito where fav_nta_id = nta_id) as favoritos,
     (select count(*) from comentario where com_nta_id = nta_id) as num_comentarios,
-    exists (select 1 from favorito where fav_nta_id = nta_id and fav_uti_id = ${v}) as favorito`;
+    exists (select 1 from favorito where fav_nta_id = nta_id and fav_uti_id = ${v}) as favorito,
+    (select fic_caminho from ficheiro where fic_nta_id = nta_id and fic_tipo = 'foto'
+      order by fic_id desc limit 1) as foto`;
 }
 
 const ORIGEM = 'from nota, projeto, utilizador where nta_prj_id = prj_id and prj_uti_id = uti_id';
@@ -186,6 +188,7 @@ async function apagar(id) {
     await ligacao.query('delete from comentario where com_nta_id = ?', [id]);
     await ligacao.query('delete from favorito where fav_nta_id = ?', [id]);
     await ligacao.query('delete from nota_tag where ntg_nta_id = ?', [id]);
+    await ligacao.query('delete from ficheiro where fic_nta_id = ?', [id]);
     const [result] = await ligacao.query('delete from nota where nta_id = ?', [id]);
     await ligacao.commit();
     return result.affectedRows > 0;
@@ -197,7 +200,18 @@ async function apagar(id) {
   }
 }
 
+// Liga um ficheiro (foto, vídeo ou áudio) a uma nota. O ficheiro também fica
+// ligado ao projeto da nota (fic_prj_id), como pede a tabela ficheiro.
+async function guardarFicheiro({ notaId, projetoId, tipo, caminho, tamanho }) {
+  await db.query(
+    `insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio)
+     values (?, ?, ?, ?, ?, now())`,
+    [projetoId, notaId, tipo, caminho, tamanho],
+  );
+}
+
 module.exports = {
+  guardarFicheiro,
   listar,
   obter,
   comunidade,

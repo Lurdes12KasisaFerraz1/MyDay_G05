@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/comment.dart';
 import '../models/entry.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_images.dart';
 import '../utils/date_formatter.dart';
 import 'person_avatar.dart';
 import 'round_icon_button.dart';
@@ -35,7 +36,7 @@ class EntryHeroImage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (imagePath != null)
-            Image.asset(imagePath!, fit: BoxFit.cover)
+            Image(image: AppImages.provider(imagePath!), fit: BoxFit.cover)
           else
             const ColoredBox(color: AppColors.surface),
           const DecoratedBox(

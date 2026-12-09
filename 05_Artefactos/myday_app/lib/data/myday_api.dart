@@ -67,6 +67,20 @@ class MyDayApi {
     return AuthSession.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Junta uma fotografia à nota (POST /notas/:id/ficheiros): o caminho de uma
+  /// imagem da app ou o conteúdo de uma foto do telemóvel, em base64.
+  Future<Entry> addEntryPhoto(String entryId, {String? assetPath, List<int>? bytes, String? extension}) async {
+    final body = jsonEncode(
+      bytes == null
+          ? {'tipo': 'foto', 'caminho': assetPath}
+          : {'tipo': 'foto', 'extensao': extension, 'conteudo': base64Encode(bytes)},
+    );
+    final data = await _send(
+      () => _client.post(_uri('/notas/$entryId/ficheiros'), headers: _jsonHeaders, body: body),
+    );
+    return Entry.fromJson(data as Map<String, dynamic>);
+  }
+
   /// Apaga a conta de quem tem a sessão e todos os dados dela.
   Future<void> deleteAccount() async {
     await _send(() => _client.delete(_uri('/auth/eu'), headers: _headers));

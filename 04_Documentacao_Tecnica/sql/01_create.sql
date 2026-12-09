@@ -116,6 +116,7 @@ create table utilizador_disciplina (
 create table ficheiro (
 			fic_id int not null auto_increment,
 			fic_prj_id int not null,
+			fic_nta_id int,
 			fic_tipo VARCHAR(10) not null,
 			fic_caminho VARCHAR(500) not null,
 			fic_tamanho int not null,
@@ -265,6 +266,11 @@ ON DELETE NO ACTION ON UPDATE NO ACTION;
 alter table ficheiro
 add constraint ficheiro_fk_projeto
 foreign key (fic_prj_id) references projeto(prj_id)
+ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+alter table ficheiro
+add constraint ficheiro_fk_nota
+foreign key (fic_nta_id) references nota(nta_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table nota

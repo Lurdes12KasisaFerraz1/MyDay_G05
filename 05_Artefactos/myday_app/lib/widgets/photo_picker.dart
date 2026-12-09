@@ -1,25 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../models/photo_choice.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import 'choice_tabs.dart';
 
 /// Abre a folha de fotografias e devolve o caminho escolhido (ou null).
-Future<String?> showPhotoPicker(BuildContext context, {String? selected, String title = 'Escolher fotografia'}) {
-  return showModalBottomSheet<String>(
+/// Só mostra as imagens da app (usado na capa dos projetos).
+Future<String?> showPhotoPicker(BuildContext context, {String? selected, String title = 'Escolher fotografia'}) async {
+  final choice = await _openPicker(context, selected: selected, title: title, allowDevice: false);
+  return choice?.assetPath;
+}
+
+/// Como showPhotoPicker, mas também deixa tirar uma foto ou escolher da galeria.
+Future<PhotoChoice?> showEntryPhotoPicker(BuildContext context, {String? selected}) {
+  return _openPicker(context, selected: selected, title: 'Escolher fotografia', allowDevice: true);
+}
+
+Future<PhotoChoice?> _openPicker(
+  BuildContext context, {
+  String? selected,
+  required String title,
+  required bool allowDevice,
+}) {
+  return showModalBottomSheet<PhotoChoice>(
     context: context,
     backgroundColor: AppColors.surface,
     isScrollControlled: true,
-    builder: (_) => _PhotoPicker(selected: selected, title: title),
+    builder: (_) => _PhotoPicker(selected: selected, title: title, allowDevice: allowDevice),
   );
 }
 
+const _extensions = ['jpg', 'jpeg', 'png', 'webp', 'heic'];
+
 /// Folha para escolher uma fotografia, organizada por categoria.
 class _PhotoPicker extends StatefulWidget {
-  const _PhotoPicker({this.selected, required this.title});
+  const _PhotoPicker({this.selected, required this.title, required this.allowDevice});
 
   final String? selected;
   final String title;
+  final bool allowDevice;
 
   @override
   State<_PhotoPicker> createState() => _PhotoPickerState();
@@ -27,6 +48,17 @@ class _PhotoPicker extends StatefulWidget {
 
 class _PhotoPickerState extends State<_PhotoPicker> {
   ImageCategory _category = ImageCategory.values.first;
+
+  // Abre a câmara ou a galeria. A foto é reduzida para não pesar muito no envio.
+  Future<void> _pickFromDevice(ImageSource source) async {
+    final file = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 80);
+    if (file == null || !mounted) return;
+    final bytes = await file.readAsBytes();
+    final dot = file.name.lastIndexOf('.');
+    final extension = dot == -1 ? 'jpg' : file.name.substring(dot + 1).toLowerCase();
+    if (!mounted) return;
+    Navigator.pop(context, PhotoChoice.device(bytes, _extensions.contains(extension) ? extension : 'jpg'));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +73,28 @@ class _PhotoPickerState extends State<_PhotoPicker> {
           children: [
             Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 14),
+            if (widget.allowDevice) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _pickFromDevice(ImageSource.camera),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text('Câmara'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _pickFromDevice(ImageSource.gallery),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text('Galeria'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+            ],
             ChoiceTabs<ImageCategory>(
               options: ImageCategory.values,
               selected: _category,
@@ -59,7 +113,7 @@ class _PhotoPickerState extends State<_PhotoPicker> {
                 for (final path in images)
                   InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    onTap: () => Navigator.pop(context, path),
+                    onTap: () => Navigator.pop(context, PhotoChoice.asset(path)),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),

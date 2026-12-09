@@ -350,6 +350,11 @@ class FakeServer {
       final nota = [..._notas, ..._publicacoes].where((n) => n['id'] == id).firstOrNull;
       if (nota == null) return _json({'erro': 'Nota não encontrada.'}, 404);
       final me = sessao['id'] as int;
+      if (segments[2] == 'ficheiros') {
+        // Como a API: guarda o caminho da imagem da app ou um ficheiro em uploads/notas/<id>/.
+        nota['foto'] = body!['caminho'] ?? '/uploads/notas/$id/foto.${body['extensao']}';
+        return _json(nota, 201);
+      }
       if (segments[2] == 'favorito') {
         final quem = _favoritos.putIfAbsent(id, () => <int>{});
         if (request.method == 'PUT') {

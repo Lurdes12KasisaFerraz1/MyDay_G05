@@ -107,8 +107,8 @@ class DiaryController extends ChangeNotifier {
     });
   }
 
-  /// Cria a nota na base de dados (POST /notas). A foto e o anexo escolhidos
-  /// ainda não vão para o servidor: ficam só nesta sessão.
+  /// Cria a nota na base de dados (POST /notas) e envia a foto escolhida
+  /// (POST /notas/:id/ficheiros). A marca de vídeo ou áudio fica só nesta sessão.
   Future<Entry> addEntry({
     required String title,
     required String text,

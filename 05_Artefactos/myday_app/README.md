@@ -34,11 +34,9 @@ Aplicação móvel em Flutter do projeto MyDay (Grupo G05, IADE). É um diário 
 - **Login na base de dados:** o email e a palavra-passe são confirmados pela API na tabela `utilizador` (palavras-passe com bcrypt). A API devolve um token de sessão, que a app envia em todos os pedidos.
 - **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). O administrador desbloqueia-a no painel dele.
 - **Entrar e criar conta:** sem código de confirmação — com a palavra-passe certa (ou a conta criada) a sessão começa logo. O administrador vai diretamente para o painel de administração; os estudantes para o Diário.
-- **Recuperar palavra-passe:** email → código → nova palavra-passe (também desbloqueia a conta). O código tem 6 dígitos e vale 10 minutos.
+- **Recuperar palavra-passe:** email da conta e nova palavra-passe, sem código de confirmação (também desbloqueia a conta).
 - Os erros aparecem num popup e os campos em falta ou inválidos ficam a vermelho, com a mensagem e um ícone de aviso por baixo (como no mockup). No Criar conta, o nome bem preenchido mostra um visto verde.
 - No Entrar, os botões *Convidado* e *Administradora* (mockup 03) entram como convidado ou preenchem o email da administradora.
-
-> **Modo demonstração:** ainda não há envio de emails, por isso o código de recuperação aparece num aviso no próprio ecrã.
 
 ## Ligação à API (CRUD dos registos)
 
@@ -62,7 +60,7 @@ Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Arte
 | Grupos de estudo (entrar, sair, lembrete) | `GET /grupos`, `POST` e `DELETE /grupos/:id/membros`, `PATCH /grupos/:id/lembrete` |
 | Mensagens | `GET /mensagens`, `POST /mensagens`, `PATCH /mensagens/lidas/:contactoId` |
 | Perfil (contadores) e pessoas | `GET /pessoas/:id`, `GET /pessoas` |
-| Recuperar a palavra-passe | `POST /auth/recuperar`, `POST /auth/recuperar/confirmar` |
+| Recuperar a palavra-passe | `POST /auth/recuperar` |
 | Fotos das pessoas | `GET /uploads/fotos/…` (sem foto, a app mostra as iniciais) |
 | Fotografia de um registo (app, câmara ou galeria) | `POST /notas/:id/ficheiros`; aparece com `GET /uploads/notas/…` |
 
@@ -72,7 +70,7 @@ Estados da interface: **a carregar** (indicador), **vazio** (mensagem e botão p
 
 Endereço da API: `http://localhost:3000` no browser e no Windows, `http://10.0.2.2:3000` no emulador Android. Para outro endereço (por exemplo um telemóvel real na mesma rede): `flutter run --dart-define=API_URL=http://192.168.1.50:3000`.
 
-A fotografia de cada registo já é guardada (tabela `ficheiro`, coluna `fic_nta_id`). Ainda fica só na app a marca de vídeo ou áudio: gravar e enviar esses ficheiros fica para uma próxima versão (a API já aceita `tipo: 'video'` e `'audio'`). A capa escolhida do projeto já é guardada (tabela `ficheiro`, com `fic_tipo = 'capa'`). Os códigos (2.º fator e recuperação) aparecem no ecrã em modo demonstração, porque ainda não há envio de emails.
+A fotografia de cada registo já é guardada (tabela `ficheiro`, coluna `fic_nta_id`). Ainda fica só na app a marca de vídeo ou áudio: gravar e enviar esses ficheiros fica para uma próxima versão (a API já aceita `tipo: 'video'` e `'audio'`). A capa escolhida do projeto já é guardada (tabela `ficheiro`, com `fic_tipo = 'capa'`).
 
 ## Registos
 

@@ -49,13 +49,6 @@ class Validators {
     return null;
   }
 
-  static String? verificationCode(String? value) {
-    if (value == null || !RegExp(r'^\d{6}$').hasMatch(value.trim())) {
-      return 'O código tem 6 dígitos';
-    }
-    return null;
-  }
-
   static String? requiredField(String? value, String message) {
     if (value == null || value.trim().isEmpty) {
       return message;

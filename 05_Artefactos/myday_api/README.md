@@ -83,8 +83,7 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | GET | `/pessoas` 🔒 | Pessoas (sem administradores) com registos, seguidores, a seguir, se as segues (`sigo`) e se te seguem (`segueMe`) | 200, 401 |
 | GET | `/pessoas/:id` 🔒 | Perfil de uma pessoa com os contadores | 200, 404 |
 | PUT / DELETE | `/pessoas/:id/seguir` 🔒 | Seguir / deixar de seguir | 200, 400, 404 |
-| POST | `/auth/recuperar` | Pede o código para mudar a palavra-passe (em modo demonstração vem em `codigoDemo`) | 200, 404 |
-| POST | `/auth/recuperar/confirmar` | Muda a palavra-passe (`email`, `codigo`, `password`) e desbloqueia a conta | 204, 400 |
+| POST | `/auth/recuperar` | Muda a palavra-passe (`email`, `password`) e desbloqueia a conta, sem código de confirmação | 204, 400, 404 |
 | GET | `/uploads/fotos/:ficheiro` | Fotos dos utilizadores | 200, 404 |
 | GET | `/uploads/notas/:id/:ficheiro` | Fotos enviadas para os registos | 200, 404 |
 | GET | `/projetos` | Lista os projetos que podes ver, com dono, disciplina e `capa` | 200 |
@@ -117,7 +116,7 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 
 ## Testar no Postman
 
-A coleção `postman/MyDay_API.postman_collection.json` tem 61 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+A coleção `postman/MyDay_API.postman_collection.json` tem 60 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
 
 1. No Postman: **Import** → escolher o ficheiro.
 2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.

@@ -6,23 +6,6 @@ import '../models/user.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
 
-/// Pedido para mudar a palavra-passe, à espera do código.
-class PasswordReset {
-  const PasswordReset({required this.email, required this.demoCode});
-
-  final String email;
-
-  /// Ainda não há envio de emails: a API devolve o código e a app mostra-o
-  /// num aviso (modo demonstração).
-  final String demoCode;
-
-  /// Email escondido para mostrar no ecrã ("d***@myday.pt").
-  String get destination {
-    final at = email.indexOf('@');
-    return at <= 0 ? email : '${email[0]}***${email.substring(at)}';
-  }
-}
-
 /// Sessão do utilizador: entrar, criar conta, convidado, sair e recuperar a
 /// palavra-passe. Tudo é confirmado pela API na base de dados.
 class AuthController extends ChangeNotifier {
@@ -34,13 +17,11 @@ class AuthController extends ChangeNotifier {
   final MyDayApi _api;
 
   User? _currentUser;
-  PasswordReset? _passwordReset;
 
   User? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
   bool get isGuest => _currentUser?.isGuest ?? false;
   bool get isAdmin => _currentUser?.isAdmin ?? false;
-  PasswordReset? get passwordReset => _passwordReset;
 
   /// A API confirma o email e a palavra-passe na base de dados (e conta as
   /// tentativas falhadas). Se estiverem certos, a sessão começa logo.
@@ -77,30 +58,13 @@ class AuthController extends ChangeNotifier {
     return session.user;
   }
 
-  /// Pede à API o código para mudar a palavra-passe.
-  Future<void> requestPasswordReset(String email) async {
-    final normalized = email.trim().toLowerCase();
-    final String code;
+  /// Muda a palavra-passe na base de dados (também desbloqueia a conta).
+  Future<void> resetPassword(String email, String newPassword) async {
     try {
-      code = await _api.requestPasswordReset(normalized);
+      await _api.resetPassword(email: email.trim().toLowerCase(), password: newPassword);
     } on AppException catch (error) {
       throw AppException(error.message, title: 'Não foi possível recuperar');
     }
-    _passwordReset = PasswordReset(email: normalized, demoCode: code);
-    notifyListeners();
-  }
-
-  /// Muda a palavra-passe na base de dados (também desbloqueia a conta).
-  Future<void> resetPassword(String code, String newPassword) async {
-    final reset = _passwordReset;
-    if (reset == null) throw const AppException('O pedido expirou. Pede um novo código.');
-    try {
-      await _api.confirmPasswordReset(email: reset.email, code: code, password: newPassword);
-    } on AppException catch (error) {
-      throw AppException(error.message, title: 'Código inválido');
-    }
-    _passwordReset = null;
-    notifyListeners();
   }
 
   /// Atualiza os contadores do perfil (registos, seguidores, a seguir).
@@ -142,14 +106,12 @@ class AuthController extends ChangeNotifier {
   void logout() {
     _api.token = null;
     _currentUser = null;
-    _passwordReset = null;
     notifyListeners();
   }
 
   void _startSession(AuthSession session) {
     _api.token = session.token;
     _currentUser = session.user;
-    _passwordReset = null;
     notifyListeners();
   }
 }

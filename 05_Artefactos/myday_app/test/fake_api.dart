@@ -174,8 +174,6 @@ class FakeServer {
             },
       ];
 
-  /// Códigos de recuperação da palavra-passe pedidos (email → código).
-  final Map<String, String> codigosRecuperacao = {};
 
   /// Cabeçalho Authorization do último pedido (para confirmar que o token vai).
   String? lastAuthorization;
@@ -293,18 +291,8 @@ class FakeServer {
     // ---------- Recuperar a palavra-passe ----------
     if (path == '/auth/recuperar') {
       final email = (body!['email'] as String).toLowerCase();
-      if (!utilizadores.any((u) => u['email'] == email)) {
-        return _json({'erro': 'Não existe nenhuma conta com este email.'}, 404);
-      }
-      codigosRecuperacao[email] = '246810';
-      return _json({'enviado': true, 'codigoDemo': '246810'});
-    }
-    if (path == '/auth/recuperar/confirmar') {
-      final email = (body!['email'] as String).toLowerCase();
-      if (codigosRecuperacao[email] != body['codigo']) {
-        return _json({'erro': 'O código está errado ou já expirou.'}, 400);
-      }
-      final u = utilizadores.firstWhere((x) => x['email'] == email);
+      final u = utilizadores.where((x) => x['email'] == email).firstOrNull;
+      if (u == null) return _json({'erro': 'Não existe nenhuma conta com este email.'}, 404);
       u['password'] = body['password'];
       u['tentativas'] = 0;
       return http.Response('', 204);

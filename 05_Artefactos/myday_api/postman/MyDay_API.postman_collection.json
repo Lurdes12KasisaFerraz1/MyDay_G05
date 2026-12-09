@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "9599d367-8bbd-4947-8508-de3043c55475",
+    "_postman_id": "09a097bd-e027-4ba0-8c3d-ab43cf16c83a",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os dois scripts SQL executados (01_create e 02_inserts) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -421,7 +421,7 @@
           ]
         },
         {
-          "name": "Recuperar palavra-passe: pedir código",
+          "name": "Recuperar palavra-passe",
           "request": {
             "method": "POST",
             "header": [
@@ -440,57 +440,10 @@
                 "recuperar"
               ]
             },
-            "description": "Em modo demonstração o código vem em codigoDemo e fica em {{codigo}}. Usa a conta criada acima, para não mudar as contas de exemplo.",
+            "description": "Muda a palavra-passe sem código de confirmação. Usa a conta criada acima, para não mudar as contas de exemplo.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{emailNovo}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
-                  "pm.collectionVariables.set(\"codigo\", pm.response.json().codigoDemo);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Recuperar palavra-passe: confirmar",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/recuperar/confirmar",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "recuperar",
-                "confirmar"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{emailNovo}}\",\n  \"codigo\": \"{{codigo}}\",\n  \"password\": \"novaPostman2026\"\n}",
+              "raw": "{\n  \"email\": \"{{emailNovo}}\",\n  \"password\": \"novaPostman2026\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

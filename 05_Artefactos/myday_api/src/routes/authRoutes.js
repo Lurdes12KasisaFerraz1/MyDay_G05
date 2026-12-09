@@ -6,7 +6,6 @@ router.post('/login', auth.login);
 router.post('/registo', auth.registo);
 router.get('/eu', autenticar, auth.eu);
 router.delete('/eu', autenticar, auth.apagarConta);
-router.post('/recuperar', auth.pedirRecuperacao);
-router.post('/recuperar/confirmar', auth.confirmarRecuperacao);
+router.post('/recuperar', auth.recuperar);
 
 module.exports = router;

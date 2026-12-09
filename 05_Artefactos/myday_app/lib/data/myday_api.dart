@@ -341,17 +341,10 @@ class MyDayApi {
 
   // ---------- Recuperar a palavra-passe ----------
 
-  /// Pede o código. Enquanto não há envio de emails, a API devolve-o para a
-  /// app o mostrar em modo demonstração.
-  Future<String> requestPasswordReset(String email) async {
-    final body = jsonEncode({'email': email.trim()});
-    final data = await _send(() => _client.post(_uri('/auth/recuperar'), headers: _jsonHeaders, body: body));
-    return (data as Map<String, dynamic>)['codigoDemo'] as String? ?? '';
-  }
-
-  Future<void> confirmPasswordReset({required String email, required String code, required String password}) async {
-    final body = jsonEncode({'email': email.trim(), 'codigo': code.trim(), 'password': password});
-    await _send(() => _client.post(_uri('/auth/recuperar/confirmar'), headers: _jsonHeaders, body: body));
+  /// Muda a palavra-passe de uma conta (também a desbloqueia).
+  Future<void> resetPassword({required String email, required String password}) async {
+    final body = jsonEncode({'email': email.trim(), 'password': password});
+    await _send(() => _client.post(_uri('/auth/recuperar'), headers: _jsonHeaders, body: body));
   }
 
   // ---------- Pedido genérico ----------

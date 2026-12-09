@@ -58,11 +58,9 @@ void main() {
       expect(Validators.email('ana.lopes@iade.pt'), isNull);
     });
 
-    test('valida telemóvel e código', () {
+    test('valida o telemóvel', () {
       expect(Validators.phone('912 345 678'), isNull);
       expect(Validators.phone('12345'), isNotNull);
-      expect(Validators.verificationCode('123456'), isNull);
-      expect(Validators.verificationCode('12a456'), isNotNull);
     });
   });
 
@@ -541,11 +539,7 @@ void main() {
         await expectLater(auth.login(_email, 'errada'), throwsA(isA<AppException>()));
       }
 
-      await auth.requestPasswordReset(_email);
-      expect(auth.passwordReset?.demoCode, '246810');
-      expect(auth.passwordReset?.destination, 'r***@iade.pt');
-      await expectLater(auth.resetPassword('000000', 'novapass123'), throwsA(isA<AppException>()));
-      await auth.resetPassword('246810', 'novapass123');
+      await auth.resetPassword(_email, 'novapass123');
 
       await auth.login(_email, 'novapass123');
       expect(auth.currentUser?.id, 3);
@@ -554,7 +548,7 @@ void main() {
     test('avisa quando o email não existe', () async {
       final auth = _newAuth(FakeServer());
 
-      await expectLater(auth.requestPasswordReset('ninguem@iade.pt'), throwsA(isA<AppException>()));
+      await expectLater(auth.resetPassword('ninguem@iade.pt', 'novapass123'), throwsA(isA<AppException>()));
     });
   });
 

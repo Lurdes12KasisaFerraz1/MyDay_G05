@@ -57,7 +57,9 @@ Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [AuthCon
 }
 
 void main() {
-  // As definições usam um armazenamento em memória durante os testes.
+  // Liga o Flutter (para ler as letras do PDF) e usa um armazenamento em
+  // memória para as definições durante os testes.
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => SharedPreferences.setMockInitialValues({}));
 
   group('Validators', () {
@@ -886,7 +888,6 @@ void main() {
     });
 
     test('cria o PDF do diário com os registos', () async {
-      TestWidgetsFlutterBinding.ensureInitialized();
       final server = FakeServer();
       final auth = await _loggedIn(server);
       final (_, diary) = await _loaded(server, auth);

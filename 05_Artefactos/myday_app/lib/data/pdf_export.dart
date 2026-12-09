@@ -39,7 +39,7 @@ class PdfExport {
           ..._entryBlock(entry),
           if (entry.comments.isNotEmpty) ...[
             pw.SizedBox(height: 18),
-            pw.Text('Comentários', style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+            pw.Text('Comentários', style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             for (final comment in entry.comments)
               pw.Padding(
@@ -64,7 +64,7 @@ class PdfExport {
         margin: const pw.EdgeInsets.all(40),
         build: (context) => [
           _header('Os meus dados'),
-          pw.Text(user.name, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+          pw.Text(user.name, style: const pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
           pw.Text(user.email),
           if (user.course.isNotEmpty) pw.Text(user.course),
           pw.SizedBox(height: 6),
@@ -113,7 +113,7 @@ class PdfExport {
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text('MyDay', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _purple)),
+          pw.Text('MyDay', style: const pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _purple)),
           pw.Text(title, style: const pw.TextStyle(color: _grey)),
         ],
       ),
@@ -123,7 +123,7 @@ class PdfExport {
   // Os dados de um registo, usados nos dois PDF.
   static List<pw.Widget> _entryBlock(Entry entry) {
     return [
-      pw.Text(entry.title, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+      pw.Text(entry.title, style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 2),
       pw.Text(
         '${DateFormatter.shortDateTime(entry.createdAt)} · ${entry.project} · ${entry.visibility.label}',

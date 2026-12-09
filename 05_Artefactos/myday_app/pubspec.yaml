@@ -18,7 +18,7 @@ dependencies:
   path_provider: ^2.1.4
   pdf: ^3.11.1
   qr_flutter: ^4.1.0
-  record: ^6.0.0
+  record: ^7.1.2
   share_plus: ^13.3.1
   shared_preferences: ^2.3.2
   url_launcher: ^6.3.1

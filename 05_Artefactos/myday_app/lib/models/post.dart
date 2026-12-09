@@ -1,3 +1,5 @@
+import '../utils/app_images.dart';
+import 'entry.dart';
 import 'entry_visibility.dart';
 import 'subject.dart';
 import 'user.dart';
@@ -32,6 +34,25 @@ class Post {
       commentsCount: json['numComentarios'] as int? ?? 0,
       favoritesCount: json['favoritos'] as int? ?? 0,
       isFavorite: json['favorito'] == true,
+    );
+  }
+
+  /// A publicação vista como registo, para abrir no Detalhe do registo
+  /// (onde aparecem os comentários).
+  Entry toEntry() {
+    return Entry(
+      id: '$id',
+      title: title,
+      text: text,
+      subject: subject,
+      project: project,
+      createdAt: createdAt,
+      visibility: visibility,
+      imagePath: AppImages.forSubject(subject),
+      author: author,
+      isFavorite: isFavorite,
+      favoritesCount: favoritesCount,
+      commentsCount: commentsCount,
     );
   }
 

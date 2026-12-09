@@ -7,12 +7,12 @@ import '../models/entry_visibility.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
-import '../utils/app_theme.dart';
 import '../utils/messages.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/gradient_button.dart';
+import '../widgets/new_entry_widgets.dart';
 import '../widgets/photo_picker.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
@@ -227,7 +227,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                       // Ao editar, a API só altera título, texto e visibilidade.
                       if (!_isEditing) ...[
                         const SizedBox(height: 16),
-                        _AttachmentButtons(
+                        AttachmentButtons(
                           selected: {
                             if (_imagePath != null) AttachmentType.photo,
                             if (_media != null) _media!,
@@ -238,14 +238,14 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         ),
                         if (_imagePath != null) ...[
                           const SizedBox(height: 12),
-                          _PhotoPreview(
+                          PhotoPreview(
                             imagePath: _imagePath!,
                             onRemove: () => setState(() => _imagePath = null),
                           ),
                         ],
                       ],
                       const SizedBox(height: 16),
-                      _OptionsCard(
+                      EntryOptionsCard(
                         location: _isEditing
                             ? widget.entryToEdit!.location ?? 'Sem local'
                             : _isLocating
@@ -266,7 +266,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         ),
                       ],
                       const SizedBox(height: 18),
-                      _VisibilitySelector(
+                      VisibilitySelector(
                         selected: _visibility,
                         onChanged: (visibility) => setState(() => _visibility = visibility),
                       ),
@@ -311,269 +311,6 @@ class _TopBar extends StatelessWidget {
           GradientButton(label: 'Guardar', height: 40, expand: false, isLoading: isSaving, onPressed: onSave),
         ],
       ),
-    );
-  }
-}
-
-class _AttachmentButtons extends StatelessWidget {
-  const _AttachmentButtons({required this.selected, required this.onTap, this.loading});
-
-  final Set<AttachmentType> selected;
-  final AttachmentType? loading;
-  final ValueChanged<AttachmentType> onTap;
-
-  static const Map<AttachmentType, IconData> _icons = {
-    AttachmentType.photo: Icons.photo_camera_outlined,
-    AttachmentType.video: Icons.videocam_outlined,
-    AttachmentType.audio: Icons.mic_none_rounded,
-    AttachmentType.location: Icons.place_outlined,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final type in AttachmentType.values) ...[
-          Expanded(
-            child: _AttachmentButton(
-              label: type.label,
-              icon: _icons[type]!,
-              isSelected: selected.contains(type),
-              isLoading: loading == type,
-              onTap: () => onTap(type),
-            ),
-          ),
-          if (type != AttachmentType.values.last) const SizedBox(width: 10),
-        ],
-      ],
-    );
-  }
-}
-
-class _AttachmentButton extends StatelessWidget {
-  const _AttachmentButton({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.isLoading,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final bool isLoading;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? Colors.white : AppColors.textSecondary;
-
-    return Material(
-      color: isSelected ? const Color(0x2E3A93FF) : AppColors.glass,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: isSelected ? AppColors.primaryLight : AppColors.glassBorder),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: isLoading ? null : onTap,
-        child: SizedBox(
-          height: 72,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLoading)
-                const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              else
-                Icon(icon, size: 22, color: color),
-              const SizedBox(height: 6),
-              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PhotoPreview extends StatelessWidget {
-  const _PhotoPreview({required this.imagePath, required this.onRemove});
-
-  final String imagePath;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: Stack(
-        children: [
-          Image.asset(imagePath, height: 150, width: double.infinity, fit: BoxFit.cover),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: RoundIconButton(icon: Icons.close_rounded, tooltip: 'Remover fotografia', onPressed: onRemove),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OptionsCard extends StatelessWidget {
-  const _OptionsCard({
-    required this.location,
-    required this.discipline,
-    required this.project,
-    required this.projects,
-    required this.onProjectChanged,
-  });
-
-  final String location;
-  final String discipline;
-  final String project;
-  final List<String> projects;
-
-  /// null quando o projeto não pode ser trocado (ao editar).
-  final ValueChanged<String>? onProjectChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: AppTheme.card(radius: 18),
-      child: Column(
-        children: [
-          _OptionRow(label: 'Local', value: location),
-          _OptionRow(label: 'Disciplina', value: discipline),
-          _OptionRow(
-            label: 'Projeto',
-            value: project,
-            showDivider: false,
-            onTap: onProjectChanged == null || projects.isEmpty
-                ? null
-                : () => _choose<String>(
-                      context,
-                      title: 'Projeto',
-                      options: projects,
-                      labelOf: (option) => option,
-                      onSelected: onProjectChanged!,
-                    ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _choose<T>(
-    BuildContext context, {
-    required String title,
-    required List<T> options,
-    required String Function(T option) labelOf,
-    required ValueChanged<T> onSelected,
-  }) async {
-    final choice = await showModalBottomSheet<T>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(title, style: Theme.of(sheetContext).textTheme.titleLarge),
-            ),
-            for (final option in options)
-              ListTile(
-                title: Text(labelOf(option), style: const TextStyle(color: Colors.white)),
-                onTap: () => Navigator.pop(sheetContext, option),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (choice != null) onSelected(choice);
-  }
-}
-
-class _OptionRow extends StatelessWidget {
-  const _OptionRow({required this.label, required this.value, this.onTap, this.showDivider = true});
-
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
-  final bool showDivider;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 52,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          border: showDivider ? const Border(bottom: BorderSide(color: AppColors.surfaceBorder)) : null,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
-              ),
-            ),
-            Text(value, style: const TextStyle(fontSize: 15, color: AppColors.textMuted)),
-            if (onTap != null) const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _VisibilitySelector extends StatelessWidget {
-  const _VisibilitySelector({required this.selected, required this.onChanged});
-
-  final EntryVisibility selected;
-  final ValueChanged<EntryVisibility> onChanged;
-
-  String get _hint {
-    return switch (selected) {
-      EntryVisibility.private => 'Só tu vês este registo.',
-      EntryVisibility.friends => 'Os teus amigos podem ver e comentar.',
-      EntryVisibility.public => 'Qualquer pessoa na comunidade pode ver.',
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Quem pode ver',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<EntryVisibility>(
-          segments: [
-            for (final visibility in EntryVisibility.values)
-              ButtonSegment(value: visibility, label: Text(visibility.label)),
-          ],
-          selected: {selected},
-          showSelectedIcon: false,
-          onSelectionChanged: (selection) => onChanged(selection.first),
-          style: SegmentedButton.styleFrom(
-            backgroundColor: AppColors.glass,
-            foregroundColor: AppColors.textSecondary,
-            selectedBackgroundColor: const Color(0x29FFFFFF),
-            selectedForegroundColor: Colors.white,
-            side: const BorderSide(color: AppColors.glassBorder),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(_hint, style: Theme.of(context).textTheme.bodySmall),
-      ],
     );
   }
 }

@@ -104,10 +104,11 @@ class CommunityController extends ChangeNotifier {
     return groups.where((group) => group.name.toLowerCase().contains(text)).toList();
   }
 
-  /// Inscreve no desafio atual (tabela utilizador_desafio).
+  /// Inscreve no desafio atual (tabela utilizador_desafio). Quem já
+  /// participa ("A participar") não é inscrito outra vez.
   Future<void> joinChallenge() async {
     final challenge = _challenge;
-    if (challenge == null) return;
+    if (challenge == null || challenge.isParticipating) return;
     await _api.joinChallenge(challenge.id);
     challenge.isParticipating = true;
     notifyListeners();

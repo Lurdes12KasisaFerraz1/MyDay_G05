@@ -1,0 +1,332 @@
+import 'package:flutter/material.dart';
+
+import '../models/comment.dart';
+import '../models/entry.dart';
+import '../utils/app_colors.dart';
+import '../utils/date_formatter.dart';
+import 'person_avatar.dart';
+import 'round_icon_button.dart';
+import 'tags.dart';
+
+/// Partes do ecrã Detalhe do registo: imagem, informação, local, ações e comentários.
+class EntryHeroImage extends StatelessWidget {
+  const EntryHeroImage({
+    required this.imagePath,
+    required this.isDeleting,
+    required this.canEdit,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final String? imagePath;
+  final bool isDeleting;
+
+  /// Só o dono do projeto (ou um administrador) vê editar e apagar.
+  final bool canEdit;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 290,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (imagePath != null)
+            Image.asset(imagePath!, fit: BoxFit.cover)
+          else
+            const ColoredBox(color: AppColors.surface),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x730B0B0E), Colors.transparent, Color(0xCC0B0B0E), AppColors.background],
+                stops: [0, 0.38, 0.82, 1],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Row(
+                  children: [
+                    RoundIconButton(
+                      icon: Icons.chevron_left_rounded,
+                      tooltip: 'Voltar',
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const Spacer(),
+                    if (canEdit) ...[
+                      RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar registo', onPressed: onEdit),
+                      const SizedBox(width: 8),
+                    ],
+                    if (!canEdit)
+                      const SizedBox.shrink()
+                    else if (isDeleting)
+                      const SizedBox.square(
+                        dimension: 44,
+                        child: Padding(
+                          padding: EdgeInsets.all(12),
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    else
+                      RoundIconButton(icon: Icons.delete_outline_rounded, tooltip: 'Apagar registo', onPressed: onDelete),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class EntryInfo extends StatelessWidget {
+  const EntryInfo({required this.entry, required this.onProjectTap, required this.onMapTap});
+
+  final Entry entry;
+  final VoidCallback onProjectTap;
+  final VoidCallback onMapTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            SubjectChip(subject: entry.subject),
+            const SizedBox(width: 8),
+            ActionChip(
+              label: Text(entry.project),
+              onPressed: onProjectTap,
+              backgroundColor: AppColors.glass,
+              side: BorderSide.none,
+              labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+              visualDensity: VisualDensity.compact,
+            ),
+            const Spacer(),
+            VisibilityBadge(visibility: entry.visibility),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(entry.title, style: textTheme.headlineMedium?.copyWith(fontSize: 26)),
+        const SizedBox(height: 4),
+        Text(DateFormatter.shortDateTime(entry.createdAt), style: textTheme.bodySmall),
+        if (entry.text.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(entry.text, style: textTheme.bodyLarge),
+        ],
+        if (entry.location != null) ...[
+          const SizedBox(height: 14),
+          EntryLocationRow(location: entry.location!, onMapTap: onMapTap),
+        ],
+        if (entry.tags.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final tag in entry.tags)
+                Text('#$tag', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link)),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class EntryLocationRow extends StatelessWidget {
+  const EntryLocationRow({required this.location, required this.onMapTap});
+
+  final String location;
+  final VoidCallback onMapTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        children: [
+          const Icon(Icons.place_outlined, size: 20, color: AppColors.link),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              location,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+            ),
+          ),
+          TextButton(
+            onPressed: onMapTap,
+            child: const Text('Ver no mapa', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class EntryActionsBar extends StatelessWidget {
+  const EntryActionsBar({required this.entry, required this.onFavorite, required this.onExport});
+
+  final Entry entry;
+  final VoidCallback onFavorite;
+  final VoidCallback onExport;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border.symmetric(horizontal: BorderSide(color: AppColors.surfaceBorder)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextButton.icon(
+              onPressed: onFavorite,
+              icon: Icon(
+                entry.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                color: entry.isFavorite ? AppColors.favorite : AppColors.textSecondary,
+              ),
+              label: Text(entry.isFavorite ? 'Favorito' : 'Favoritar'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+            ),
+          ),
+          Expanded(
+            child: TextButton.icon(
+              onPressed: null,
+              icon: const Icon(Icons.chat_bubble_outline_rounded),
+              label: Text('${entry.comments.isEmpty ? entry.commentsCount : entry.comments.length}'),
+              style: TextButton.styleFrom(disabledForegroundColor: AppColors.textSecondary),
+            ),
+          ),
+          Expanded(
+            child: TextButton.icon(
+              onPressed: onExport,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text('PDF'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class CommentTile extends StatelessWidget {
+  const CommentTile({required this.comment});
+
+  final Comment comment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PersonAvatar(
+            name: comment.authorName,
+            photoUrl: comment.authorPhotoUrl,
+            assetPath: comment.authorAvatar,
+            radius: 18,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.only(
+                  topRight: Radius.circular(16),
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                  topLeft: Radius.circular(4),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${comment.authorName} · ${DateFormatter.timeAgo(comment.createdAt)}',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(comment.text, style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class CommentInput extends StatelessWidget {
+  const CommentInput({required this.controller, required this.onSend});
+
+  final TextEditingController controller;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.navBar,
+        border: Border(top: BorderSide(color: AppColors.surfaceBorder)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  onSubmitted: (_) => onSend(),
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    hintText: 'Escreve um comentário…',
+                    hintStyle: const TextStyle(color: AppColors.textSubtle),
+                    filled: true,
+                    fillColor: AppColors.glass,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(23),
+                  boxShadow: AppColors.primaryGlow,
+                ),
+                child: IconButton(
+                  tooltip: 'Enviar comentário',
+                  icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                  onPressed: onSend,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

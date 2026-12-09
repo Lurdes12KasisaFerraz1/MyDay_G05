@@ -3,18 +3,16 @@ import 'package:flutter/material.dart';
 import '../controllers/community_controller.dart';
 import '../controllers/load_status.dart';
 import '../controllers/message_controller.dart';
-import '../models/entry.dart';
 import '../models/post.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
-import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../widgets/choice_tabs.dart';
+import '../widgets/community_widgets.dart';
 import '../widgets/guest_banner.dart';
-import '../widgets/person_avatar.dart';
 import '../widgets/post_card.dart';
 import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
@@ -72,21 +70,7 @@ class CommunityScreen extends StatelessWidget {
 
   /// Abre a publicação no ecrã do registo, onde se veem e escrevem comentários.
   void _openPost(BuildContext context, Post post) {
-    final entry = Entry(
-      id: '${post.id}',
-      title: post.title,
-      text: post.text,
-      subject: post.subject,
-      project: post.project,
-      createdAt: post.createdAt,
-      visibility: post.visibility,
-      imagePath: AppImages.forSubject(post.subject),
-      author: post.author,
-      isFavorite: post.isFavorite,
-      favoritesCount: post.favoritesCount,
-      commentsCount: post.commentsCount,
-    );
-    Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: entry);
+    Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: post.toEntry());
   }
 
   @override
@@ -135,7 +119,7 @@ class CommunityScreen extends StatelessWidget {
               ..._groupsSection(context)
             else ...[
               if (challenge != null) ...[
-                _ChallengeBanner(
+                ChallengeBanner(
                   title: challenge.title,
                   label: challenge.isMonthly ? 'Desafio do mês' : 'Desafio da semana',
                   isParticipating: challenge.isParticipating,
@@ -145,7 +129,7 @@ class CommunityScreen extends StatelessWidget {
               ],
               if (communityController.feed == CommunityFeed.discover &&
                   communityController.followersToFollowBack.isNotEmpty) ...[
-                _FollowersSection(
+                FollowersSection(
                   people: communityController.followersToFollowBack,
                   onFollow: (person) => _follow(context, person),
                 ),
@@ -231,143 +215,5 @@ class CommunityScreen extends StatelessWidget {
         const SizedBox(height: 14),
       ],
     ];
-  }
-}
-
-/// "Seguem-te": quem te segue e ainda não segues (mockup 09b).
-class _FollowersSection extends StatelessWidget {
-  const _FollowersSection({required this.people, required this.onFollow});
-
-  final List<User> people;
-  final ValueChanged<User> onFollow;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Seguem-te', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
-        const SizedBox(height: 8),
-        for (final person in people)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(
-              children: [
-                PersonAvatar.user(person, radius: 21),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        person.name,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
-                      ),
-                      const Text(
-                        'Segue-te · ainda não a segues',
-                        style: TextStyle(fontSize: 13, color: AppColors.textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => onFollow(person),
-                  child: const Text(
-                    'Seguir',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.link),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const Divider(color: AppColors.surfaceBorder, height: 16),
-      ],
-    );
-  }
-}
-class _ChallengeBanner extends StatelessWidget {
-  const _ChallengeBanner({
-    required this.title,
-    required this.label,
-    required this.isParticipating,
-    required this.onParticipate,
-  });
-
-  final String title;
-
-  /// "Desafio do mês" ou "Desafio da semana".
-  final String label;
-
-  /// Já inscrito: o botão passa a "A participar" (mockup 09).
-  final bool isParticipating;
-  final VoidCallback onParticipate;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: SizedBox(
-        height: 150,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(AppImages.classroom, fit: BoxFit.cover),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xF50B0B0E), Color(0xBF0B0B0E), Color(0x260B0B0E)],
-                  stops: [0, 0.55, 1],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: 230,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 128,
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.gold,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        label,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white),
-                    ),
-                    const Spacer(),
-                    SizedBox(
-                      height: 34,
-                      child: FilledButton(
-                        onPressed: onParticipate,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF0B1F44),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-                        ),
-                        child: Text(isParticipating ? 'A participar' : 'Participar'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

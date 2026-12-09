@@ -79,9 +79,7 @@ class _MainScreenState extends State<MainScreen> {
     final hasAccount = await ensureAccount(context, widget.authController, 'participar nos desafios');
     if (!hasAccount || !mounted) return;
     try {
-      if (!(widget.communityController.challenge?.isParticipating ?? false)) {
-        await widget.communityController.joinChallenge();
-      }
+      await widget.communityController.joinChallenge();
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
       return;

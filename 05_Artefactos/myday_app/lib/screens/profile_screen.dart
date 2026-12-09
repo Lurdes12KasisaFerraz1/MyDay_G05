@@ -6,11 +6,11 @@ import '../controllers/settings_controller.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../utils/app_theme.dart';
 import '../utils/messages.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/profile_qr_sheet.dart';
+import '../widgets/profile_widgets.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
 
@@ -71,14 +71,14 @@ class ProfileScreen extends StatelessWidget {
         // Os números vêm da API (refreshProfile) e podem chegar depois.
         ListenableBuilder(
           listenable: authController,
-          builder: (context, _) => _StatsCard(user: user),
+          builder: (context, _) => ProfileStatsCard(user: user),
         ),
         const SizedBox(height: 22),
         const SectionHeader(title: 'Conquistas'),
         const SizedBox(height: 12),
         ListenableBuilder(
           listenable: diaryController,
-          builder: (context, _) => _Achievements(
+          builder: (context, _) => AchievementsRow(
             streakDays: diaryController.bestStreak,
             hasPublicProject: diaryController.hasPublicProject,
           ),
@@ -88,7 +88,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 12),
         ListenableBuilder(
           listenable: settingsController,
-          builder: (context, _) => _SettingsCard(
+          builder: (context, _) => SettingsCard(
             settings: settingsController,
             onLanguage: () => Navigator.pushNamed(context, AppRoutes.language, arguments: true),
             onExport: () => showNotAvailable(context, 'A exportação de dados'),
@@ -204,248 +204,6 @@ class _GuestProfile extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _StatsCard extends StatelessWidget {
-  const _StatsCard({required this.user});
-
-  final User user;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: AppTheme.card(),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            _Stat(value: user.entriesCount, label: 'Registos'),
-            const VerticalDivider(color: AppColors.surfaceBorder, width: 1),
-            _Stat(value: user.followers, label: 'Seguidores'),
-            const VerticalDivider(color: AppColors.surfaceBorder, width: 1),
-            _Stat(value: user.following, label: 'A seguir'),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-
-  final int value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            '$value',
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
-          ),
-          Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Achievements extends StatelessWidget {
-  const _Achievements({required this.streakDays, required this.hasPublicProject});
-
-  final int streakDays;
-  final bool hasPublicProject;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _Achievement(
-          icon: Icons.local_fire_department_rounded,
-          label: '7 dias seguidos',
-          color: AppColors.gold,
-          unlocked: streakDays >= 7,
-        ),
-        const SizedBox(width: 10),
-        _Achievement(
-          icon: Icons.public_rounded,
-          label: '1.º projeto público',
-          color: AppColors.link,
-          unlocked: hasPublicProject,
-        ),
-        const SizedBox(width: 10),
-        _Achievement(
-          icon: Icons.emoji_events_outlined,
-          label: '30 dias seguidos',
-          color: AppColors.gold,
-          unlocked: streakDays >= 30,
-        ),
-      ],
-    );
-  }
-}
-
-class _Achievement extends StatelessWidget {
-  const _Achievement({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.unlocked,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final bool unlocked;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: AppTheme.card(radius: 18),
-        child: Column(
-          children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: unlocked ? color.withAlpha(41) : AppColors.glass,
-              child: Icon(unlocked ? icon : Icons.lock_outline_rounded, color: unlocked ? color : AppColors.textSubtle),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: unlocked ? Colors.white : AppColors.textMuted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({
-    required this.settings,
-    required this.onLanguage,
-    required this.onExport,
-    required this.onDeleteAccount,
-  });
-
-  final SettingsController settings;
-  final VoidCallback onLanguage;
-  final VoidCallback onExport;
-  final VoidCallback onDeleteAccount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: AppTheme.card(),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          _SettingSwitch(
-            title: 'Localização',
-            subtitle: 'Só quando adicionas a um registo',
-            value: settings.locationEnabled,
-            onChanged: settings.setLocation,
-          ),
-          _SettingSwitch(
-            title: 'Microfone',
-            subtitle: 'Para gravar áudio',
-            value: settings.microphoneEnabled,
-            onChanged: settings.setMicrophone,
-          ),
-          _SettingSwitch(
-            title: 'Lembretes diários',
-            subtitle: 'Dias úteis às 18:30',
-            value: settings.remindersEnabled,
-            onChanged: settings.setReminders,
-          ),
-          // Como no mockup: globo, "Língua" e a língua atual à direita.
-          ListTile(
-            leading: const Icon(Icons.language_rounded, color: AppColors.textMuted),
-            minLeadingWidth: 24,
-            title: const Text(
-              'Língua',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(settings.language.nativeName, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-              ],
-            ),
-            onTap: onLanguage,
-          ),
-          const Divider(height: 1, color: AppColors.surfaceBorder),
-          ListTile(
-            title: const Text(
-              'Exportar os meus dados',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
-            ),
-            trailing: const Icon(Icons.download_rounded, color: AppColors.textMuted),
-            onTap: onExport,
-          ),
-          const Divider(height: 1, color: AppColors.surfaceBorder),
-          ListTile(
-            title: const Text(
-              'Apagar conta',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.error),
-            ),
-            onTap: onDeleteAccount,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingSwitch extends StatelessWidget {
-  const _SettingSwitch({
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SwitchListTile(
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
-          ),
-          subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-          value: value,
-          // Interruptor do mockup: bola branca, azul ligado e cinzento desligado.
-          activeTrackColor: AppColors.primary,
-          activeThumbColor: Colors.white,
-          inactiveThumbColor: Colors.white,
-          inactiveTrackColor: const Color(0x38FFFFFF),
-          trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-          onChanged: onChanged,
-        ),
-        const Divider(height: 1, color: AppColors.surfaceBorder),
       ],
     );
   }

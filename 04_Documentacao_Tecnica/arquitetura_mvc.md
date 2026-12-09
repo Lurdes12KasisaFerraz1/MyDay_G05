@@ -51,6 +51,10 @@ As operações que podem falhar lançam uma `AppException`; o ecrã apanha-a e d
 
 O aspeto dos cartões (fundo, cantos e contorno) está num só sítio, `AppTheme.card()`, em `lib/utils/app_theme.dart`.
 
+Os ecrãs maiores têm as suas partes num ficheiro próprio em `widgets/`, para cada ecrã ficar curto e fácil de ler: `admin_widgets.dart` e `new_challenge_sheet.dart` (Administração), `new_entry_widgets.dart` (Novo registo), `entry_detail_widgets.dart` (Detalhe do registo), `profile_widgets.dart` (Perfil), `community_widgets.dart` (Comunidade) e `calendar_widgets.dart` (Calendário). O ecrã fica só com o estado, as ações e a montagem das partes.
+
+Regras seguidas (aula 13–14): os modelos não importam `material.dart`; os controladores não desenham widgets nem navegam; a lógica (por exemplo converter uma publicação num registo com `Post.toEntry()`, ou não inscrever duas vezes no mesmo desafio) fica nos modelos e controladores, não nos ecrãs.
+
 As cores, o tema e o tipo de letra estão centralizados em `lib/utils/app_colors.dart` e `lib/utils/app_theme.dart`.
 
 ## Navegação

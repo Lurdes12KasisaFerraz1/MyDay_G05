@@ -487,6 +487,20 @@ void main() {
       expect(community.groups, isNotEmpty);
     });
 
+    test('uma publicação abre como registo com o mesmo id e título', () async {
+      final server = FakeServer();
+      await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+      await community.load();
+      final post = community.posts.first;
+
+      final entry = post.toEntry();
+
+      expect(entry.id, '${post.id}');
+      expect(entry.title, post.title);
+      expect(entry.author, post.author);
+    });
+
     test('depois de participar, o desafio fica "A participar"', () async {
       final server = FakeServer();
       await _loggedIn(server, email: _diogo, password: _diogoPassword);

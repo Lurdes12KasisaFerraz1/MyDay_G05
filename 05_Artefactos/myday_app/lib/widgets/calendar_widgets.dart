@@ -8,7 +8,7 @@ import '../utils/date_formatter.dart';
 
 /// Partes do ecrã Calendário: sequência de dias, mês e recompensas.
 class StreakHero extends StatelessWidget {
-  const StreakHero({required this.currentStreak, required this.bestStreak, required this.nextReward});
+  const StreakHero({super.key, required this.currentStreak, required this.bestStreak, required this.nextReward});
 
   final int currentStreak;
   final int bestStreak;
@@ -79,6 +79,7 @@ class StreakHero extends StatelessWidget {
 
 class MonthCalendar extends StatelessWidget {
   const MonthCalendar({
+    super.key,
     required this.month,
     required this.selectedDay,
     required this.activeDays,
@@ -173,7 +174,7 @@ class MonthCalendar extends StatelessWidget {
 }
 
 class DayCell extends StatelessWidget {
-  const DayCell({required this.day, required this.isActive, required this.isSelected, required this.onTap});
+  const DayCell({super.key, required this.day, required this.isActive, required this.isSelected, required this.onTap});
 
   final DateTime day;
   final bool isActive;
@@ -223,7 +224,7 @@ class DayCell extends StatelessWidget {
 }
 
 class RewardsGrid extends StatelessWidget {
-  const RewardsGrid({required this.bestStreak});
+  const RewardsGrid({super.key, required this.bestStreak});
 
   final int bestStreak;
 
@@ -260,7 +261,7 @@ class RewardsGrid extends StatelessWidget {
 }
 
 class RewardBadge extends StatelessWidget {
-  const RewardBadge({required this.reward, required this.icon, required this.unlocked});
+  const RewardBadge({super.key, required this.reward, required this.icon, required this.unlocked});
 
   final StreakReward reward;
   final IconData icon;

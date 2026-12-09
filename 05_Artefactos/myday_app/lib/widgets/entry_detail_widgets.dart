@@ -11,6 +11,7 @@ import 'tags.dart';
 /// Partes do ecrã Detalhe do registo: imagem, informação, local, ações e comentários.
 class EntryHeroImage extends StatelessWidget {
   const EntryHeroImage({
+    super.key,
     required this.imagePath,
     required this.isDeleting,
     required this.canEdit,
@@ -88,7 +89,7 @@ class EntryHeroImage extends StatelessWidget {
 }
 
 class EntryInfo extends StatelessWidget {
-  const EntryInfo({required this.entry, required this.onProjectTap, required this.onMapTap});
+  const EntryInfo({super.key, required this.entry, required this.onProjectTap, required this.onMapTap});
 
   final Entry entry;
   final VoidCallback onProjectTap;
@@ -145,7 +146,7 @@ class EntryInfo extends StatelessWidget {
 }
 
 class EntryLocationRow extends StatelessWidget {
-  const EntryLocationRow({required this.location, required this.onMapTap});
+  const EntryLocationRow({super.key, required this.location, required this.onMapTap});
 
   final String location;
   final VoidCallback onMapTap;
@@ -176,7 +177,7 @@ class EntryLocationRow extends StatelessWidget {
 }
 
 class EntryActionsBar extends StatelessWidget {
-  const EntryActionsBar({required this.entry, required this.onFavorite, required this.onExport});
+  const EntryActionsBar({super.key, required this.entry, required this.onFavorite, required this.onExport});
 
   final Entry entry;
   final VoidCallback onFavorite;
@@ -224,7 +225,7 @@ class EntryActionsBar extends StatelessWidget {
 }
 
 class CommentTile extends StatelessWidget {
-  const CommentTile({required this.comment});
+  const CommentTile({super.key, required this.comment});
 
   final Comment comment;
 
@@ -274,7 +275,7 @@ class CommentTile extends StatelessWidget {
 }
 
 class CommentInput extends StatelessWidget {
-  const CommentInput({required this.controller, required this.onSend});
+  const CommentInput({super.key, required this.controller, required this.onSend});
 
   final TextEditingController controller;
   final VoidCallback onSend;

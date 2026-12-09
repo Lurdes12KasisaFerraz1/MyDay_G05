@@ -8,7 +8,7 @@ import 'person_avatar.dart';
 /// Partes do ecrã Comunidade: secção Seguem-te e faixa do desafio.
 /// "Seguem-te": quem te segue e ainda não segues (mockup 09b).
 class FollowersSection extends StatelessWidget {
-  const FollowersSection({required this.people, required this.onFollow});
+  const FollowersSection({super.key, required this.people, required this.onFollow});
 
   final List<User> people;
   final ValueChanged<User> onFollow;
@@ -60,6 +60,7 @@ class FollowersSection extends StatelessWidget {
 
 class ChallengeBanner extends StatelessWidget {
   const ChallengeBanner({
+    super.key,
     required this.title,
     required this.label,
     required this.isParticipating,

@@ -9,7 +9,7 @@ import 'gradient_button.dart';
 /// Folha para o administrador lançar um desafio novo (título, descrição e datas).
 /// Formulário curto para criar um desafio (POST /desafios).
 class NewChallengeSheet extends StatefulWidget {
-  const NewChallengeSheet({required this.adminController});
+  const NewChallengeSheet({super.key, required this.adminController});
 
   final AdminController adminController;
 

@@ -8,7 +8,7 @@ import 'round_icon_button.dart';
 
 /// Partes do ecrã Novo registo: anexos, pré-visualização da foto, opções e visibilidade.
 class AttachmentButtons extends StatelessWidget {
-  const AttachmentButtons({required this.selected, required this.onTap, this.loading});
+  const AttachmentButtons({super.key, required this.selected, required this.onTap, this.loading});
 
   final Set<AttachmentType> selected;
   final AttachmentType? loading;
@@ -44,6 +44,7 @@ class AttachmentButtons extends StatelessWidget {
 
 class AttachmentButton extends StatelessWidget {
   const AttachmentButton({
+    super.key,
     required this.label,
     required this.icon,
     required this.isSelected,
@@ -90,7 +91,7 @@ class AttachmentButton extends StatelessWidget {
 }
 
 class PhotoPreview extends StatelessWidget {
-  const PhotoPreview({required this.imagePath, required this.onRemove});
+  const PhotoPreview({super.key, required this.imagePath, required this.onRemove});
 
   final String imagePath;
   final VoidCallback onRemove;
@@ -115,6 +116,7 @@ class PhotoPreview extends StatelessWidget {
 
 class EntryOptionsCard extends StatelessWidget {
   const EntryOptionsCard({
+    super.key,
     required this.location,
     required this.discipline,
     required this.project,
@@ -189,7 +191,7 @@ class EntryOptionsCard extends StatelessWidget {
 }
 
 class EntryOptionRow extends StatelessWidget {
-  const EntryOptionRow({required this.label, required this.value, this.onTap, this.showDivider = true});
+  const EntryOptionRow({super.key, required this.label, required this.value, this.onTap, this.showDivider = true});
 
   final String label;
   final String value;
@@ -224,7 +226,7 @@ class EntryOptionRow extends StatelessWidget {
 }
 
 class VisibilitySelector extends StatelessWidget {
-  const VisibilitySelector({required this.selected, required this.onChanged});
+  const VisibilitySelector({super.key, required this.selected, required this.onChanged});
 
   final EntryVisibility selected;
   final ValueChanged<EntryVisibility> onChanged;

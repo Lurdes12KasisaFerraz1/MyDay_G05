@@ -11,7 +11,7 @@ import 'round_icon_button.dart';
 
 /// Partes do ecrã de Administração: cabeçalho, totais, contas e desafios.
 class AdminHeader extends StatelessWidget {
-  const AdminHeader({required this.adminName, required this.onLanguage, required this.onLogout});
+  const AdminHeader({super.key, required this.adminName, required this.onLanguage, required this.onLogout});
 
   final String adminName;
   final VoidCallback onLanguage;
@@ -58,7 +58,7 @@ class AdminHeader extends StatelessWidget {
 }
 
 class AdminStatTile extends StatelessWidget {
-  const AdminStatTile({required this.value, required this.label, required this.icon});
+  const AdminStatTile({super.key, required this.value, required this.label, required this.icon});
 
   final int value;
   final String label;
@@ -86,7 +86,7 @@ class AdminStatTile extends StatelessWidget {
 
 /// Botão pequeno das listas (Desbloquear, Bloquear, Remover).
 class AdminActionButton extends StatelessWidget {
-  const AdminActionButton({required this.label, required this.onPressed, this.isDanger = false});
+  const AdminActionButton({super.key, required this.label, required this.onPressed, this.isDanger = false});
 
   final String label;
   final VoidCallback onPressed;
@@ -105,7 +105,7 @@ class AdminActionButton extends StatelessWidget {
 }
 
 class AdminCard extends StatelessWidget {
-  const AdminCard({required this.children});
+  const AdminCard({super.key, required this.children});
 
   final List<Widget> children;
 
@@ -119,7 +119,7 @@ class AdminCard extends StatelessWidget {
 }
 
 class AdminUserTile extends StatelessWidget {
-  const AdminUserTile({required this.user, required this.subtitle, this.title, this.trailing});
+  const AdminUserTile({super.key, required this.user, required this.subtitle, this.title, this.trailing});
 
   final User user;
 
@@ -143,7 +143,7 @@ class AdminUserTile extends StatelessWidget {
 }
 
 class AdminChallengeCard extends StatelessWidget {
-  const AdminChallengeCard({required this.challenge});
+  const AdminChallengeCard({super.key, required this.challenge});
 
   final Challenge challenge;
 
@@ -197,7 +197,7 @@ class AdminChallengeCard extends StatelessWidget {
 }
 
 class AdminEmptyNote extends StatelessWidget {
-  const AdminEmptyNote(this.text);
+  const AdminEmptyNote(this.text, {super.key});
 
   final String text;
 

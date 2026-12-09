@@ -7,7 +7,7 @@ import '../utils/app_theme.dart';
 
 /// Partes do ecrã Perfil: números, conquistas e privacidade e permissões.
 class ProfileStatsCard extends StatelessWidget {
-  const ProfileStatsCard({required this.user});
+  const ProfileStatsCard({super.key, required this.user});
 
   final User user;
 
@@ -32,7 +32,7 @@ class ProfileStatsCard extends StatelessWidget {
 }
 
 class ProfileStat extends StatelessWidget {
-  const ProfileStat({required this.value, required this.label});
+  const ProfileStat({super.key, required this.value, required this.label});
 
   final int value;
   final String label;
@@ -54,7 +54,7 @@ class ProfileStat extends StatelessWidget {
 }
 
 class AchievementsRow extends StatelessWidget {
-  const AchievementsRow({required this.streakDays, required this.hasPublicProject});
+  const AchievementsRow({super.key, required this.streakDays, required this.hasPublicProject});
 
   final int streakDays;
   final bool hasPublicProject;
@@ -90,6 +90,7 @@ class AchievementsRow extends StatelessWidget {
 
 class AchievementTile extends StatelessWidget {
   const AchievementTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.color,
@@ -133,6 +134,7 @@ class AchievementTile extends StatelessWidget {
 
 class SettingsCard extends StatelessWidget {
   const SettingsCard({
+    super.key,
     required this.settings,
     required this.onLanguage,
     required this.onExport,
@@ -212,6 +214,7 @@ class SettingsCard extends StatelessWidget {
 
 class SettingSwitch extends StatelessWidget {
   const SettingSwitch({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.value,

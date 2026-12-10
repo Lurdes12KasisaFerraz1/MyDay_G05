@@ -6,7 +6,7 @@ import 'app_text_field.dart';
 import 'gradient_button.dart';
 import 'person_avatar.dart';
 
-/// Folhas dos grupos: criar um grupo e escolher quem juntar.
+// Folhas dos grupos: criar um grupo e escolher quem juntar.
 
 /// Pede o nome e a descrição do grupo novo (ou null se a pessoa cancelar).
 Future<({String name, String description})?> showNewGroupSheet(BuildContext context) {

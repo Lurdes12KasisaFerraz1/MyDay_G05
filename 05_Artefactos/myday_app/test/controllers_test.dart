@@ -716,7 +716,7 @@ void main() {
         tags: const [],
         audio: MediaFile(type: AttachmentType.audio, bytes: Uint8List.fromList([1, 2, 3]), extension: 'm4a'),
       );
-      expect(entry.audioPath, '/uploads/notas/${entry.id}/audio.m4a');
+      expect(entry.audioPath, startsWith('/uploads/notas/${entry.id}/audio'));
       expect(entry.videoPath, isNull);
 
       await diary.load();

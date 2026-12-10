@@ -123,25 +123,40 @@ class MediaPreview extends StatelessWidget {
   }
 }
 
-class PhotoPreview extends StatelessWidget {
-  const PhotoPreview({super.key, required this.image, required this.onRemove});
+/// Fotografias do registo lado a lado, cada uma com um botão para a tirar.
+class PhotoStrip extends StatelessWidget {
+  const PhotoStrip({super.key, required this.images, required this.onRemove});
 
-  final ImageProvider image;
-  final VoidCallback onRemove;
+  final List<ImageProvider> images;
+
+  /// Recebe a posição da foto a tirar.
+  final ValueChanged<int> onRemove;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: Stack(
-        children: [
-          Image(image: image, height: 150, width: double.infinity, fit: BoxFit.cover),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: RoundIconButton(icon: Icons.close_rounded, tooltip: 'Remover fotografia', onPressed: onRemove),
+    return SizedBox(
+      height: 110,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: images.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        itemBuilder: (context, index) => ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Stack(
+            children: [
+              Image(image: images[index], width: 110, height: 110, fit: BoxFit.cover),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: RoundIconButton(
+                  icon: Icons.close_rounded,
+                  tooltip: 'Remover fotografia',
+                  onPressed: () => onRemove(index),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

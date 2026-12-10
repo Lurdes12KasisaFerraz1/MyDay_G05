@@ -9,6 +9,7 @@ import '../models/media_file.dart';
 import '../models/photo_choice.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
+import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../utils/validators.dart';
@@ -53,7 +54,11 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   late EntryVisibility _visibility = widget.entryToEdit?.visibility ?? EntryVisibility.private;
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   bool _isSaving = false;
-  PhotoChoice? _photo;
+  /// Fotografias novas, escolhidas agora (ainda por enviar).
+  final List<PhotoChoice> _photos = [];
+
+  /// Ao editar: as fotografias já guardadas que foram tiradas.
+  final Set<int> _removedPhotoIds = {};
 
   /// Vídeo e áudio gravados agora (ainda por enviar).
   MediaFile? _video;
@@ -114,6 +119,30 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       case AttachmentType.audio:
         await _chooseMedia(type);
     }
+  }
+
+  // Fotografias já guardadas que continuam no registo (ao editar).
+  List<EntryPhoto> get _savedPhotos => [
+        for (final photo in widget.entryToEdit?.photos ?? const <EntryPhoto>[])
+          if (!_removedPhotoIds.contains(photo.id)) photo,
+      ];
+
+  /// Todas as fotografias que o registo vai ter: as guardadas e as novas.
+  List<ImageProvider> get _photoImages => [
+        for (final photo in _savedPhotos) AppImages.provider(photo.path),
+        for (final photo in _photos)
+          if (photo.bytes != null) MemoryImage(photo.bytes!) else AssetImage(photo.assetPath!),
+      ];
+
+  void _removePhoto(int index) {
+    final saved = _savedPhotos;
+    setState(() {
+      if (index < saved.length) {
+        _removedPhotoIds.add(saved[index].id);
+      } else {
+        _photos.removeAt(index - saved.length);
+      }
+    });
   }
 
   // Vídeo e áudio que o registo vai ter (os novos ou os que já estavam guardados).
@@ -195,8 +224,16 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   }
 
   Future<void> _choosePhoto() async {
-    final photo = await showEntryPhotoPicker(context, selected: _photo?.assetPath);
-    if (photo != null) setState(() => _photo = photo);
+    if (_photoImages.length >= DiaryController.maxPhotos) {
+      await showAlert(
+        context,
+        title: 'Máximo de fotografias',
+        message: 'Cada registo tem no máximo ${DiaryController.maxPhotos} fotografias. Tira uma para juntar outra.',
+      );
+      return;
+    }
+    final photo = await showEntryPhotoPicker(context);
+    if (photo != null) setState(() => _photos.add(photo));
   }
 
   Future<void> _toggleLocation() async {
@@ -264,7 +301,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           location: _locationLabel,
           latitude: _location?.latitude,
           longitude: _location?.longitude,
-          photo: _photo,
+          photos: _photos,
+          removedPhotoIds: _removedPhotoIds.toList(),
           video: _video,
           audio: _audio,
           removeVideo: _removeVideo && _video == null,
@@ -283,7 +321,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           location: _locationLabel,
           latitude: _location?.latitude,
           longitude: _location?.longitude,
-          photo: _photo,
+          photos: _photos,
           video: _video,
           audio: _audio,
         );
@@ -338,7 +376,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                       const SizedBox(height: 16),
                       AttachmentButtons(
                         selected: {
-                          if (_photo != null) AttachmentType.photo,
+                          if (_photoImages.isNotEmpty) AttachmentType.photo,
                           if (_hasVideo) AttachmentType.video,
                           if (_hasAudio) AttachmentType.audio,
                           if (_locationLabel != null) AttachmentType.location,
@@ -362,14 +400,9 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                           onRemove: () => _removeMedia(AttachmentType.audio),
                         ),
                       ],
-                      if (_photo != null) ...[
+                      if (_photoImages.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        PhotoPreview(
-                          image: _photo!.bytes != null
-                              ? MemoryImage(_photo!.bytes!)
-                              : AssetImage(_photo!.assetPath!),
-                          onRemove: () => setState(() => _photo = null),
-                        ),
+                        PhotoStrip(images: _photoImages, onRemove: _removePhoto),
                       ],
                       const SizedBox(height: 16),
                       EntryOptionsCard(

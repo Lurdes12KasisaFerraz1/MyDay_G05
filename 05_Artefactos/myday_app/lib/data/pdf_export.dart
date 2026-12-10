@@ -20,7 +20,15 @@ class PdfExport {
   /// PDF de um registo: foto, título, data, projeto, texto, local, tags e comentários.
   static Future<Uint8List> entry(Entry entry) async {
     final theme = await _theme();
-    final photo = entry.imagePath == null ? null : await _image(entry.imagePath!);
+    // Todas as fotos do registo (ou a imagem da disciplina, se não tiver fotos).
+    final paths = entry.photos.isEmpty
+        ? [if (entry.imagePath != null) entry.imagePath!]
+        : [for (final photo in entry.photos) photo.path];
+    final photos = <pw.MemoryImage>[];
+    for (final path in paths) {
+      final image = await _image(path);
+      if (image != null) photos.add(image);
+    }
     final pdf = pw.Document(theme: theme);
 
     pdf.addPage(
@@ -29,9 +37,9 @@ class PdfExport {
         margin: const pw.EdgeInsets.all(40),
         build: (context) => [
           _header('Registo do diário'),
-          if (photo != null) ...[
-            pw.Center(child: pw.Image(photo, height: 220, fit: pw.BoxFit.contain)),
-            pw.SizedBox(height: 16),
+          for (final photo in photos) ...[
+            pw.Center(child: pw.Image(photo, height: 200, fit: pw.BoxFit.contain)),
+            pw.SizedBox(height: 12),
           ],
           ..._entryBlock(entry),
           if (entry.comments.isNotEmpty) ...[

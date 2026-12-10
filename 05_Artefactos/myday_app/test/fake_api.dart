@@ -160,6 +160,9 @@ class FakeServer {
     {'id': 4, 'de': 9, 'para': 3, 'texto': 'Gostei do teu registo!', 'envio': DateTime(2026, 12, 6, 9), 'leitura': null},
   ];
 
+  /// Número para os ficheiros e fotos novos (como o fic_id da base de dados).
+  int _proximoFicheiro = 1;
+
   // ---------- Conversa dos grupos (id do grupo → mensagens) ----------
   final Map<int, List<Map<String, dynamic>>> _mensagensGrupo = {};
 
@@ -349,10 +352,19 @@ class FakeServer {
       return http.Response('', 204);
     }
 
-    // Tirar a foto, o vídeo ou o áudio de uma nota: DELETE /notas/:id/ficheiros/:tipo.
+    // Tirar uma foto (DELETE /notas/:id/fotos/:fotoId) ou o vídeo ou áudio
+    // (DELETE /notas/:id/ficheiros/:tipo) de uma nota.
     if (segments.length == 4 && segments.first == 'notas' && request.method == 'DELETE') {
       final nota = _notas.firstWhere((n) => n['id'] == int.parse(segments[1]));
-      nota.remove(segments[3]);
+      if (segments[2] == 'fotos') {
+        final fotoId = int.parse(segments[3]);
+        nota['fotos'] = [
+          for (final foto in nota['fotos'] as List<dynamic>? ?? const [])
+            if ((foto as Map)['id'] != fotoId) foto,
+        ];
+      } else {
+        nota.remove(segments[3]);
+      }
       return _json(nota);
     }
 
@@ -366,7 +378,16 @@ class FakeServer {
       if (segments[2] == 'ficheiros') {
         // Como a API: guarda o caminho da imagem da app ou um ficheiro em uploads/notas/<id>/.
         final tipo = body!['tipo'] as String;
-        nota[tipo] = body['caminho'] ?? '/uploads/notas/$id/$tipo.${body['extensao']}';
+        final caminho = body['caminho'] ?? '/uploads/notas/$id/$tipo${_proximoFicheiro++}.${body['extensao']}';
+        if (tipo == 'foto') {
+          // As fotos juntam-se (até 5); o vídeo e o áudio substituem os anteriores.
+          final fotos = [...(nota['fotos'] as List<dynamic>? ?? const [])];
+          if (fotos.length >= 5) return _json({'erro': 'Cada registo tem no máximo 5 fotografias.'}, 400);
+          fotos.add({'id': _proximoFicheiro++, 'caminho': caminho});
+          nota['fotos'] = fotos;
+        } else {
+          nota[tipo] = caminho;
+        }
         return _json(nota, 201);
       }
       if (segments[2] == 'favorito') {

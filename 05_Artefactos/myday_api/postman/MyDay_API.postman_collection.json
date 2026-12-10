@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "066e40ef-c7a6-4fc8-9611-baa6a659993c",
+    "_postman_id": "8d28640c-5cfe-4d79-b413-b81f742d88bf",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os dois scripts SQL executados (01_create e 02_inserts) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -1088,7 +1088,7 @@
           ]
         },
         {
-          "name": "Juntar uma foto à nota",
+          "name": "Juntar uma foto à nota (até 5)",
           "request": {
             "method": "POST",
             "header": [
@@ -1126,7 +1126,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
-                  "pm.test(\"A nota tem a foto\", () => pm.expect(pm.response.json().foto).to.eql(\"assets/images/databases.jpg\"));"
+                  "pm.test(\"A nota tem a foto\", () => pm.expect(pm.response.json().fotos.map(f => f.caminho)).to.include(\"assets/images/databases.jpg\"));"
                 ]
               }
             }

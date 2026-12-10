@@ -29,6 +29,9 @@ class DiaryController extends ChangeNotifier {
   LoadStatus _status = LoadStatus.idle;
   String? _errorMessage;
 
+  /// Número máximo de fotografias por registo (o mesmo limite da API).
+  static const int maxPhotos = 5;
+
   static const List<StreakReward> rewards = [
     StreakReward(days: 3, title: 'Arranque', description: '3 dias seguidos'),
     StreakReward(days: 7, title: 'Uma semana', description: '7 dias seguidos'),
@@ -108,7 +111,7 @@ class DiaryController extends ChangeNotifier {
     });
   }
 
-  /// Cria a nota na base de dados (POST /notas) e envia a foto e o vídeo ou
+  /// Cria a nota na base de dados (POST /notas) e envia as fotos, o vídeo e o
   /// áudio escolhidos (POST /notas/:id/ficheiros).
   Future<Entry> addEntry({
     required String title,
@@ -119,7 +122,7 @@ class DiaryController extends ChangeNotifier {
     String? location,
     double? latitude,
     double? longitude,
-    PhotoChoice? photo,
+    List<PhotoChoice> photos = const [],
     MediaFile? video,
     MediaFile? audio,
   }) async {
@@ -138,8 +141,8 @@ class DiaryController extends ChangeNotifier {
       latitude: latitude,
       longitude: longitude,
     );
-    // A fotografia vai num segundo pedido, já com o id da nota criada.
-    if (photo != null) {
+    // As fotografias vão em pedidos à parte, já com o id da nota criada.
+    for (final photo in photos) {
       created = await _api.addEntryFile(
         created.id,
         assetPath: photo.assetPath,
@@ -174,7 +177,8 @@ class DiaryController extends ChangeNotifier {
     String? location,
     double? latitude,
     double? longitude,
-    PhotoChoice? photo,
+    List<PhotoChoice> photos = const [],
+    List<int> removedPhotoIds = const [],
     MediaFile? video,
     MediaFile? audio,
     bool removeVideo = false,
@@ -195,8 +199,11 @@ class DiaryController extends ChangeNotifier {
     if (removeVideo) updated = await _api.deleteEntryFile(entry.id, 'video');
     if (removeAudio) updated = await _api.deleteEntryFile(entry.id, 'audio');
 
-    // Os ficheiros novos substituem os anteriores na API.
-    if (photo != null) {
+    // Primeiro saem as fotos tiradas, depois entram as novas.
+    for (final photoId in removedPhotoIds) {
+      updated = await _api.deleteEntryPhoto(entry.id, photoId);
+    }
+    for (final photo in photos) {
       updated = await _api.addEntryFile(
         entry.id,
         assetPath: photo.assetPath,
@@ -204,6 +211,7 @@ class DiaryController extends ChangeNotifier {
         extension: photo.extension,
       );
     }
+    // O vídeo e o áudio novos substituem os anteriores na API.
     for (final media in [video, audio]) {
       if (media == null) continue;
       updated = await _api.addEntryFile(

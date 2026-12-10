@@ -10,17 +10,19 @@ import 'round_icon_button.dart';
 import 'tags.dart';
 
 /// Partes do ecrã Detalhe do registo: imagem, informação, local, ações e comentários.
-class EntryHeroImage extends StatelessWidget {
+///
+/// As fotografias do registo, a passar para o lado, com "1/3" no canto.
+class EntryHeroImage extends StatefulWidget {
   const EntryHeroImage({
     super.key,
-    required this.imagePath,
+    required this.images,
     required this.isDeleting,
     required this.canEdit,
     required this.onEdit,
     required this.onDelete,
   });
 
-  final String? imagePath;
+  final List<String> images;
   final bool isDeleting;
 
   /// Só o dono do projeto (ou um administrador) vê editar e apagar.
@@ -29,26 +31,59 @@ class EntryHeroImage extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
+  State<EntryHeroImage> createState() => _EntryHeroImageState();
+}
+
+class _EntryHeroImageState extends State<EntryHeroImage> {
+  int _page = 0;
+
+  @override
   Widget build(BuildContext context) {
+    final images = widget.images;
+    final isDeleting = widget.isDeleting;
+    final canEdit = widget.canEdit;
+    final onEdit = widget.onEdit;
+    final onDelete = widget.onDelete;
+
     return SizedBox(
       height: 290,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (imagePath != null)
-            Image(image: AppImages.provider(imagePath!), fit: BoxFit.cover)
+          if (images.isEmpty)
+            const ColoredBox(color: AppColors.surface)
           else
-            const ColoredBox(color: AppColors.surface),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x730B0B0E), Colors.transparent, Color(0xCC0B0B0E), AppColors.background],
-                stops: [0, 0.38, 0.82, 1],
+            PageView.builder(
+              itemCount: images.length,
+              onPageChanged: (page) => setState(() => _page = page),
+              itemBuilder: (context, index) => Image(image: AppImages.provider(images[index]), fit: BoxFit.cover),
+            ),
+          // O gradiente fica por cima das fotos sem impedir de as passar.
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x730B0B0E), Colors.transparent, Color(0xCC0B0B0E), AppColors.background],
+                  stops: [0, 0.38, 0.82, 1],
+                ),
               ),
             ),
           ),
+          if (images.length > 1)
+            Positioned(
+              right: 20,
+              bottom: 24,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(12)),
+                child: Text(
+                  '${_page + 1}/${images.length}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                ),
+              ),
+            ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),

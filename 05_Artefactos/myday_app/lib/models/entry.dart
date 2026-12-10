@@ -4,6 +4,18 @@ import 'entry_visibility.dart';
 import 'subject.dart';
 import 'user.dart';
 
+/// Uma fotografia do registo guardada na API (tabela ficheiro).
+class EntryPhoto {
+  const EntryPhoto({required this.id, required this.path});
+
+  factory EntryPhoto.fromJson(Map<String, dynamic> json) {
+    return EntryPhoto(id: json['id'] as int, path: json['caminho'] as String);
+  }
+
+  final int id;
+  final String path;
+}
+
 class Entry {
   Entry({
     required this.id,
@@ -18,6 +30,7 @@ class Entry {
     this.latitude,
     this.longitude,
     this.imagePath,
+    this.photos = const [],
     this.videoPath,
     this.audioPath,
     this.tags = const [],
@@ -31,6 +44,10 @@ class Entry {
   factory Entry.fromJson(Map<String, dynamic> json) {
     final subject = Subject.fromDiscipline(json['disciplina'] as String?);
 
+    final photos = [
+      for (final photo in json['fotos'] as List<dynamic>? ?? const [])
+        EntryPhoto.fromJson(photo as Map<String, dynamic>),
+    ];
     final comments = [
       for (final comment in json['comentarios'] as List<dynamic>? ?? const [])
         Comment.fromJson(comment as Map<String, dynamic>),
@@ -47,8 +64,9 @@ class Entry {
       location: json['local'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
-      // A foto guardada na API; sem foto, a imagem da disciplina.
-      imagePath: json['foto'] as String? ?? AppImages.forSubject(subject),
+      // A primeira foto guardada na API; sem fotos, a imagem da disciplina.
+      imagePath: photos.isEmpty ? AppImages.forSubject(subject) : photos.first.path,
+      photos: photos,
       videoPath: json['video'] as String?,
       audioPath: json['audio'] as String?,
       tags: [for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String],
@@ -74,6 +92,10 @@ class Entry {
   final double? latitude;
   final double? longitude;
   final String? imagePath;
+
+  /// Fotografias guardadas na API (até 5).
+  final List<EntryPhoto> photos;
+
   /// Endereços do vídeo e do áudio na API (/uploads/notas/...), se existirem.
   final String? videoPath;
   final String? audioPath;
@@ -112,6 +134,7 @@ class Entry {
       latitude: latitude,
       longitude: longitude,
       imagePath: imagePath,
+      photos: photos,
       videoPath: videoPath,
       audioPath: audioPath,
       tags: tags,

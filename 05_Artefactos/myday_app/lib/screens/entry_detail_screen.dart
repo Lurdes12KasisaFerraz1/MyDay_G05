@@ -189,7 +189,10 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                   slivers: [
                     SliverToBoxAdapter(
                       child: EntryHeroImage(
-                        imagePath: entry.imagePath,
+                        // As fotos do registo; sem fotos, a imagem da disciplina.
+                        images: entry.photos.isEmpty
+                            ? [if (entry.imagePath != null) entry.imagePath!]
+                            : [for (final photo in entry.photos) photo.path],
                         isDeleting: _isDeleting,
                         canEdit: widget.diaryController.canEdit(entry),
                         onEdit: _edit,

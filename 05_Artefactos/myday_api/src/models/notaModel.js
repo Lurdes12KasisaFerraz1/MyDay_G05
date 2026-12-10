@@ -17,8 +17,8 @@ function campos(quem) {
     (select count(*) from favorito where fav_nta_id = nta_id) as favoritos,
     (select count(*) from comentario where com_nta_id = nta_id) as num_comentarios,
     exists (select 1 from favorito where fav_nta_id = nta_id and fav_uti_id = ${v}) as favorito,
-    (select fic_caminho from ficheiro where fic_nta_id = nta_id and fic_tipo = 'foto'
-      order by fic_id desc limit 1) as foto,
+    (select group_concat(concat(fic_id, '|', fic_caminho) order by fic_id separator ',')
+       from ficheiro where fic_nta_id = nta_id and fic_tipo = 'foto') as fotos,
     (select fic_caminho from ficheiro where fic_nta_id = nta_id and fic_tipo = 'video'
       order by fic_id desc limit 1) as video,
     (select fic_caminho from ficheiro where fic_nta_id = nta_id and fic_tipo = 'audio'
@@ -240,8 +240,27 @@ async function apagarFicheiros(notaId, tipo) {
   return linhas.map((linha) => linha.fic_caminho);
 }
 
+// Número de fotos da nota (cada nota tem no máximo 5).
+async function contarFotos(notaId) {
+  const [rows] = await db.query("select count(*) as total from ficheiro where fic_nta_id = ? and fic_tipo = 'foto'", [notaId]);
+  return rows[0].total;
+}
+
+// Apaga uma foto da nota e devolve o caminho (ou null se não existir).
+async function apagarFoto(notaId, ficheiroId) {
+  const [rows] = await db.query(
+    "select fic_caminho from ficheiro where fic_id = ? and fic_nta_id = ? and fic_tipo = 'foto'",
+    [ficheiroId, notaId],
+  );
+  if (rows.length === 0) return null;
+  await db.query('delete from ficheiro where fic_id = ?', [ficheiroId]);
+  return rows[0].fic_caminho;
+}
+
 module.exports = {
   apagarFicheiros,
+  apagarFoto,
+  contarFotos,
   guardarFicheiro,
   listar,
   obter,

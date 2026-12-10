@@ -778,7 +778,7 @@ void main() {
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
-        photo: const PhotoChoice.asset(AppImages.databases),
+        photos: const [PhotoChoice.asset(AppImages.databases)],
       );
 
       final edited = await diary.updateEntry(
@@ -788,9 +788,56 @@ void main() {
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
-        photo: const PhotoChoice.asset(AppImages.derivatives),
+        // Tira a foto que estava e junta outra.
+        removedPhotoIds: [entry.photos.first.id],
+        photos: const [PhotoChoice.asset(AppImages.derivatives)],
       );
+      expect(edited.photos.length, 1);
       expect(edited.imagePath, AppImages.derivatives);
+    });
+
+    test('um registo pode ter várias fotografias (no máximo 5)', () async {
+      final server = FakeServer();
+      final (projects, diary) = await _loaded(server, await _loggedIn(server));
+      final project = await projects.createProject(
+        name: 'Projeto com várias fotos',
+        description: '',
+        visibility: EntryVisibility.private,
+      );
+
+      final entry = await diary.addEntry(
+        title: 'Aula prática',
+        text: '',
+        project: project.name,
+        visibility: EntryVisibility.private,
+        tags: const [],
+        photos: [
+          const PhotoChoice.asset(AppImages.databases),
+          const PhotoChoice.asset(AppImages.derivatives),
+          PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg'),
+        ],
+      );
+      expect(entry.photos.length, 3);
+      // A primeira foto é a que aparece no diário e no mapa.
+      expect(entry.imagePath, AppImages.databases);
+
+      // Já tem 3: com mais 3 passava das 5, e a API recusa a sexta.
+      await expectLater(
+        diary.updateEntry(
+          entry,
+          title: 'Aula prática',
+          text: '',
+          project: project.name,
+          visibility: EntryVisibility.private,
+          tags: const [],
+          photos: const [
+            PhotoChoice.asset(AppImages.databases),
+            PhotoChoice.asset(AppImages.databases),
+            PhotoChoice.asset(AppImages.databases),
+          ],
+        ),
+        throwsA(isA<AppException>()),
+      );
     });
 
     test('a fotografia do registo fica guardada na API', () async {
@@ -808,7 +855,7 @@ void main() {
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
-        photo: const PhotoChoice.asset(AppImages.databases),
+        photos: const [PhotoChoice.asset(AppImages.databases)],
       );
       expect(fromApp.imagePath, AppImages.databases);
 
@@ -818,9 +865,9 @@ void main() {
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
-        photo: PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg'),
+        photos: [PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg')],
       );
-      expect(fromPhone.imagePath, '/uploads/notas/${fromPhone.id}/foto.jpg');
+      expect(fromPhone.imagePath, startsWith('/uploads/notas/${fromPhone.id}/foto'));
 
       // Ao voltar a carregar, a foto vem da API.
       await diary.load();

@@ -26,7 +26,7 @@ function paraJson(linha) {
     favoritos: Number(linha.favoritos ?? 0),
     numComentarios: Number(linha.num_comentarios ?? 0),
     favorito: Boolean(linha.favorito),
-    foto: fotoDaNota(linha.foto),
+    fotos: fotosDaNota(linha.fotos),
     video: linha.video ? `/${linha.video}` : null,
     audio: linha.audio ? `/${linha.audio}` : null,
   };
@@ -35,9 +35,19 @@ function paraJson(linha) {
 // Uma imagem da app (assets/...) vai tal como está; um ficheiro enviado vai
 // como endereço da API (/uploads/notas/...).
 function fotoDaNota(caminho) {
-  if (!caminho) return null;
   return caminho.startsWith('assets/') ? caminho : `/${caminho}`;
 }
+
+// As fotos vêm da base de dados como "12|uploads/...,15|assets/...".
+function fotosDaNota(texto) {
+  if (!texto) return [];
+  return texto.split(',').map((parte) => {
+    const [id, caminho] = parte.split('|');
+    return { id: Number(id), caminho: fotoDaNota(caminho) };
+  });
+}
+
+const MAXIMO_FOTOS = 5;
 
 // Tipos de ficheiro aceites e as extensões de cada um.
 const EXTENSOES = {
@@ -184,6 +194,9 @@ async function adicionarFicheiro(req, res, next) {
 
     const tipo = req.body.tipo;
     if (!EXTENSOES[tipo]) throw new ErroApi(400, 'O tipo tem de ser: foto, video ou audio.');
+    if (tipo === 'foto' && (await notaModel.contarFotos(id)) >= MAXIMO_FOTOS) {
+      throw new ErroApi(400, `Cada registo tem no máximo ${MAXIMO_FOTOS} fotografias.`);
+    }
 
     let caminho;
     let tamanho = 0;
@@ -209,10 +222,12 @@ async function adicionarFicheiro(req, res, next) {
       tamanho = conteudo.length;
     }
 
-    // Cada nota tem uma foto (e um vídeo e um áudio): o ficheiro novo substitui o antigo.
-    const antigos = await notaModel.apagarFicheiros(id, tipo);
-    for (const antigo of antigos) {
-      if (antigo.startsWith('uploads/')) fs.rmSync(path.join(RAIZ, antigo), { force: true });
+    // Fotos juntam-se (até 5); o vídeo e o áudio novos substituem os antigos.
+    if (tipo !== 'foto') {
+      const antigos = await notaModel.apagarFicheiros(id, tipo);
+      for (const antigo of antigos) {
+        if (antigo.startsWith('uploads/')) fs.rmSync(path.join(RAIZ, antigo), { force: true });
+      }
     }
     await notaModel.guardarFicheiro({ notaId: id, projetoId: nota.nta_prj_id, tipo, caminho, tamanho });
     res.status(201).json(paraJson(await notaModel.obter(id, req.utilizador)));
@@ -234,6 +249,23 @@ async function apagarFicheiro(req, res, next) {
     for (const caminho of caminhos) {
       if (caminho.startsWith('uploads/')) fs.rmSync(path.join(RAIZ, caminho), { force: true });
     }
+    res.json(paraJson(await notaModel.obter(id, req.utilizador)));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Tira uma foto da nota (DELETE /notas/:id/fotos/:fotoId).
+async function apagarFoto(req, res, next) {
+  try {
+    const id = lerId(req);
+    const nota = await notaModel.obter(id);
+    if (!nota) throw new ErroApi(404, 'Nota não encontrada.');
+    await exigirDono(req, nota.nta_prj_id);
+
+    const caminho = await notaModel.apagarFoto(id, Number(req.params.fotoId));
+    if (!caminho) throw new ErroApi(404, 'Foto não encontrada.');
+    if (caminho.startsWith('uploads/')) fs.rmSync(path.join(RAIZ, caminho), { force: true });
     res.json(paraJson(await notaModel.obter(id, req.utilizador)));
   } catch (error) {
     next(error);
@@ -296,6 +328,7 @@ async function apagar(req, res, next) {
 module.exports = {
   adicionarFicheiro,
   apagarFicheiro,
+  apagarFoto,
   listar,
   obter,
   comunidade,

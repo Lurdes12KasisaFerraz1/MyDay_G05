@@ -205,6 +205,12 @@ class MyDayApi {
     return Entry.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Tira uma fotografia da nota (DELETE /notas/:id/fotos/:fotoId).
+  Future<Entry> deleteEntryPhoto(String id, int photoId) async {
+    final data = await _send(() => _client.delete(_uri('/notas/$id/fotos/$photoId'), headers: _headers));
+    return Entry.fromJson(data as Map<String, dynamic>);
+  }
+
   /// Tira da nota a foto, o vídeo ou o áudio ([type] = 'foto', 'video' ou 'audio').
   Future<Entry> deleteEntryFile(String id, String type) async {
     final data = await _send(() => _client.delete(_uri('/notas/$id/ficheiros/$type'), headers: _headers));

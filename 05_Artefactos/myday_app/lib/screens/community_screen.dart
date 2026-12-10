@@ -29,6 +29,7 @@ class CommunityScreen extends StatelessWidget {
     required this.messageController,
     required this.onOpenMessages,
     required this.requireAccount,
+    required this.onCreateGroup,
     this.isGuest = false,
     this.onCreateAccount,
     this.currentUser,
@@ -49,6 +50,9 @@ class CommunityScreen extends StatelessWidget {
   final VoidCallback onParticipate;
   final MessageController messageController;
   final VoidCallback onOpenMessages;
+
+  /// Abre a folha para criar um grupo novo.
+  final VoidCallback onCreateGroup;
 
   Future<void> _toggleFavorite(BuildContext context, Post post) async {
     if (!await requireAccount('favoritar publicações')) return;
@@ -165,20 +169,38 @@ class CommunityScreen extends StatelessWidget {
         ),
       ];
     }
+    final newGroupButton = OutlinedButton.icon(
+      onPressed: onCreateGroup,
+      icon: const Icon(Icons.add_rounded, size: 20),
+      label: const Text('Novo grupo'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.link,
+        side: const BorderSide(color: AppColors.surfaceBorder),
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    );
     if (groups.isEmpty) {
-      return const [
-        Padding(
+      return [
+        newGroupButton,
+        const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
           child: Text('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
         ),
       ];
     }
     return [
+      newGroupButton,
+      const SizedBox(height: 14),
       for (final StudyGroup group in groups) ...[
         StudyGroupCard(
           group: group,
           currentUser: currentUser,
-          onTap: () => Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group),
+          onTap: () async {
+            await Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group);
+            // Ao voltar, atualiza os membros (alguém pode ter entrado ou saído).
+            communityController.load();
+          },
         ),
         const SizedBox(height: 14),
       ],

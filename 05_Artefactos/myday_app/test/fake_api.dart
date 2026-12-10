@@ -414,10 +414,39 @@ class FakeServer {
     // ---------- Grupos ----------
     if (segments.isNotEmpty && segments.first == 'grupos') {
       if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final me = sessao['id'] as int;
+      if (segments.length == 1 && request.method == 'POST') {
+        // Criar um grupo: quem o cria fica como dono.
+        final grupo = <String, dynamic>{
+          'id': _grupos.length + 100,
+          'nome': body!['nome'],
+          'descricao': body['descricao'],
+          'dataCriacao': _formatDate(DateTime.now()),
+          'projetosPartilhados': 0,
+          'membros': [
+            {..._pessoa(me), 'papel': 'dono', 'dataEntrada': _formatDate(DateTime.now())},
+          ],
+          'lembrete': null,
+        };
+        _grupos.insert(0, grupo);
+        return _json(grupo, 201);
+      }
       if (segments.length == 1) return _json(_grupos);
       final grupo = _grupos.firstWhere((g) => g['id'] == int.parse(segments[1]));
       final membros = grupo['membros'] as List;
-      final me = sessao['id'] as int;
+      if (segments.length == 4 && segments[2] == 'membros') {
+        // Como a API: só o dono junta ou tira outras pessoas.
+        final dono = membros.any((m) => m['id'] == me && m['papel'] == 'dono');
+        if (!dono) return _json({'erro': 'Só o dono do grupo pode mudar os membros.'}, 403);
+        final pessoaId = int.parse(segments[3]);
+        if (request.method == 'POST') {
+          if (membros.any((m) => m['id'] == pessoaId)) return _json({'erro': 'Essa pessoa já está no grupo.'}, 409);
+          membros.add({..._pessoa(pessoaId), 'papel': 'membro', 'dataEntrada': _formatDate(DateTime.now())});
+          return _json(grupo, 201);
+        }
+        membros.removeWhere((m) => m['id'] == pessoaId && m['papel'] != 'dono');
+        return _json(grupo);
+      }
       if (segments[2] == 'mensagens') {
         // Como a API: só os membros leem e escrevem na conversa do grupo.
         if (!membros.any((m) => m['id'] == me)) {

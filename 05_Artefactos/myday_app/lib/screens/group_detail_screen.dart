@@ -13,6 +13,7 @@ import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
 import '../widgets/app_background.dart';
 import '../widgets/gradient_button.dart';
+import '../widgets/group_widgets.dart';
 import '../widgets/guest_prompt.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
@@ -43,6 +44,46 @@ class GroupDetailScreen extends StatelessWidget {
     try {
       await projectController.joinGroup(_group, user);
       if (context.mounted) showMessage(context, 'Entraste no grupo ${group.name}.');
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
+  /// O dono escolhe uma pessoa da lista e junta-a ao grupo.
+  Future<void> _addMember(BuildContext context) async {
+    try {
+      final people = await projectController.peopleOutside(_group);
+      if (!context.mounted) return;
+      final person = await showAddMemberSheet(context, people);
+      if (person == null) return;
+      await projectController.addMember(_group, person);
+      if (context.mounted) showMessage(context, '${person.name} entrou no grupo.');
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
+  Future<void> _removeMember(BuildContext context, User person) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('Remover do grupo?'),
+        content: Text('${person.name} deixa de ver a conversa e os registos partilhados do grupo.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Remover', style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await projectController.removeMember(_group, person);
+      if (context.mounted) showMessage(context, '${person.name} saiu do grupo.');
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -131,6 +172,21 @@ class GroupDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  // Só o dono junta outras pessoas ao grupo.
+                  if (isOwner) ...[
+                    OutlinedButton.icon(
+                      onPressed: () => _addMember(context),
+                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                      label: const Text('Adicionar membros'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.link,
+                        side: const BorderSide(color: AppColors.surfaceBorder),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   if (!isMember)
                     GradientButton(
                       label: 'Entrar no grupo',
@@ -175,6 +231,10 @@ class GroupDetailScreen extends StatelessWidget {
                             member: member,
                             isMe: me != null && member.user.isSamePerson(me),
                             onMessage: () => _openChat(context, member.user),
+                            // O dono pode tirar os outros membros (mas não a si próprio).
+                            onRemove: isOwner && member.role == GroupRole.member
+                                ? () => _removeMember(context, member.user)
+                                : null,
                           ),
                       ],
                     ),
@@ -307,11 +367,14 @@ class _ReminderCard extends StatelessWidget {
 }
 
 class _MemberTile extends StatelessWidget {
-  const _MemberTile({required this.member, required this.isMe, required this.onMessage});
+  const _MemberTile({required this.member, required this.isMe, required this.onMessage, this.onRemove});
 
   final GroupMember member;
   final bool isMe;
   final VoidCallback onMessage;
+
+  /// Só aparece para o dono do grupo.
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -346,10 +409,21 @@ class _MemberTile extends StatelessWidget {
       ),
       trailing: isMe
           ? null
-          : IconButton(
-              tooltip: 'Enviar mensagem',
-              icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.link),
-              onPressed: onMessage,
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Enviar mensagem',
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.link),
+                  onPressed: onMessage,
+                ),
+                if (onRemove != null)
+                  IconButton(
+                    tooltip: 'Remover do grupo',
+                    icon: const Icon(Icons.person_remove_alt_1_outlined, color: AppColors.error),
+                    onPressed: onRemove,
+                  ),
+              ],
             ),
     );
   }

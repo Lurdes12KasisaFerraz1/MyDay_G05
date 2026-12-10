@@ -56,6 +56,29 @@ async function entrar(grupoId, utilizadorId) {
   );
 }
 
+// Cria o grupo e põe quem o criou como dono. Devolve o id do grupo novo.
+async function criar(criadorId, nome, descricao) {
+  const ligacao = await db.getConnection();
+  try {
+    await ligacao.beginTransaction();
+    const [result] = await ligacao.query(
+      'insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (?, ?, ?, now())',
+      [criadorId, nome, descricao],
+    );
+    await ligacao.query(
+      "insert into utilizador_grupo (ugr_uti_id, ugr_gru_id, ugr_papel, ugr_dt_entrada) values (?, ?, 'dono', now())",
+      [criadorId, result.insertId],
+    );
+    await ligacao.commit();
+    return result.insertId;
+  } catch (error) {
+    await ligacao.rollback();
+    throw error;
+  } finally {
+    ligacao.release();
+  }
+}
+
 async function sair(grupoId, utilizadorId) {
   await db.query('delete from utilizador_grupo where ugr_gru_id = ? and ugr_uti_id = ?', [grupoId, utilizadorId]);
 }
@@ -86,6 +109,7 @@ async function enviarMensagem(grupoId, remetenteId, texto) {
 
 module.exports = {
   listar,
+  criar,
   membros,
   lembretes,
   existe,

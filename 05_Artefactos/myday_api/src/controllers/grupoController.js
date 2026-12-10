@@ -1,4 +1,5 @@
 const grupoModel = require('../models/grupoModel');
+const utilizadorModel = require('../models/utilizadorModel');
 const { ErroApi } = require('../middleware/erros');
 const { pessoaJson } = require('../utils/pessoas');
 
@@ -55,6 +56,64 @@ async function grupoAtualizado(id) {
 async function listar(req, res, next) {
   try {
     res.json(await todos());
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Qualquer utilizador pode criar um grupo; fica como dono.
+async function criar(req, res, next) {
+  try {
+    const nome = typeof req.body.nome === 'string' ? req.body.nome.trim() : '';
+    const descricao = typeof req.body.descricao === 'string' ? req.body.descricao.trim() : '';
+    if (!nome) throw new ErroApi(400, 'O grupo precisa de um nome.');
+    if (nome.length > 100) throw new ErroApi(400, 'O nome tem no máximo 100 caracteres.');
+    if (descricao.length > 500) throw new ErroApi(400, 'A descrição tem no máximo 500 caracteres.');
+    const id = await grupoModel.criar(req.utilizador.id, nome, descricao || null);
+    res.status(201).json(await grupoAtualizado(id));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Só o dono do grupo adiciona ou remove outras pessoas.
+async function exigirDono(req, id) {
+  if (!(await grupoModel.existe(id))) throw new ErroApi(404, 'Grupo não encontrado.');
+  if ((await grupoModel.papel(id, req.utilizador.id)) !== 'dono') {
+    throw new ErroApi(403, 'Só o dono do grupo pode mudar os membros.');
+  }
+}
+
+function lerUtilizadorId(req) {
+  const id = Number(req.params.utilizadorId);
+  if (!Number.isInteger(id) || id <= 0) throw new ErroApi(400, 'O id da pessoa tem de ser um número inteiro positivo.');
+  return id;
+}
+
+async function adicionarMembro(req, res, next) {
+  try {
+    const id = lerId(req);
+    await exigirDono(req, id);
+    const pessoaId = lerUtilizadorId(req);
+    if (!(await utilizadorModel.existe(pessoaId))) throw new ErroApi(404, 'Pessoa não encontrada.');
+    if (await grupoModel.papel(id, pessoaId)) throw new ErroApi(409, 'Essa pessoa já está no grupo.');
+    await grupoModel.entrar(id, pessoaId);
+    res.status(201).json(await grupoAtualizado(id));
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function removerMembro(req, res, next) {
+  try {
+    const id = lerId(req);
+    await exigirDono(req, id);
+    const pessoaId = lerUtilizadorId(req);
+    const papel = await grupoModel.papel(id, pessoaId);
+    if (!papel) throw new ErroApi(404, 'Essa pessoa não está no grupo.');
+    if (papel === 'dono') throw new ErroApi(400, 'O dono não pode ser removido do grupo.');
+    await grupoModel.sair(id, pessoaId);
+    res.json(await grupoAtualizado(id));
   } catch (error) {
     next(error);
   }
@@ -134,4 +193,14 @@ async function enviarMensagem(req, res, next) {
   }
 }
 
-module.exports = { listar, entrar, sair, lembrete, mensagens, enviarMensagem };
+module.exports = {
+  listar,
+  criar,
+  entrar,
+  sair,
+  adicionarMembro,
+  removerMembro,
+  lembrete,
+  mensagens,
+  enviarMensagem,
+};

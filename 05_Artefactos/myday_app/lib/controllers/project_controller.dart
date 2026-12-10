@@ -176,6 +176,39 @@ class ProjectController extends ChangeNotifier {
     return groups.where((group) => TextSearch.matches(query, [group.name, group.description])).toList();
   }
 
+  /// Cria um grupo; quem o cria fica como dono e pode juntar outras pessoas.
+  Future<StudyGroup> createGroup({required String name, required String description}) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw const AppException('Dá um nome ao grupo.', title: 'Falta o nome');
+    }
+    if (_user?.isGuest ?? false) {
+      throw const AppException('Precisas de uma conta para criar grupos.', title: 'Sem conta');
+    }
+    final group = await _api.createGroup(name: cleanName, description: description.trim());
+    _groups = [group, ..._groups];
+    notifyListeners();
+    return group;
+  }
+
+  /// Pessoas que ainda não estão no grupo, para o dono escolher quem juntar.
+  Future<List<User>> peopleOutside(StudyGroup group) async {
+    final people = await _api.fetchPeople();
+    return [for (final person in people) if (!group.hasMember(person)) person];
+  }
+
+  Future<StudyGroup> addMember(StudyGroup group, User person) async {
+    final updated = await _api.addGroupMember(group.id, person.id!);
+    _replaceGroup(updated);
+    return updated;
+  }
+
+  Future<StudyGroup> removeMember(StudyGroup group, User person) async {
+    final updated = await _api.removeGroupMember(group.id, person.id!);
+    _replaceGroup(updated);
+    return updated;
+  }
+
   Future<StudyGroup> joinGroup(StudyGroup group, User user) async {
     if (user.isGuest) {
       throw const AppException('Precisas de uma conta para entrar num grupo.', title: 'Sem conta');

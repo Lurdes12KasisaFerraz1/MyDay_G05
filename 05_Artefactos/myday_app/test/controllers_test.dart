@@ -382,6 +382,34 @@ void main() {
       expect(conversation.last.text, 'Tenho, envio-te já!');
     });
 
+    test('quem cria um grupo é o dono e só o dono junta ou tira pessoas', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+      final projects = ProjectController(server.api, auth);
+      await projects.load();
+
+      final group = await projects.createGroup(name: '  Grupo de PDM ', description: 'Estudar Flutter');
+      expect(group.name, 'Grupo de PDM');
+      expect(group.owner.isSamePerson(auth.currentUser!), isTrue);
+      await expectLater(projects.createGroup(name: '   ', description: ''), throwsA(isA<AppException>()));
+
+      // As pessoas que ainda não estão no grupo, para o dono escolher.
+      final outside = await projects.peopleOutside(group);
+      expect(outside.any((person) => person.isSamePerson(auth.currentUser!)), isFalse);
+      final person = outside.first;
+
+      final withPerson = await projects.addMember(group, person);
+      expect(withPerson.hasMember(person), isTrue);
+      expect(projects.groupById(group.id)!.membersCount, 2);
+
+      final withoutPerson = await projects.removeMember(withPerson, person);
+      expect(withoutPerson.hasMember(person), isFalse);
+
+      // Num grupo em que não é dono (o grupo 1), a API recusa.
+      final notMine = projects.groupById(1)!;
+      await expectLater(projects.addMember(notMine, person), throwsA(isA<AppException>()));
+    });
+
     test('os membros conversam no grupo e quem não é membro não entra', () async {
       final (messages, server) = await diogo();
 

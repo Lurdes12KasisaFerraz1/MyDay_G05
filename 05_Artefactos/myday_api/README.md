@@ -78,6 +78,9 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | GET | `/grupos` 🔒 | Grupos com membros, lembrete e número de projetos partilhados entre membros | 200, 401 |
 | POST / DELETE | `/grupos/:id/membros` 🔒 | Entrar / sair do grupo (o dono não sai) | 200, 400, 401, 404 |
 | PATCH | `/grupos/:id/lembrete` 🔒 | Liga ou desliga o lembrete (`ativo`), só membros | 200, 403 |
+| POST | `/grupos` 🔒 | Cria um grupo (`nome`, `descricao`); quem o cria fica como dono | 201, 400, 401 |
+| POST | `/grupos/:id/membros/:utilizadorId` 🔒 | O dono adiciona uma pessoa ao grupo | 201, 403, 404, 409 |
+| DELETE | `/grupos/:id/membros/:utilizadorId` 🔒 | O dono remove uma pessoa do grupo (não se pode remover o dono) | 200, 400, 403, 404 |
 | GET | `/grupos/:id/mensagens` 🔒 | Conversa do grupo, com o autor de cada mensagem (só membros) | 200, 403, 404 |
 | POST | `/grupos/:id/mensagens` 🔒 | Escreve na conversa do grupo (`texto`); devolve a conversa | 201, 400, 403, 404 |
 | GET | `/mensagens` 🔒 | Mensagens de quem tem a sessão, com o contacto | 200, 401 |
@@ -121,7 +124,7 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 
 ## Testar no Postman
 
-A coleção `postman/MyDay_API.postman_collection.json` tem 62 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+A coleção `postman/MyDay_API.postman_collection.json` tem 65 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
 
 1. No Postman: **Import** → escolher o ficheiro.
 2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.

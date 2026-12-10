@@ -14,6 +14,7 @@ import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../widgets/app_background.dart';
 import '../widgets/bottom_nav_bar.dart';
+import '../widgets/group_widgets.dart';
 import '../widgets/guest_prompt.dart';
 import 'community_screen.dart';
 import 'diary_screen.dart';
@@ -95,6 +96,24 @@ class _MainScreenState extends State<MainScreen> {
 
   /// "Participar" no desafio: inscreve na base de dados e abre um registo
   /// novo para a resposta. Quem já participa ("A participar") vai direto ao registo.
+  /// Cria um grupo novo e abre-o, para o dono juntar os membros.
+  Future<void> _createGroup() async {
+    if (!await ensureAccount(context, widget.authController, 'criar um grupo')) return;
+    if (!mounted) return;
+    final data = await showNewGroupSheet(context);
+    if (data == null || !mounted) return;
+    try {
+      final group = await widget.projectController.createGroup(name: data.name, description: data.description);
+      await widget.communityController.load();
+      if (!mounted) return;
+      showMessage(context, 'Grupo criado. Já podes adicionar membros.');
+      await Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group);
+      await widget.communityController.load();
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+    }
+  }
+
   Future<void> _participate() async {
     final hasAccount = await ensureAccount(context, widget.authController, 'participar nos desafios');
     if (!hasAccount || !mounted) return;
@@ -178,6 +197,7 @@ class _MainScreenState extends State<MainScreen> {
                 requireAccount: (action) => ensureAccount(context, widget.authController, action),
                 messageController: widget.messageController,
                 onOpenMessages: _openMessages,
+                onCreateGroup: _createGroup,
               ),
               ProfileScreen(
                 authController: widget.authController,

@@ -303,6 +303,25 @@ class MyDayApi {
     return data.map((json) => StudyGroup.fromJson(json as Map<String, dynamic>)).toList();
   }
 
+  /// Cria um grupo (POST /grupos); quem o cria fica como dono.
+  Future<StudyGroup> createGroup({required String name, required String description}) async {
+    final body = jsonEncode({'nome': name, 'descricao': description});
+    final data = await _send(() => _client.post(_uri('/grupos'), headers: _jsonHeaders, body: body));
+    return StudyGroup.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// O dono junta uma pessoa ao grupo.
+  Future<StudyGroup> addGroupMember(int groupId, int userId) async {
+    final data = await _send(() => _client.post(_uri('/grupos/$groupId/membros/$userId'), headers: _headers));
+    return StudyGroup.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// O dono tira uma pessoa do grupo.
+  Future<StudyGroup> removeGroupMember(int groupId, int userId) async {
+    final data = await _send(() => _client.delete(_uri('/grupos/$groupId/membros/$userId'), headers: _headers));
+    return StudyGroup.fromJson(data as Map<String, dynamic>);
+  }
+
   Future<StudyGroup> joinGroup(int id) async {
     final data = await _send(() => _client.post(_uri('/grupos/$id/membros'), headers: _headers));
     return StudyGroup.fromJson(data as Map<String, dynamic>);

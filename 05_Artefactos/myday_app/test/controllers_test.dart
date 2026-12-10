@@ -385,8 +385,7 @@ void main() {
     test('quem cria um grupo é o dono e só o dono junta ou tira pessoas', () async {
       final server = FakeServer();
       final auth = await _loggedIn(server);
-      final projects = ProjectController(server.api, auth);
-      await projects.load();
+      final (projects, _) = await _loaded(server, auth);
 
       final group = await projects.createGroup(name: '  Grupo de PDM ', description: 'Estudar Flutter');
       expect(group.name, 'Grupo de PDM');

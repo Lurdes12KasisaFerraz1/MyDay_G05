@@ -194,21 +194,24 @@ class AuthController extends ChangeNotifier {
     logout();
   }
 
-  Future<void> _saveToken(String token) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(tokenKey, token);
-    } catch (_) {
-      // Sem armazenamento: a sessão vale só até fechar a app.
-    }
-  }
+  /// Guardar e apagar o token fazem-se um de cada vez, pela ordem em que
+  /// foram pedidos (entrar e sair logo a seguir nunca deixa o token guardado).
+  Future<void> _storageTask = Future<void>.value();
 
-  Future<void> _forgetToken() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(tokenKey);
-    } catch (_) {
-      // Nada a apagar.
-    }
+  /// Fica completo quando o token já foi guardado ou apagado (usado nos testes).
+  Future<void> get storageDone => _storageTask;
+
+  void _saveToken(String token) => _writeToken((prefs) => prefs.setString(tokenKey, token));
+
+  void _forgetToken() => _writeToken((prefs) => prefs.remove(tokenKey));
+
+  void _writeToken(Future<bool> Function(SharedPreferences prefs) write) {
+    _storageTask = _storageTask.then((_) async {
+      try {
+        await write(await SharedPreferences.getInstance());
+      } catch (_) {
+        // Sem armazenamento: a sessão vale só até fechar a app.
+      }
+    });
   }
 }

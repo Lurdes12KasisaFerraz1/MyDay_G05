@@ -1,4 +1,7 @@
+const fs = require('fs');
+const path = require('path');
 const db = require('../config/db');
+const { RAIZ } = require('../utils/pessoas');
 const { podeVerProjeto } = require('../utils/visibilidade');
 
 // A disciplina vem de uma subconsulta porque prj_dis_id pode ser nulo:
@@ -33,13 +36,28 @@ async function obter(id) {
   return rows[0] ?? null;
 }
 
+// Um projeto, só se "quem" o puder ver.
+async function obterVisivel(id, quem) {
+  const [rows] = await db.query(
+    `select ${CAMPOS}
+       from projeto, utilizador
+      where prj_uti_id = uti_id and prj_id = ? and ${podeVerProjeto(quem)}`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
 async function existe(id) {
   const [rows] = await db.query('select prj_id from projeto where prj_id = ?', [id]);
   return rows.length > 0;
 }
 
-async function nomeExiste(nome) {
-  const [rows] = await db.query('select prj_id from projeto where lower(prj_name) = lower(?)', [nome]);
+// Ao editar, o próprio projeto não conta (exceptoId).
+async function nomeExiste(nome, exceptoId = 0) {
+  const [rows] = await db.query(
+    'select prj_id from projeto where lower(prj_name) = lower(?) and prj_id <> ?',
+    [nome, exceptoId],
+  );
   return rows.length > 0;
 }
 
@@ -66,4 +84,49 @@ async function guardarCapa(projetoId, caminho, tamanho = 0) {
   );
 }
 
-module.exports = { listar, obter, existe, nomeExiste, criar, guardarCapa };
+async function atualizar(id, projeto) {
+  await db.query(
+    `update projeto
+        set prj_name = ?, prj_dis_id = ?, prj_descricao = ?, prj_visibilidade = ?
+      where prj_id = ?`,
+    [projeto.nome, projeto.disciplinaId, projeto.descricao, projeto.visibilidade, id],
+  );
+  return obter(id);
+}
+
+// Apaga o projeto e tudo o que lhe pertence. As chaves estrangeiras são
+// ON DELETE NO ACTION, por isso apaga-se primeiro o que aponta para o projeto,
+// numa transação: ou sai tudo, ou não sai nada.
+async function apagar(id) {
+  const [notas] = await db.query('select nta_id from nota where nta_prj_id = ?', [id]);
+  const ligacao = await db.getConnection();
+  const passos = [
+    'delete from nota_tag where ntg_nta_id in (select nta_id from nota where nta_prj_id = ?)',
+    'delete from favorito where fav_nta_id in (select nta_id from nota where nta_prj_id = ?)',
+    'delete from comentario where com_nta_id in (select nta_id from nota where nta_prj_id = ?)',
+    'delete from comentario where com_par_id in (select par_id from partilha where par_prj_id = ?)',
+    'delete from ficheiro where fic_prj_id = ?',
+    'delete from nota where nta_prj_id = ?',
+    'delete from partilha where par_prj_id = ?',
+    'delete from projeto where prj_id = ?',
+  ];
+  try {
+    await ligacao.beginTransaction();
+    for (const sql of passos) {
+      await ligacao.query(sql, [id]);
+    }
+    await ligacao.commit();
+  } catch (error) {
+    await ligacao.rollback();
+    throw error;
+  } finally {
+    ligacao.release();
+  }
+  // Os ficheiros enviados (fotos das notas e capa) também saem do disco.
+  for (const nota of notas) {
+    fs.rmSync(path.join(RAIZ, 'uploads', 'notas', String(nota.nta_id)), { recursive: true, force: true });
+  }
+  fs.rmSync(path.join(RAIZ, 'uploads', 'capas', String(id)), { recursive: true, force: true });
+}
+
+module.exports = { listar, obter, obterVisivel, existe, nomeExiste, criar, atualizar, apagar, guardarCapa };

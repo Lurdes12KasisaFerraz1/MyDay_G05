@@ -110,4 +110,83 @@ async function mudarCapa(req, res, next) {
   }
 }
 
-module.exports = { listar, criar, mudarCapa };
+function lerId(req) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new ErroApi(400, 'O id tem de ser um número inteiro positivo.');
+  return id;
+}
+
+// Só o dono do projeto (ou um administrador) o edita ou apaga.
+async function exigirDono(req, id) {
+  const projeto = await projetoModel.obter(id);
+  if (!projeto) throw new ErroApi(404, 'Projeto não encontrado.');
+  if (projeto.prj_uti_id !== req.utilizador.id && !req.utilizador.admin) {
+    throw new ErroApi(403, 'Só o dono pode alterar este projeto.');
+  }
+  return projeto;
+}
+
+// GET /projetos/:id — um projeto, se quem pede o puder ver.
+async function obter(req, res, next) {
+  try {
+    const id = lerId(req);
+    const projeto = await projetoModel.obterVisivel(id, req.utilizador);
+    if (!projeto) throw new ErroApi(404, 'Projeto não encontrado.');
+    res.json(paraJson(projeto));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// PUT /projetos/:id — muda o nome, a descrição, a disciplina e a visibilidade.
+// Os campos que não vêm no pedido ficam como estavam.
+async function atualizar(req, res, next) {
+  try {
+    const id = lerId(req);
+    const atual = await exigirDono(req, id);
+    const body = req.body;
+
+    const nome = body.nome === undefined ? atual.prj_name : (typeof body.nome === 'string' ? body.nome.trim() : '');
+    if (!nome) throw new ErroApi(400, 'O nome do projeto é obrigatório.');
+    if (nome.length > 40) throw new ErroApi(400, 'O nome tem no máximo 40 caracteres.');
+    if (await projetoModel.nomeExiste(nome, id)) throw new ErroApi(400, 'Já existe um projeto com este nome.');
+
+    const visibilidade = body.visibilidade ?? atual.prj_visibilidade;
+    if (!VISIBILIDADES.includes(visibilidade)) {
+      throw new ErroApi(400, `A visibilidade tem de ser: ${VISIBILIDADES.join(', ')}.`);
+    }
+
+    // disciplinaId: null tira a disciplina; se não vier, fica a que estava.
+    let disciplinaId = atual.prj_dis_id;
+    if (body.disciplinaId === null) {
+      disciplinaId = null;
+    } else if (body.disciplinaId !== undefined) {
+      disciplinaId = Number(body.disciplinaId);
+      if (!Number.isInteger(disciplinaId) || !(await disciplinaModel.existe(disciplinaId))) {
+        throw new ErroApi(400, 'A disciplina indicada não existe.');
+      }
+    }
+
+    const descricao = typeof body.descricao === 'string' ? body.descricao.trim() : (atual.prj_descricao ?? '');
+
+    const projeto = await projetoModel.atualizar(id, { nome, disciplinaId, descricao, visibilidade });
+    res.json(paraJson(projeto));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// DELETE /projetos/:id — apaga o projeto com os registos, comentários,
+// favoritos, ficheiros e partilhas.
+async function apagar(req, res, next) {
+  try {
+    const id = lerId(req);
+    await exigirDono(req, id);
+    await projetoModel.apagar(id);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listar, obter, criar, atualizar, apagar, mudarCapa };

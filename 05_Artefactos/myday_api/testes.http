@@ -94,6 +94,21 @@ Authorization: Bearer {{login.response.body.token}}
 
 { "nome": "física i", "visibilidade": "privado" }
 
+### Ver o projeto 1
+GET http://localhost:3000/projetos/1
+Authorization: Bearer {{login.response.body.token}}
+
+### Editar o projeto 1 (só o dono ou um administrador; os campos que não vêm ficam como estavam)
+PUT http://localhost:3000/projetos/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "descricao": "Descrição nova.", "visibilidade": "publico" }
+
+### Apagar um projeto (apaga também os registos, comentários, favoritos e ficheiros)
+DELETE http://localhost:3000/projetos/99
+Authorization: Bearer {{login.response.body.token}}
+
 ### ---------- Notas ----------
 
 ### Listar notas (todas)

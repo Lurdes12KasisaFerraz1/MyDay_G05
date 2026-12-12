@@ -327,6 +327,7 @@ Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Arte
 | Apagar (caixote no detalhe, com confirmação) | `DELETE /notas/:id` |
 | Criar projeto | `POST /projetos` |
 | Mudar a capa de um projeto | `PUT /projetos/:id/capa` |
+| Ver, editar e apagar um projeto | `GET`, `PUT` e `DELETE /projetos/:id` |
 | Mudar ou tirar a foto de perfil | `PUT` e `DELETE /auth/eu/foto` |
 | Disciplinas (administração) | `GET` e `POST /disciplinas`, `DELETE /disciplinas/:id` |
 | Ler o QR de um colega (perfil, seguir) | `GET /pessoas/:id`, `PUT` e `DELETE /pessoas/:id/seguir` |
@@ -400,6 +401,9 @@ A fotografia, o vídeo e o áudio de cada registo são guardados na tabela `fich
 | GET | `/uploads/notas/:id/:ficheiro` | Fotos enviadas para os registos | 200, 404 |
 | GET | `/projetos` | Lista os projetos que podes ver, com dono, disciplina e `capa` | 200 |
 | POST | `/projetos` 🔒 | Cria um projeto de quem tem a sessão (`nome`, `descricao`, `visibilidade`, `disciplinaId` e `capa` opcionais). A capa é uma imagem da app (`assets/images/...`) e fica na tabela `ficheiro` com `fic_tipo = 'capa'` | 201, 400, 401 |
+| GET | `/projetos/:id` | Um projeto, se o puderes ver (senão 404) | 200, 400, 404 |
+| PUT | `/projetos/:id` 🔒 | Edita o projeto (só o dono ou um administrador): `nome`, `descricao`, `visibilidade` e `disciplinaId` (`null` tira a disciplina). Os campos que não vêm ficam como estavam | 200, 400, 401, 403, 404 |
+| DELETE | `/projetos/:id` 🔒 | Apaga o projeto (só o dono ou um administrador) com os registos, comentários, favoritos, ficheiros e partilhas, numa transação | 204, 401, 403, 404 |
 | PUT | `/projetos/:id/capa` 🔒 | Muda a capa (só o dono): `{ caminho: 'assets/images/…' }` ou uma foto `{ extensao, conteudo }` em base64, guardada em `uploads/capas/<id>/` | 200, 400, 403, 404 |
 | GET | `/disciplinas` | Lista as disciplinas, com o número de projetos que usam cada uma | 200 |
 | POST | `/disciplinas` 🔒 | Cria uma disciplina (`nome`, `area`; só administradores) | 201, 400, 403 |

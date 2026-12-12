@@ -134,8 +134,8 @@ void main() {
 
     test('ao entrar guarda o token; ao abrir a app outra vez entra sem palavra-passe', () async {
       final server = FakeServer();
-      await _loggedIn(server);
-      await Future<void>.delayed(Duration.zero);
+      final auth = await _loggedIn(server);
+      await auth.storageDone;
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(AuthController.tokenKey), 'token-3');
 
@@ -160,7 +160,7 @@ void main() {
       final auth = await _loggedIn(server);
 
       auth.logout();
-      await Future<void>.delayed(Duration.zero);
+      await auth.storageDone;
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(AuthController.tokenKey), isNull);
@@ -173,7 +173,7 @@ void main() {
       final auth = _newAuth(server);
 
       expect(await auth.restoreSession(), isFalse);
-      await Future<void>.delayed(Duration.zero);
+      await auth.storageDone;
 
       expect(auth.currentUser, isNull);
       expect(server.api.token, isNull);
@@ -205,7 +205,7 @@ void main() {
         server.api.fetchCurrentUser(),
         throwsA(isA<AppException>().having((e) => e.title, 'title', 'Sessão terminada')),
       );
-      await Future<void>.delayed(Duration.zero);
+      await auth.storageDone;
 
       expect(auth.currentUser, isNull);
       expect(server.api.token, isNull);

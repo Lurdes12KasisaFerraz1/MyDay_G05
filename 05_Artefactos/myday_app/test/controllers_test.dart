@@ -185,6 +185,24 @@ void main() {
       );
     });
 
+    test('o administrador cria e apaga disciplinas', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final admin = AdminController(server.api, auth);
+      await admin.load();
+      expect(admin.disciplines.length, 2);
+
+      final physics = await admin.createDiscipline(name: 'Física I', area: 'Ciências');
+      expect(admin.disciplines.map((d) => d.name), contains('Física I'));
+
+      // Uma disciplina com projetos não se apaga.
+      final databases = admin.disciplines.firstWhere((d) => d.name == 'Bases de Dados');
+      await expectLater(admin.deleteDiscipline(databases), throwsA(isA<AppException>()));
+
+      await admin.deleteDiscipline(physics);
+      expect(admin.disciplines.map((d) => d.name), isNot(contains('Física I')));
+    });
+
     test('o administrador vê a estatística dos seguidores', () async {
       final server = FakeServer();
       final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');

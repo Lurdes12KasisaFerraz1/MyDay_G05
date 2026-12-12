@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/challenge.dart';
+import '../models/discipline.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
@@ -221,6 +222,34 @@ class AdminChallengeCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Uma disciplina na lista do administrador: nome, área e número de projetos.
+/// Só aparece o botão Apagar quando nenhum projeto a usa.
+class AdminDisciplineTile extends StatelessWidget {
+  const AdminDisciplineTile({super.key, required this.discipline, required this.onDelete});
+
+  final Discipline discipline;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final projects = discipline.projectsCount == 1
+        ? tr('1 projeto')
+        : tr('{} projetos', [discipline.projectsCount]);
+    final area = discipline.area;
+    return ListTile(
+      leading: const Icon(Icons.menu_book_outlined, color: AppColors.primaryLight),
+      title: AppText(discipline.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+      subtitle: AppText(
+        area == null ? projects : '${tr(area)} · $projects',
+        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+      ),
+      trailing: discipline.projectsCount == 0
+          ? AdminActionButton(label: 'Apagar', isDanger: true, onPressed: onDelete)
+          : null,
     );
   }
 }

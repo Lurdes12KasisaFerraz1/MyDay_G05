@@ -285,6 +285,18 @@ class MyDayApi {
     return data.map((json) => Discipline.fromJson(json as Map<String, dynamic>)).toList();
   }
 
+  /// Cria uma disciplina (só o administrador).
+  Future<Discipline> createDiscipline({required String name, String? area}) async {
+    final body = jsonEncode({'nome': name, 'area': area});
+    final data = await _send(() => _client.post(_uri('/disciplinas'), headers: _jsonHeaders, body: body));
+    return Discipline.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Apaga uma disciplina que não está a ser usada (só o administrador).
+  Future<void> deleteDiscipline(int id) async {
+    await _send(() => _client.delete(_uri('/disciplinas/$id'), headers: _headers));
+  }
+
   // ---------- Comunidade, comentários e favoritos ----------
 
   /// Feed da Comunidade (GET /comunidade). Sem sessão só vêm notas públicas.

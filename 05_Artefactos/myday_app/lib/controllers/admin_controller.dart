@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/myday_api.dart';
 import '../models/admin_summary.dart';
 import '../models/challenge.dart';
+import '../models/discipline.dart';
 import '../models/follower_stats.dart';
 import '../models/post.dart';
 import '../models/user.dart';
@@ -22,6 +23,7 @@ class AdminController extends ChangeNotifier {
   FollowerStats? _followerStats;
   List<User> _users = [];
   List<Challenge> _challenges = [];
+  List<Discipline> _disciplines = [];
   List<Post> _posts = [];
   String _search = '';
   LoadStatus _status = LoadStatus.idle;
@@ -34,6 +36,7 @@ class AdminController extends ChangeNotifier {
   /// Estatística dos seguidores (tabela de frequências e medidas).
   FollowerStats? get followerStats => _followerStats;
   List<Challenge> get challenges => List.unmodifiable(_challenges);
+  List<Discipline> get disciplines => List.unmodifiable(_disciplines);
 
   /// Publicações recentes (públicas e "só amigos") para moderar.
   List<Post> get posts => List.unmodifiable(_posts);
@@ -85,6 +88,7 @@ class AdminController extends ChangeNotifier {
       _summary = await _api.fetchAdminSummary();
       _users = await _api.fetchUsers();
       _challenges = await _api.fetchChallenges();
+      _disciplines = await _api.fetchDisciplines();
       _posts = await _api.fetchAdminPosts();
       _followerStats = await _api.fetchFollowerStats();
       _status = LoadStatus.success;
@@ -175,12 +179,43 @@ class AdminController extends ChangeNotifier {
     return updated;
   }
 
+  /// Cria uma disciplina nova. Os estudantes passam a vê-la ao criar projetos.
+  Future<Discipline> createDiscipline({required String name, required String area}) async {
+    _requireAdmin();
+    if (name.trim().isEmpty) {
+      throw const AppException('Dá um nome à disciplina.', title: 'Falta o nome');
+    }
+    final exists = _disciplines.any((discipline) => discipline.name.toLowerCase() == name.trim().toLowerCase());
+    if (exists) {
+      throw const AppException('Já existe uma disciplina com este nome.', title: 'Disciplina repetida');
+    }
+    final discipline = await _api.createDiscipline(name: name.trim(), area: area.trim().isEmpty ? null : area.trim());
+    _disciplines = [..._disciplines, discipline]..sort((a, b) => a.name.compareTo(b.name));
+    notifyListeners();
+    return discipline;
+  }
+
+  /// Apaga uma disciplina. Se ainda tiver projetos, a API não deixa.
+  Future<void> deleteDiscipline(Discipline discipline) async {
+    _requireAdmin();
+    if (discipline.projectsCount > 0) {
+      throw const AppException(
+        'Esta disciplina está a ser usada em projetos, por isso não pode ser apagada.',
+        title: 'Disciplina em uso',
+      );
+    }
+    await _api.deleteDiscipline(discipline.id);
+    _disciplines = _disciplines.where((item) => item.id != discipline.id).toList();
+    notifyListeners();
+  }
+
   /// Ao terminar a sessão, nada do administrador fica em memória.
   void clear() {
     _summary = null;
     _followerStats = null;
     _users = [];
     _challenges = [];
+    _disciplines = [];
     _posts = [];
     _search = '';
     _status = LoadStatus.idle;

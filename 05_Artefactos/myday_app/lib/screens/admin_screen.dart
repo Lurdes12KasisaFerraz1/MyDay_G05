@@ -4,6 +4,7 @@ import '../controllers/admin_controller.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/load_status.dart';
 import '../models/challenge.dart';
+import '../models/discipline.dart';
 import '../models/post.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
@@ -18,6 +19,7 @@ import '../widgets/app_text.dart';
 import '../widgets/editable_avatar.dart';
 import '../widgets/follower_stats_card.dart';
 import '../widgets/new_challenge_sheet.dart';
+import '../widgets/new_discipline_sheet.dart';
 import '../widgets/search_field.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_views.dart';
@@ -125,6 +127,26 @@ class _AdminScreenState extends State<AdminScreen> {
     if (ok) await _run(() => _admin.changeChallengeStatus(challenge, newStatus), success);
   }
 
+  Future<void> _newDiscipline() async {
+    final created = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => NewDisciplineSheet(adminController: _admin),
+    );
+    if (created == true && mounted) showMessage(context, 'Disciplina criada.');
+  }
+
+  Future<void> _deleteDiscipline(Discipline discipline) async {
+    final ok = await _confirm(
+      title: tr('Apagar "{}"?', [discipline.name]),
+      message: 'A disciplina deixa de aparecer na lista quando se cria um projeto.',
+      action: 'Apagar',
+    );
+    if (ok) await _run(() => _admin.deleteDiscipline(discipline), 'Disciplina apagada.');
+  }
+
   Future<void> _newChallenge() async {
     final created = await showModalBottomSheet<bool>(
       context: context,
@@ -228,6 +250,23 @@ class _AdminScreenState extends State<AdminScreen> {
                       const SizedBox(height: 10),
                     ],
                     const SizedBox(height: 12),
+                    SectionHeader(
+                      title: 'Disciplinas',
+                      counter: '${_admin.disciplines.length}',
+                      actionLabel: 'Nova',
+                      onAction: _newDiscipline,
+                    ),
+                    const SizedBox(height: 10),
+                    if (_admin.disciplines.isEmpty)
+                      const AdminEmptyNote('Ainda não há disciplinas.')
+                    else
+                      AdminCard(
+                        children: [
+                          for (final discipline in _admin.disciplines)
+                            AdminDisciplineTile(discipline: discipline, onDelete: () => _deleteDiscipline(discipline)),
+                        ],
+                      ),
+                    const SizedBox(height: 22),
                     SectionHeader(
                       title: 'Contas',
                       counter: '${_admin.users.length}',

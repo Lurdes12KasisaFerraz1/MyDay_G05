@@ -41,8 +41,8 @@ class FakeServer {
     {'id': 2, 'donoId': 3, 'nome': 'Bases de Dados', 'descricao': 'SQL.', 'visibilidade': 'privado', 'disciplina': 'Bases de Dados'},
   ];
   final List<Map<String, dynamic>> _disciplinas = [
-    {'id': 1, 'nome': 'Matemática', 'area': 'Ciências'},
-    {'id': 2, 'nome': 'Bases de Dados', 'area': 'Informática'},
+    {'id': 1, 'nome': 'Matemática', 'area': 'Ciências', 'projetos': 0},
+    {'id': 2, 'nome': 'Bases de Dados', 'area': 'Informática', 'projetos': 1},
   ];
   final List<Map<String, dynamic>> _notas = [];
   final List<Map<String, dynamic>> _desafios = [
@@ -568,6 +568,17 @@ class FakeServer {
     }
 
     if (path == '/projetos' && request.method == 'GET') return _json(_projetos);
+    if (path == '/disciplinas' && request.method == 'POST') {
+      if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode gerir as disciplinas.'}, 403);
+      final disciplina = {'id': _disciplinas.length + 10, 'nome': body!['nome'], 'area': body['area'], 'projetos': 0};
+      _disciplinas.add(disciplina);
+      return _json(disciplina, 201);
+    }
+    if (segments.length == 2 && segments.first == 'disciplinas' && request.method == 'DELETE') {
+      if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode gerir as disciplinas.'}, 403);
+      _disciplinas.removeWhere((d) => d['id'] == int.parse(segments[1]));
+      return http.Response('', 204);
+    }
     if (path == '/disciplinas') return _json(_disciplinas);
     if (segments.length == 3 && segments.first == 'projetos' && segments.last == 'capa') {
       final projeto = _projetos.firstWhere((p) => p['id'] == int.parse(segments[1]));

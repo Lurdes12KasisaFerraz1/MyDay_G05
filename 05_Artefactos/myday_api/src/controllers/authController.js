@@ -4,6 +4,7 @@ const utilizadorModel = require('../models/utilizadorModel');
 const { criarToken } = require('../middleware/autenticacao');
 const { ErroApi } = require('../middleware/erros');
 const { fotoUrl } = require('../utils/pessoas');
+const { guardarImagem } = require('../utils/imagens');
 
 // Igual à app: à 3.ª palavra-passe errada seguida a conta fica bloqueada.
 const MAX_TENTATIVAS = 3;
@@ -109,6 +110,30 @@ async function eu(req, res, next) {
   }
 }
 
+// Muda a foto de perfil de quem tem a sessão. A foto vem em base64
+// ({ extensao, conteudo }) e fica em uploads/perfis/<id>/.
+async function mudarFoto(req, res, next) {
+  try {
+    const id = req.utilizador.id;
+    const imagem = guardarImagem(`perfis/${id}`, req.body.extensao, req.body.conteudo);
+    await utilizadorModel.mudarFoto(id, imagem.caminho);
+    res.json(paraJson(await utilizadorModel.obter(id)));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Tira a foto de perfil: a app volta a mostrar as iniciais.
+async function tirarFoto(req, res, next) {
+  try {
+    const id = req.utilizador.id;
+    await utilizadorModel.mudarFoto(id, null);
+    res.json(paraJson(await utilizadorModel.obter(id)));
+  } catch (error) {
+    next(error);
+  }
+}
+
 // Apaga a conta de quem tem a sessão e todos os dados dela. Um administrador
 // não pode apagar a conta, porque os desafios ficam ligados a ele (tabela admin).
 async function apagarConta(req, res, next) {
@@ -143,6 +168,8 @@ async function recuperar(req, res, next) {
 
 module.exports = {
   apagarConta,
+  mudarFoto,
+  tirarFoto,
   login,
   registo,
   eu,

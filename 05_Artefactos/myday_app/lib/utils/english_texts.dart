@@ -567,4 +567,17 @@ const Map<String, String> englishTexts = {
   'A base de dados não está disponível.': 'The database is not available.',
   'Erro interno do servidor.': 'Internal server error.',
   'O corpo do pedido não é JSON válido.': 'The request body is not valid JSON.',
+  // Capas e fotos de perfil.
+  'Capa do projeto atualizada.': 'Project cover updated.',
+  'Só podes mudar a capa dos teus projetos.': 'You can only change the cover of your own projects.',
+  'Foto de perfil': 'Profile photo',
+  'Tirar foto': 'Take photo',
+  'Tirar a foto de perfil': 'Remove profile photo',
+  'Foto de perfil removida.': 'Profile photo removed.',
+  'Foto de perfil atualizada.': 'Profile photo updated.',
+  'Mudar foto de perfil': 'Change profile photo',
+  'Só o dono pode mudar a capa do projeto.': 'Only the owner can change the project cover.',
+  'A imagem tem no máximo # MB.': 'An image can be at most # MB.',
+  'A imagem tem de ser: jpg, jpeg, png, webp, heic.': 'The image must be: jpg, jpeg, png, webp, heic.',
+  'Projeto não encontrado.': 'Project not found.',
 };

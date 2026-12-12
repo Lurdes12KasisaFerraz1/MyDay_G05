@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "62c45ded-598d-4f4f-ac44-36d5750a60cb",
+    "_postman_id": "ae41f355-2c48-4987-93be-44ad831bfd85",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os dois scripts SQL executados (01_create e 02_inserts) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -633,6 +633,123 @@
               }
             }
           ]
+        },
+        {
+          "name": "Mudar a foto de perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/eu/foto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "eu",
+                "foto"
+              ]
+            },
+            "description": "A foto vai em base64 e fica em uploads/perfis/<id>/. A resposta traz o endereço em foto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extensao\": \"png\",\n  \"conteudo\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Foto de perfil com extensão errada (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/eu/foto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "eu",
+                "foto"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extensao\": \"exe\",\n  \"conteudo\": \"aGk=\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tirar a foto de perfil",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/eu/foto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "eu",
+                "foto"
+              ]
+            },
+            "description": "A app volta a mostrar as iniciais."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -818,6 +935,136 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 400\", () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mudar a capa para uma imagem da app",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projetos/{{projetoId}}/capa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projetos",
+                "{{projetoId}}",
+                "capa"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caminho\": \"assets/images/classroom.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mudar a capa para uma foto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projetos/{{projetoId}}/capa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projetos",
+                "{{projetoId}}",
+                "capa"
+              ]
+            },
+            "description": "A foto vai em base64 e fica em uploads/capas/<id do projeto>/.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extensao\": \"png\",\n  \"conteudo\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mudar a capa de um projeto de outra pessoa (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projetos/2/capa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "projetos",
+                "2",
+                "capa"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caminho\": \"assets/images/classroom.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.expect(pm.response.code).to.be.oneOf([403]));"
                 ]
               }
             }

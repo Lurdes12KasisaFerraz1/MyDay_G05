@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
 import '../models/auth_session.dart';
+import '../models/photo_choice.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
@@ -82,6 +83,25 @@ class AuthController extends ChangeNotifier {
     } on AppException {
       // Sem ligação: ficam os números anteriores.
     }
+  }
+
+  /// Muda a foto de perfil (tirada com a câmara ou escolhida da galeria).
+  Future<void> changePhoto(PhotoChoice photo) async {
+    final user = _currentUser;
+    final bytes = photo.bytes;
+    if (user == null || user.isGuest || bytes == null) return;
+    final updated = await _api.changeProfilePhoto(bytes, photo.extension ?? 'jpg');
+    user.photoUrl = updated.photoUrl;
+    notifyListeners();
+  }
+
+  /// Tira a foto de perfil: volta a aparecer as iniciais do nome.
+  Future<void> removePhoto() async {
+    final user = _currentUser;
+    if (user == null || user.isGuest) return;
+    await _api.removeProfilePhoto();
+    user.photoUrl = null;
+    notifyListeners();
   }
 
   /// Entra sem conta: pode explorar a app, mas não guarda registos nem comenta.

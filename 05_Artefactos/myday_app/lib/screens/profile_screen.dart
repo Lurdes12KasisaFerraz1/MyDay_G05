@@ -10,8 +10,8 @@ import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../widgets/app_text.dart';
+import '../widgets/editable_avatar.dart';
 import '../widgets/gradient_button.dart';
-import '../widgets/person_avatar.dart';
 import '../widgets/profile_qr_sheet.dart';
 import '../widgets/profile_widgets.dart';
 import '../widgets/round_icon_button.dart';
@@ -91,7 +91,7 @@ class ProfileScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        _ProfileHeader(user: user),
+        _ProfileHeader(user: user, authController: authController),
         const SizedBox(height: 16),
         // Os números vêm da API (refreshProfile) e podem chegar depois.
         ListenableBuilder(
@@ -136,9 +136,10 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.user});
+  const _ProfileHeader({required this.user, required this.authController});
 
   final User user;
+  final AuthController authController;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +148,7 @@ class _ProfileHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(3),
           decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-          child: PersonAvatar.user(user, radius: 29),
+          child: EditableAvatar(authController: authController, radius: 29),
         ),
         const SizedBox(width: 14),
         Expanded(

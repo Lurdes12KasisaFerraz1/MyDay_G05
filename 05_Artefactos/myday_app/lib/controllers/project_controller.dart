@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/myday_api.dart';
 import '../models/discipline.dart';
 import '../models/entry_visibility.dart';
+import '../models/photo_choice.dart';
 import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
@@ -190,6 +191,20 @@ class ProjectController extends ChangeNotifier {
     _projects = [project, ..._projects];
     notifyListeners();
     return project;
+  }
+
+  /// Muda a capa de um projeto meu. A capa nova aparece logo em todos os ecrãs.
+  Future<Project> changeCover(Project project, PhotoChoice cover) async {
+    final id = project.id;
+    if (id == null || !canEdit(project)) {
+      throw const AppException('Só podes mudar a capa dos teus projetos.', title: 'Projeto de outra pessoa');
+    }
+    final updated = await _api.changeProjectCover(id, cover);
+    _projects = [
+      for (final current in _projects) current.id == id ? updated : current,
+    ];
+    notifyListeners();
+    return updated;
   }
 
   List<Project> searchProjects(String query) {

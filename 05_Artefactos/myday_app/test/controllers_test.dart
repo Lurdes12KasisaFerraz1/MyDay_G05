@@ -780,6 +780,34 @@ void main() {
       expect(project.coverImage, AppImages.derivatives);
     });
 
+    test('mudar a capa de um projeto para uma imagem ou uma foto', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+      final project = await projects.createProject(
+        name: 'Projeto para a capa',
+        description: '',
+        visibility: EntryVisibility.private,
+      );
+
+      await projects.changeCover(project, const PhotoChoice.asset(AppImages.classroom));
+      expect(projects.allProjects.firstWhere((p) => p.id == project.id).coverImage, AppImages.classroom);
+
+      await projects.changeCover(project, PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg'));
+      final cover = projects.allProjects.firstWhere((p) => p.id == project.id).coverImage;
+      expect(cover, startsWith('/uploads/capas/'));
+    });
+
+    test('mudar e tirar a foto de perfil', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      await auth.changePhoto(PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'png'));
+      expect(auth.currentUser!.photoUrl, startsWith('/uploads/perfis/'));
+
+      await auth.removePhoto();
+      expect(auth.currentUser!.photoUrl, isNull);
+    });
+
     test('criar um projeto e adicionar-lhe registos', () async {
       final (projects, diary) = await _loaded(FakeServer());
 

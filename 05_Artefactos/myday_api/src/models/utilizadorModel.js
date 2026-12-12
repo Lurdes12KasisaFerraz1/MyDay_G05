@@ -49,6 +49,11 @@ async function bloquear(id, tentativas) {
   await db.query('update utilizador set uti_tentativas = ? where uti_id = ?', [tentativas, id]);
 }
 
+// caminho é null para tirar a foto (a app mostra as iniciais).
+async function mudarFoto(id, caminho) {
+  await db.query('update utilizador set uti_foto = ? where uti_id = ?', [caminho, id]);
+}
+
 async function mudarPassword(id, hash) {
   await db.query('update utilizador set uti_password = ? where uti_id = ?', [hash, id]);
 }
@@ -67,6 +72,7 @@ async function criar(u) {
 // ON DELETE NO ACTION, por isso apaga-se primeiro o que aponta para a conta,
 // numa transação: ou sai tudo, ou não sai nada.
 async function apagar(id) {
+  const [projetos] = await db.query('select prj_id from projeto where prj_uti_id = ?', [id]);
   const [notas] = await db.query(
     'select nta_id from nota, projeto where nta_prj_id = prj_id and prj_uti_id = ?',
     [id],
@@ -112,13 +118,18 @@ async function apagar(id) {
   } finally {
     ligacao.release();
   }
-  // Os ficheiros enviados para as notas apagadas também saem do disco.
+  // Os ficheiros enviados (notas, capas e foto de perfil) também saem do disco.
   for (const nota of notas) {
     fs.rmSync(path.join(RAIZ, 'uploads', 'notas', String(nota.nta_id)), { recursive: true, force: true });
   }
+  for (const projeto of projetos) {
+    fs.rmSync(path.join(RAIZ, 'uploads', 'capas', String(projeto.prj_id)), { recursive: true, force: true });
+  }
+  fs.rmSync(path.join(RAIZ, 'uploads', 'perfis', String(id)), { recursive: true, force: true });
 }
 
 module.exports = {
+  mudarFoto,
   apagar,
   existe,
   obter,

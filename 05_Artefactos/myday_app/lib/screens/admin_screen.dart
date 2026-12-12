@@ -15,6 +15,7 @@ import '../utils/translations.dart';
 import '../widgets/admin_widgets.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_text.dart';
+import '../widgets/editable_avatar.dart';
 import '../widgets/follower_stats_card.dart';
 import '../widgets/new_challenge_sheet.dart';
 import '../widgets/search_field.dart';
@@ -153,6 +154,7 @@ class _AdminScreenState extends State<AdminScreen> {
             builder: (context, _) {
               final header = AdminHeader(
                 adminName: adminUser?.name ?? 'Administrador',
+                avatar: EditableAvatar(authController: widget.authController, radius: 26),
                 onLanguage: () => Navigator.pushNamed(context, AppRoutes.language),
                 onLogout: _logout,
               );

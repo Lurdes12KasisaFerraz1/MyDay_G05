@@ -1,6 +1,7 @@
 const projetoModel = require('../models/projetoModel');
 const disciplinaModel = require('../models/disciplinaModel');
 const { ErroApi } = require('../middleware/erros');
+const { guardarImagem } = require('../utils/imagens');
 
 const VISIBILIDADES = ['privado', 'amigos', 'publico'];
 
@@ -15,8 +16,15 @@ function paraJson(linha) {
     dono: linha.dono,
     disciplinaId: linha.prj_dis_id,
     disciplina: linha.disciplina,
-    capa: linha.capa ?? null,
+    capa: enderecoDaCapa(linha.capa),
   };
+}
+
+// Uma imagem da app (assets/...) vai tal como está; uma foto enviada vai como
+// endereço da API (/uploads/capas/...).
+function enderecoDaCapa(caminho) {
+  if (!caminho) return null;
+  return caminho.startsWith('assets/') ? caminho : `/${caminho}`;
 }
 
 async function listar(req, res, next) {
@@ -76,4 +84,30 @@ async function criar(req, res, next) {
   }
 }
 
-module.exports = { listar, criar };
+// Muda a capa de um projeto (só o dono). O corpo traz uma imagem da app
+// ({ caminho: 'assets/images/...' }) ou uma foto em base64 ({ extensao, conteudo }).
+async function mudarCapa(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new ErroApi(400, 'O id tem de ser um número inteiro positivo.');
+    const projeto = await projetoModel.obter(id);
+    if (!projeto) throw new ErroApi(404, 'Projeto não encontrado.');
+    if (projeto.prj_uti_id !== req.utilizador.id) throw new ErroApi(403, 'Só o dono pode mudar a capa do projeto.');
+
+    if (typeof req.body.caminho === 'string') {
+      const caminho = req.body.caminho;
+      if (!caminho.startsWith('assets/images/') || caminho.length > 500) {
+        throw new ErroApi(400, 'A capa tem de ser uma das imagens da app.');
+      }
+      await projetoModel.guardarCapa(id, caminho);
+    } else {
+      const imagem = guardarImagem(`capas/${id}`, req.body.extensao, req.body.conteudo);
+      await projetoModel.guardarCapa(id, imagem.caminho, imagem.tamanho);
+    }
+    res.json(paraJson(await projetoModel.obter(id)));
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listar, criar, mudarCapa };

@@ -246,6 +246,12 @@ class FakeServer {
       utilizadores.removeWhere((x) => x['id'] == sessao['id']);
       return http.Response('', 204);
     }
+    if (path == '/auth/eu/foto') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final u = utilizadores.firstWhere((x) => x['id'] == sessao['id']);
+      u['foto'] = request.method == 'PUT' ? '/uploads/perfis/${u['id']}/foto.${body!['extensao']}' : null;
+      return _json(_publico(u));
+    }
     if (path == '/auth/registo') {
       final email = (body!['email'] as String).toLowerCase();
       if (utilizadores.any((x) => x['email'] == email)) {
@@ -563,6 +569,12 @@ class FakeServer {
 
     if (path == '/projetos' && request.method == 'GET') return _json(_projetos);
     if (path == '/disciplinas') return _json(_disciplinas);
+    if (segments.length == 3 && segments.first == 'projetos' && segments.last == 'capa') {
+      final projeto = _projetos.firstWhere((p) => p['id'] == int.parse(segments[1]));
+      if (projeto['donoId'] != sessao?['id']) return _json({'erro': 'Só o dono pode mudar a capa do projeto.'}, 403);
+      projeto['capa'] = body!['caminho'] ?? '/uploads/capas/${projeto['id']}/capa.${body['extensao']}';
+      return _json(projeto);
+    }
     if (path == '/projetos' && request.method == 'POST') {
       final nome = body!['nome'] as String;
       if (_projetos.any((p) => (p['nome'] as String).toLowerCase() == nome.toLowerCase())) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -13,6 +14,7 @@ import '../models/entry_visibility.dart';
 import '../models/follower_stats.dart';
 import '../models/group_message.dart';
 import '../models/message.dart';
+import '../models/photo_choice.dart';
 import '../models/post.dart';
 import '../models/project.dart';
 import '../models/study_group.dart';
@@ -88,6 +90,19 @@ class MyDayApi {
       () => _client.post(_uri('/notas/$entryId/ficheiros'), headers: _jsonHeaders, body: body),
     );
     return Entry.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Muda a foto de perfil de quem tem a sessão e devolve a conta atualizada.
+  Future<User> changeProfilePhoto(Uint8List bytes, String extension) async {
+    final body = jsonEncode({'extensao': extension, 'conteudo': base64Encode(bytes)});
+    final data = await _send(() => _client.put(_uri('/auth/eu/foto'), headers: _jsonHeaders, body: body));
+    return User.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Tira a foto de perfil (a app volta a mostrar as iniciais).
+  Future<User> removeProfilePhoto() async {
+    final data = await _send(() => _client.delete(_uri('/auth/eu/foto'), headers: _headers));
+    return User.fromJson(data as Map<String, dynamic>);
   }
 
   /// Apaga a conta de quem tem a sessão e todos os dados dela.
@@ -250,6 +265,18 @@ class MyDayApi {
       'capa': coverImage,
     });
     final data = await _send(() => _client.post(_uri('/projetos'), headers: _jsonHeaders, body: body));
+    return Project.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Muda a capa de um projeto: uma imagem da app ou uma foto (em base64).
+  Future<Project> changeProjectCover(int projectId, PhotoChoice cover) async {
+    final bytes = cover.bytes;
+    final body = jsonEncode(
+      bytes == null
+          ? {'caminho': cover.assetPath}
+          : {'extensao': cover.extension, 'conteudo': base64Encode(bytes)},
+    );
+    final data = await _send(() => _client.put(_uri('/projetos/$projectId/capa'), headers: _jsonHeaders, body: body));
     return Project.fromJson(data as Map<String, dynamic>);
   }
 

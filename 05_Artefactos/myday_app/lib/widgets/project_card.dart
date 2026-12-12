@@ -50,7 +50,7 @@ class ProjectCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(project.coverImage, fit: BoxFit.cover, errorBuilder: AppImages.fallback),
+                  Image(image: AppImages.provider(project.coverImage), fit: BoxFit.cover, errorBuilder: AppImages.fallback),
                   Positioned(
                     left: 10,
                     top: 10,

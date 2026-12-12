@@ -161,6 +161,7 @@ class _MyDayAppState extends State<MyDayApp> {
       AppRoutes.projectDetail => ProjectDetailScreen(
           project: settings.arguments! as Project,
           diaryController: _diaryController,
+          projectController: _projectController,
           authController: _authController,
         ),
       AppRoutes.map => MapScreen(

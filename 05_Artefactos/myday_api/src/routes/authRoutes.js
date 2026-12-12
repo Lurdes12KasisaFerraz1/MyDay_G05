@@ -6,6 +6,8 @@ router.post('/login', auth.login);
 router.post('/registo', auth.registo);
 router.get('/eu', autenticar, auth.eu);
 router.delete('/eu', autenticar, auth.apagarConta);
+router.put('/eu/foto', autenticar, auth.mudarFoto);
+router.delete('/eu/foto', autenticar, auth.tirarFoto);
 router.post('/recuperar', auth.recuperar);
 
 module.exports = router;

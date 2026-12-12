@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
+import '../controllers/project_controller.dart';
 import '../models/project.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
@@ -12,6 +14,7 @@ import '../widgets/app_text.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/guest_prompt.dart';
+import '../widgets/photo_picker.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tags.dart';
@@ -21,12 +24,33 @@ class ProjectDetailScreen extends StatelessWidget {
     super.key,
     required this.project,
     required this.diaryController,
+    required this.projectController,
     required this.authController,
   });
 
   final Project project;
   final DiaryController diaryController;
+  final ProjectController projectController;
   final AuthController authController;
+
+  /// O projeto como está agora no controlador (por exemplo, depois de mudar a capa).
+  Project get _current {
+    for (final current in projectController.allProjects) {
+      if (current.id == project.id) return current;
+    }
+    return project;
+  }
+
+  Future<void> _changeCover(BuildContext context) async {
+    final choice = await showCoverPicker(context, selected: _current.coverImage);
+    if (choice == null || !context.mounted) return;
+    try {
+      await projectController.changeCover(_current, choice);
+      if (context.mounted) showMessage(context, 'Capa do projeto atualizada.');
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
 
   Future<void> _newEntry(BuildContext context) async {
     if (!await ensureAccount(context, authController, 'guardar registos')) return;
@@ -49,14 +73,21 @@ class ProjectDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: ListenableBuilder(
-        listenable: diaryController,
+        listenable: Listenable.merge([diaryController, projectController]),
         builder: (context, _) {
+          final project = _current;
           final entries = diaryController.entriesForProject(project.name);
           final subjects = {for (final entry in entries) entry.subject};
 
           return CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: _Cover(project: project)),
+              SliverToBoxAdapter(
+                child: _Cover(
+                  project: project,
+                  // Só o dono do projeto pode mudar a capa.
+                  onChangeCover: diaryController.canEditProject(project) ? () => _changeCover(context) : null,
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                 sliver: SliverList.list(
@@ -109,9 +140,12 @@ class ProjectDetailScreen extends StatelessWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.project});
+  const _Cover({required this.project, required this.onChangeCover});
 
   final Project project;
+
+  /// null quando o projeto não é meu (o botão "Mudar capa" não aparece).
+  final VoidCallback? onChangeCover;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +154,7 @@ class _Cover extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(project.coverImage, fit: BoxFit.cover, errorBuilder: AppImages.fallback),
+          Image(image: AppImages.provider(project.coverImage), fit: BoxFit.cover, errorBuilder: AppImages.fallback),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -137,10 +171,17 @@ class _Cover extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RoundIconButton(
-                    icon: Icons.chevron_left_rounded,
-                    tooltip: 'Voltar',
-                    onPressed: () => Navigator.pop(context),
+                  Row(
+                    children: [
+                      RoundIconButton(
+                        icon: Icons.chevron_left_rounded,
+                        tooltip: 'Voltar',
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      const Spacer(),
+                      if (onChangeCover != null)
+                        RoundIconButton(icon: Icons.photo_library_outlined, tooltip: 'Mudar capa', onPressed: onChangeCover!),
+                    ],
                   ),
                   const Spacer(),
                   VisibilityBadge(visibility: project.visibility, onImage: true, highlightPublic: true),

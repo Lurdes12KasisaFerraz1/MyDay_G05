@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/project_controller.dart';
 import '../models/discipline.dart';
 import '../models/entry_visibility.dart';
+import '../models/photo_choice.dart';
 import '../models/subject.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -41,13 +42,17 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   EntryVisibility _visibility = EntryVisibility.private;
   bool _isSaving = false;
 
-  /// Sem capa escolhida, sugere-se a imagem da disciplina ou, se já estiver
-  /// noutro projeto meu, outra que ainda não use.
-  String? _coverImage;
+  /// Capa escolhida: uma imagem da app ou uma foto do telemóvel. Sem escolha,
+  /// sugere-se a imagem da disciplina ou, se já estiver noutro projeto meu,
+  /// outra que ainda não use.
+  PhotoChoice? _coverChoice;
 
-  String get _cover =>
-      _coverImage ??
-      AppImages.coverNotIn(Subject.fromDiscipline(_discipline?.name), widget.projectController.usedCovers);
+  ImageProvider get _coverPreview {
+    final bytes = _coverChoice?.bytes;
+    if (bytes != null) return MemoryImage(bytes);
+    final suggested = AppImages.coverNotIn(Subject.fromDiscipline(_discipline?.name), widget.projectController.usedCovers);
+    return AssetImage(_coverChoice?.assetPath ?? suggested);
+  }
 
   @override
   void dispose() {
@@ -57,8 +62,8 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   }
 
   Future<void> _chooseCover() async {
-    final path = await showPhotoPicker(context, selected: _coverImage, title: 'Capa do projeto');
-    if (path != null) setState(() => _coverImage = path);
+    final choice = await showCoverPicker(context, selected: _coverChoice?.assetPath);
+    if (choice != null) setState(() => _coverChoice = choice);
   }
 
   Future<void> _create() async {
@@ -70,13 +75,18 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
 
     setState(() => _isSaving = true);
     try {
-      final project = await widget.projectController.createProject(
+      var project = await widget.projectController.createProject(
         name: _nameController.text,
         description: _descriptionController.text,
         visibility: _visibility,
         discipline: _discipline,
-        coverImage: _coverImage,
+        coverImage: _coverChoice?.assetPath,
       );
+      // Uma foto do telemóvel só se envia depois de o projeto existir.
+      final cover = _coverChoice;
+      if (cover != null && cover.bytes != null) {
+        project = await widget.projectController.changeCover(project, cover);
+      }
       if (!mounted) return;
       showMessage(context, 'Projeto criado. Já podes adicionar registos.');
       Navigator.pushReplacementNamed(context, AppRoutes.projectDetail, arguments: project);
@@ -110,7 +120,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                _CoverPreview(imagePath: _cover, onTap: _chooseCover),
+                _CoverPreview(image: _coverPreview, onTap: _chooseCover),
                 const SizedBox(height: 18),
                 AppTextField(
                   label: 'Nome',
@@ -179,9 +189,9 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
 }
 
 class _CoverPreview extends StatelessWidget {
-  const _CoverPreview({required this.imagePath, required this.onTap});
+  const _CoverPreview({required this.image, required this.onTap});
 
-  final String imagePath;
+  final ImageProvider image;
   final VoidCallback onTap;
 
   @override
@@ -192,8 +202,8 @@ class _CoverPreview extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
-            Image.asset(
-              imagePath,
+            Image(
+              image: image,
               height: 160,
               width: double.infinity,
               fit: BoxFit.cover,

@@ -6,6 +6,7 @@ import '../controllers/message_controller.dart';
 import '../controllers/project_controller.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/text_search.dart';
 import '../utils/translations.dart';
@@ -122,7 +123,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       const SizedBox(height: 10),
                       for (final project in projects)
                         _ResultTile(
-                          image: AssetImage(project.coverImage),
+                          image: AppImages.provider(project.coverImage),
                           title: project.name,
                           subtitle: '${project.subject.label} · ${project.visibility.label}',
                           onTap: () => Navigator.pushNamed(context, AppRoutes.projectDetail, arguments: project),

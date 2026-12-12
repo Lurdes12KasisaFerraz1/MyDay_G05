@@ -1,6 +1,5 @@
 import '../utils/translations.dart';
 
-
 class User {
   User({
     this.id,
@@ -51,8 +50,8 @@ class User {
   final String? avatarPath;
 
   /// Foto que vem da API (uti_foto), por exemplo "/uploads/fotos/diogomartins.jpg".
-  /// Sem foto, a app mostra as iniciais.
-  final String? photoUrl;
+  /// Sem foto, a app mostra as iniciais. Muda quando a pessoa troca a foto no Perfil.
+  String? photoUrl;
   final UserRole role;
 
   /// Data em que a conta foi criada (uti_dt_criacao).

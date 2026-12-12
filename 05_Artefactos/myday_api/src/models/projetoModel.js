@@ -55,14 +55,15 @@ async function criar(projeto) {
   return obter(result.insertId);
 }
 
-// A capa escolhida na app fica na tabela ficheiro, com fic_tipo = 'capa'
-// (é uma imagem da app, por isso o tamanho fica 0).
-async function guardarCapa(projetoId, caminho) {
+// A capa fica na tabela ficheiro, com fic_tipo = 'capa'. Pode ser uma imagem
+// da app (tamanho 0) ou uma foto enviada (uploads/capas/...). Mudar a capa é
+// juntar uma linha nova: conta sempre a mais recente.
+async function guardarCapa(projetoId, caminho, tamanho = 0) {
   await db.query(
     `insert into ficheiro (fic_prj_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio)
-     values (?, 'capa', ?, 0, now())`,
-    [projetoId, caminho],
+     values (?, 'capa', ?, ?, now())`,
+    [projetoId, caminho, tamanho],
   );
 }
 
-module.exports = { listar, obter, existe, nomeExiste, criar };
+module.exports = { listar, obter, existe, nomeExiste, criar, guardarCapa };

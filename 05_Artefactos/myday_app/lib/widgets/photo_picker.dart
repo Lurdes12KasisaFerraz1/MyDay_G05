@@ -14,6 +14,11 @@ Future<String?> showPhotoPicker(BuildContext context, {String? selected, String 
   return choice?.assetPath;
 }
 
+/// Capa de um projeto: uma imagem da app ou uma foto da câmara ou da galeria.
+Future<PhotoChoice?> showCoverPicker(BuildContext context, {String? selected}) {
+  return _openPicker(context, selected: selected, title: 'Capa do projeto', allowDevice: true);
+}
+
 /// Como showPhotoPicker, mas também deixa tirar uma foto ou escolher da galeria.
 Future<PhotoChoice?> showEntryPhotoPicker(BuildContext context, {String? selected}) {
   return _openPicker(context, selected: selected, title: 'Escolher fotografia', allowDevice: true);
@@ -35,6 +40,17 @@ Future<PhotoChoice?> _openPicker(
 
 const _extensions = ['jpg', 'jpeg', 'png', 'webp', 'heic'];
 
+/// Abre a câmara ou a galeria e devolve a foto (ou null, se a pessoa desistir).
+/// A foto é reduzida para não pesar muito no envio.
+Future<PhotoChoice?> pickPhotoFromDevice(ImageSource source) async {
+  final file = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 80);
+  if (file == null) return null;
+  final bytes = await file.readAsBytes();
+  final dot = file.name.lastIndexOf('.');
+  final extension = dot == -1 ? 'jpg' : file.name.substring(dot + 1).toLowerCase();
+  return PhotoChoice.device(bytes, _extensions.contains(extension) ? extension : 'jpg');
+}
+
 /// Folha para escolher uma fotografia, organizada por categoria.
 class _PhotoPicker extends StatefulWidget {
   const _PhotoPicker({this.selected, required this.title, required this.allowDevice});
@@ -50,15 +66,10 @@ class _PhotoPicker extends StatefulWidget {
 class _PhotoPickerState extends State<_PhotoPicker> {
   ImageCategory _category = ImageCategory.values.first;
 
-  // Abre a câmara ou a galeria. A foto é reduzida para não pesar muito no envio.
   Future<void> _pickFromDevice(ImageSource source) async {
-    final file = await ImagePicker().pickImage(source: source, maxWidth: 1600, imageQuality: 80);
-    if (file == null || !mounted) return;
-    final bytes = await file.readAsBytes();
-    final dot = file.name.lastIndexOf('.');
-    final extension = dot == -1 ? 'jpg' : file.name.substring(dot + 1).toLowerCase();
-    if (!mounted) return;
-    Navigator.pop(context, PhotoChoice.device(bytes, _extensions.contains(extension) ? extension : 'jpg'));
+    final photo = await pickPhotoFromDevice(source);
+    if (photo == null || !mounted) return;
+    Navigator.pop(context, photo);
   }
 
   @override

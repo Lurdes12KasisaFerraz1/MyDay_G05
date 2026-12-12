@@ -13,9 +13,18 @@ import 'round_icon_button.dart';
 
 /// Partes do ecrã de Administração: cabeçalho, totais, contas e desafios.
 class AdminHeader extends StatelessWidget {
-  const AdminHeader({super.key, required this.adminName, required this.onLanguage, required this.onLogout});
+  const AdminHeader({
+    super.key,
+    required this.adminName,
+    required this.avatar,
+    required this.onLanguage,
+    required this.onLogout,
+  });
 
   final String adminName;
+
+  /// Foto da administradora (toca-se para a mudar).
+  final Widget avatar;
   final VoidCallback onLanguage;
   final VoidCallback onLogout;
 
@@ -26,6 +35,8 @@ class AdminHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          avatar,
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

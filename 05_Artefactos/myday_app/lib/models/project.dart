@@ -19,7 +19,8 @@ class Project {
   factory Project.fromJson(Map<String, dynamic> json) {
     final disciplineName = json['disciplina'] as String?;
     final subject = Subject.fromDiscipline(disciplineName);
-    // A capa guardada é uma imagem da app; sem capa, usa-se a da disciplina.
+    // A capa é uma imagem da app (assets/...) ou uma foto enviada
+    // (/uploads/capas/...). Sem capa, usa-se a imagem da disciplina.
     final cover = json['capa'] as String?;
     return Project(
       id: json['id'] as int,
@@ -29,7 +30,7 @@ class Project {
       visibility: EntryVisibility.fromApi(json['visibilidade'] as String?),
       subject: subject,
       disciplineName: disciplineName,
-      coverImage: cover != null && cover.startsWith('assets/') ? cover : AppImages.forSubject(subject),
+      coverImage: cover ?? AppImages.forSubject(subject),
     );
   }
 
@@ -39,6 +40,8 @@ class Project {
   /// Dono do projeto (prj_uti_id). Só ele escreve registos neste projeto.
   final int? ownerId;
   final String name;
+
+  /// Imagem da app ou endereço de uma foto na API; mostra-se com AppImages.provider.
   final String coverImage;
   final EntryVisibility visibility;
 

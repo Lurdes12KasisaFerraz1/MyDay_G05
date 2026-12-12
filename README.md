@@ -344,6 +344,7 @@ Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Arte
 | Mensagens | `GET /mensagens`, `POST /mensagens`, `PATCH /mensagens/lidas/:contactoId` |
 | Perfil (contadores) e pessoas | `GET /pessoas/:id`, `GET /pessoas` |
 | Recuperar a palavra-passe | `POST /auth/recuperar` |
+| Editar o perfil / mudar a palavra-passe | `PUT /auth/eu`, `PUT /auth/eu/password` |
 | Fotos das pessoas | `GET /uploads/fotos/…` (sem foto, a app mostra as iniciais) |
 | Fotografia de um registo (app, câmara ou galeria) | `POST /notas/:id/ficheiros`; aparece com `GET /uploads/notas/…` |
 
@@ -366,6 +367,8 @@ A fotografia, o vídeo e o áudio de cada registo são guardados na tabela `fich
 | POST | `/auth/registo` | Cria conta (`nome`, `email`, `password` com 8+ caracteres, `curso` e `instituicao` opcionais) | 201, 400, 409 |
 | GET | `/auth/eu` 🔒 | Dados de quem tem a sessão | 200, 401 |
 | PUT | `/auth/eu/foto` 🔒 | Muda a foto de perfil (`extensao`, `conteudo` em base64; jpg, png, webp ou heic até 5 MB), guardada em `uploads/perfis/<id>/` | 200, 400, 401 |
+| PUT | `/auth/eu` 🔒 | Muda o `nome`, o `curso` e a `instituicao` (os campos que não vêm ficam como estavam; texto vazio apaga o curso ou a instituição). O email não muda | 200, 400, 401 |
+| PUT | `/auth/eu/password` 🔒 | Muda a palavra-passe com a sessão iniciada (`atual`, `nova` com 8+ caracteres e diferente da atual). A atual errada dá 400 | 204, 400, 401 |
 | DELETE | `/auth/eu/foto` 🔒 | Tira a foto de perfil (a app mostra as iniciais) | 200, 401 |
 | DELETE | `/auth/eu` 🔒 | Apaga a conta de quem tem a sessão e todos os dados dela (projetos, notas, grupos criados, mensagens, seguidores…), numa transação. Os administradores não podem apagar a conta | 204, 401, 403 |
 | GET | `/utilizadores` 🔒 | Lista das contas com `bloqueado` (só administradores) | 200, 401, 403 |

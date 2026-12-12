@@ -54,6 +54,13 @@ async function mudarFoto(id, caminho) {
   await db.query('update utilizador set uti_foto = ? where uti_id = ?', [caminho, id]);
 }
 
+async function atualizarPerfil(id, perfil) {
+  await db.query(
+    'update utilizador set uti_name = ?, uti_curso = ?, uti_instituicao = ? where uti_id = ?',
+    [perfil.nome, perfil.curso, perfil.instituicao, id],
+  );
+}
+
 async function mudarPassword(id, hash) {
   await db.query('update utilizador set uti_password = ? where uti_id = ?', [hash, id]);
 }
@@ -129,6 +136,7 @@ async function apagar(id) {
 }
 
 module.exports = {
+  atualizarPerfil,
   mudarFoto,
   apagar,
   existe,

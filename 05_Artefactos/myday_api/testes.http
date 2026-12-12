@@ -20,6 +20,20 @@ Content-Type: application/json
 GET http://localhost:3000/auth/eu
 Authorization: Bearer {{login.response.body.token}}
 
+### Editar o perfil (os campos que não vêm ficam como estavam; o email não muda)
+PUT http://localhost:3000/auth/eu
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "nome": "Lurdes Ferraz", "curso": "Engenharia Informática", "instituicao": "IADE" }
+
+### Mudar a palavra-passe com a sessão iniciada (a atual errada dá 400)
+PUT http://localhost:3000/auth/eu/password
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{ "atual": "myday123", "nova": "lurdes2026" }
+
 ### Criar conta
 POST http://localhost:3000/auth/registo
 Content-Type: application/json

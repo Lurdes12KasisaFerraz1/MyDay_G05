@@ -110,6 +110,55 @@ async function eu(req, res, next) {
   }
 }
 
+// PUT /auth/eu — muda o nome, o curso e a instituição de quem tem a sessão.
+// Os campos que não vêm no pedido ficam como estavam; um texto vazio no curso
+// ou na instituição apaga-os. O email não muda (é o que se usa para entrar).
+async function atualizarPerfil(req, res, next) {
+  try {
+    const id = req.utilizador.id;
+    const atual = await utilizadorModel.obter(id);
+    if (!atual) throw new ErroApi(401, 'A conta já não existe.');
+
+    const nome = req.body.nome === undefined ? atual.uti_name : texto(req.body.nome);
+    if (!nome) throw new ErroApi(400, 'O nome é obrigatório.');
+    if (nome.length > 40) throw new ErroApi(400, 'O nome tem no máximo 40 caracteres.');
+
+    const curso = req.body.curso === undefined ? atual.uti_curso : texto(req.body.curso) || null;
+    const instituicao = req.body.instituicao === undefined ? atual.uti_instituicao : texto(req.body.instituicao) || null;
+    if (curso && curso.length > 150) throw new ErroApi(400, 'O curso tem no máximo 150 caracteres.');
+    if (instituicao && instituicao.length > 150) throw new ErroApi(400, 'A instituição tem no máximo 150 caracteres.');
+
+    await utilizadorModel.atualizarPerfil(id, { nome, curso, instituicao });
+    res.json(paraJson(await utilizadorModel.obter(id)));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// PUT /auth/eu/password — muda a palavra-passe com a sessão iniciada.
+// Pede a palavra-passe atual, para ninguém a mudar só por ter o telemóvel
+// desbloqueado. A atual errada dá 400 (e não 401, que a app usa para
+// "sessão terminada").
+async function mudarPassword(req, res, next) {
+  try {
+    const id = req.utilizador.id;
+    const atual = typeof req.body.atual === 'string' ? req.body.atual : '';
+    const nova = typeof req.body.nova === 'string' ? req.body.nova : '';
+    if (!atual || !nova) throw new ErroApi(400, 'Escreve a palavra-passe atual e a nova.');
+
+    const utilizador = await utilizadorModel.obter(id);
+    if (!utilizador) throw new ErroApi(401, 'A conta já não existe.');
+    if (!(await passwordCerta(utilizador, atual))) throw new ErroApi(400, 'A palavra-passe atual está errada.');
+    if (nova.length < 8) throw new ErroApi(400, 'A nova palavra-passe tem de ter pelo menos 8 caracteres.');
+    if (nova === atual) throw new ErroApi(400, 'A nova palavra-passe tem de ser diferente da atual.');
+
+    await utilizadorModel.mudarPassword(id, await bcrypt.hash(nova, 10));
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
 // Muda a foto de perfil de quem tem a sessão. A foto vem em base64
 // ({ extensao, conteudo }) e fica em uploads/perfis/<id>/.
 async function mudarFoto(req, res, next) {
@@ -168,6 +217,8 @@ async function recuperar(req, res, next) {
 
 module.exports = {
   apagarConta,
+  atualizarPerfil,
+  mudarPassword,
   mudarFoto,
   tirarFoto,
   login,

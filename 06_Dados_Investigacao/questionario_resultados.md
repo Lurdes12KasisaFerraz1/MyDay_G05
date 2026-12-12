@@ -6,10 +6,13 @@ Questionário feito no Google Forms para perceber como os estudantes registam e 
 - **Duração:** cerca de 3 minutos
 - **Formulário:** https://docs.google.com/forms/d/1wIhCvU30plvy3ePX5GBOfFkBbQQmxY-OaRTBO8l8Nv4
 - As contagens de todas as perguntas de escolha estão também em `questionario_contagens.csv`.
+- Os gráficos `grafico_01.png` a `grafico_11.png` são capturas do resumo das respostas no Google Forms, um por pergunta (a pergunta 12 é de resposta aberta e não tem gráfico).
 
 ## 1. Perfil dos participantes
 
 **1 — Qual é o seu nível de ensino atual?**
+
+![Gráfico da pergunta 1 no Google Forms](grafico_01.png)
 
 | Resposta | N.º | % |
 |---|---|---|
@@ -19,6 +22,8 @@ Questionário feito no Google Forms para perceber como os estudantes registam e 
 | Mestrado | 0 | 0 % |
 
 **2 — Qual é a sua área de estudo/curso?**
+
+![Gráfico da pergunta 2 no Google Forms](grafico_02.png)
 
 | Resposta | N.º |
 |---|---|
@@ -39,6 +44,8 @@ As 6 respostas "Engenharia Informática" foram escritas de duas formas no formul
 
 **3 — Com que frequência realiza trabalhos práticos, projetos ou atividades de laboratório/campo?**
 
+![Gráfico da pergunta 3 no Google Forms](grafico_03.png)
+
 | Resposta | N.º | % |
 |---|---|---|
 | Várias vezes por semana | 8 | 47,1 % |
@@ -49,6 +56,8 @@ As 6 respostas "Engenharia Informática" foram escritas de duas formas no formul
 ## 2. Hábitos e desafios de registo
 
 **4 — Onde costuma guardar as notas, fotos, ideias ou rascunhos dos seus estudos e projetos?**
+
+![Gráfico da pergunta 4 no Google Forms](grafico_04.png)
 
 | Resposta | N.º | % |
 |---|---|---|
@@ -63,6 +72,8 @@ As 6 respostas "Engenharia Informática" foram escritas de duas formas no formul
 
 **5 — Com que frequência sente dificuldade em encontrar um registo ou trabalho antigo por estar guardado em locais dispersos?**
 
+![Gráfico da pergunta 5 no Google Forms](grafico_05.png)
+
 | Resposta | N.º | % |
 |---|---|---|
 | Às vezes | 7 | 41,2 % |
@@ -72,6 +83,8 @@ As 6 respostas "Engenharia Informática" foram escritas de duas formas no formul
 
 **6 — Já perdeu notas ou fotos importantes de um projeto por não as ter organizadas num só local?**
 
+![Gráfico da pergunta 6 no Google Forms](grafico_06.png)
+
 | Resposta | N.º | % |
 |---|---|---|
 | Sim | 12 | 70,6 % |
@@ -80,6 +93,8 @@ As 6 respostas "Engenharia Informática" foram escritas de duas formas no formul
 ## 3. Validação das funcionalidades
 
 **7 — Ao documentar a sua aprendizagem/projetos, que formatos considera úteis utilizar?** (escala de 1 a 5)
+
+![Gráfico da pergunta 7 no Google Forms](grafico_07.png)
 
 | Formato | 1 — Nada útil | 2 — Pouco útil | 3 — Neutro | 4 — Útil | 5 — Extremamente útil | Média |
 |---|---|---|---|---|---|---|
@@ -93,6 +108,8 @@ A média de cada formato é a soma de (valor × n.º de respostas) a dividir por
 
 **8 — Como avalia a importância de poder agrupar registos diários dentro de "Projetos" específicos?**
 
+![Gráfico da pergunta 8 no Google Forms](grafico_08.png)
+
 | Resposta | N.º | % |
 |---|---|---|
 | Muito importante | 9 | 52,9 % |
@@ -101,6 +118,8 @@ A média de cada formato é a soma de (valor × n.º de respostas) a dividir por
 | Irrelevante | 0 | 0 % |
 
 **9 — Em termos de privacidade, qual a sua preferência ao registar as suas experiências de estudo?**
+
+![Gráfico da pergunta 9 no Google Forms](grafico_09.png)
 
 | Resposta | N.º | % |
 |---|---|---|
@@ -112,6 +131,8 @@ A média de cada formato é a soma de (valor × n.º de respostas) a dividir por
 
 **10 — Teria interesse em acompanhar a evolução dos trabalhos de outros estudantes da sua área (estilo rede social académica)?**
 
+![Gráfico da pergunta 10 no Google Forms](grafico_10.png)
+
 | Resposta | N.º | % |
 |---|---|---|
 | Sim | 14 | 82,4 % |
@@ -119,6 +140,8 @@ A média de cada formato é a soma de (valor × n.º de respostas) a dividir por
 | Não | 1 | 5,9 % |
 
 **11 — Que funcionalidades considera indispensáveis numa app de diário académico?**
+
+![Gráfico da pergunta 11 no Google Forms](grafico_11.png)
 
 | Resposta | N.º | % |
 |---|---|---|

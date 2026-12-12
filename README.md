@@ -378,21 +378,26 @@ A fotografia, o vídeo e o áudio de cada registo são guardados na tabela `fich
 | POST | `/desafios` 🔒 | Cria um desafio (`titulo`, `descricao`, `inicio` e `fim` em AAAA-MM-DD; só administradores) | 201, 400, 401, 403 |
 | GET | `/comunidade` | Feed: `?feed=seguir` (quem sigo), `descobrir` (públicas de quem não sigo) ou `grupos`, e `&q=` para pesquisar. Sem sessão, só públicas | 200 |
 | POST | `/notas/:id/comentarios` 🔒 | Comenta (`texto`); devolve os comentários da nota | 201, 400, 401, 404 |
+| DELETE | `/notas/:id/comentarios/:comentarioId` 🔒 | Apaga um comentário (quem o escreveu, o dono do registo ou um administrador); devolve os comentários que ficam | 200, 400, 401, 403, 404 |
 | PUT / DELETE | `/notas/:id/favorito` 🔒 | Marca / tira dos favoritos; devolve a nota com `favoritos` e `favorito` | 200, 401, 404 |
 | GET | `/desafios/atual` | Desafio da semana (o mais curto dos que estão a decorrer), com `participo` | 200 |
 | POST | `/desafios/:id/participar` 🔒 | Inscreve no desafio (`utilizador_desafio`) | 204, 401, 404 |
 | PATCH | `/desafios/:id/estado` 🔒 | O administrador muda o estado (`ativo` ou `terminado`). Como o estado é calculado pelas datas, `ativo` começa o desafio hoje (e reabre-o por 7 dias se já tinha terminado) e `terminado` acaba-o ontem | 200, 400, 403, 404 |
 | GET | `/grupos` 🔒 | Grupos com membros, lembrete e número de projetos partilhados entre membros | 200, 401 |
 | POST / DELETE | `/grupos/:id/membros` 🔒 | Entrar / sair do grupo (o dono não sai) | 200, 400, 401, 404 |
-| PATCH | `/grupos/:id/lembrete` 🔒 | Liga ou desliga o lembrete (`ativo`), só membros | 200, 403 |
+| PATCH | `/grupos/:id/lembrete` 🔒 | Liga ou desliga o lembrete (`ativo`), só o dono. Cada membro pode deixar de o ver com o interruptor *Lembretes* do Perfil | 200, 403, 404 |
 | POST | `/grupos` 🔒 | Cria um grupo (`nome`, `descricao`); quem o cria fica como dono | 201, 400, 401 |
+| PUT | `/grupos/:id` 🔒 | O dono muda o `nome` e a `descricao` (os campos que não vêm ficam como estavam) | 200, 400, 403, 404 |
+| DELETE | `/grupos/:id` 🔒 | O dono (ou um administrador) apaga o grupo com as mensagens, o lembrete e os membros | 204, 403, 404 |
 | POST | `/grupos/:id/membros/:utilizadorId` 🔒 | O dono adiciona uma pessoa ao grupo | 201, 403, 404, 409 |
 | DELETE | `/grupos/:id/membros/:utilizadorId` 🔒 | O dono remove uma pessoa do grupo (não se pode remover o dono) | 200, 400, 403, 404 |
 | GET | `/grupos/:id/mensagens` 🔒 | Conversa do grupo, com o autor de cada mensagem (só membros) | 200, 403, 404 |
 | POST | `/grupos/:id/mensagens` 🔒 | Escreve na conversa do grupo (`texto`); devolve a conversa | 201, 400, 403, 404 |
+| DELETE | `/grupos/:id/mensagens/:mensagemId` 🔒 | Apaga uma mensagem da conversa do grupo (quem a escreveu ou o dono do grupo) | 204, 400, 403, 404 |
 | GET | `/mensagens` 🔒 | Mensagens de quem tem a sessão, com o contacto | 200, 401 |
 | POST | `/mensagens` 🔒 | Envia (`destinatarioId`, `texto`) | 201, 400, 401 |
 | PATCH | `/mensagens/lidas/:contactoId` 🔒 | Marca como lidas as mensagens recebidas desse contacto | 204, 401 |
+| DELETE | `/mensagens/:id` 🔒 | Apaga uma mensagem privada (só quem a enviou; sai para os dois); devolve as conversas | 200, 400, 403, 404 |
 | GET | `/pessoas` 🔒 | Pessoas (sem administradores) com registos, seguidores, a seguir, se as segues (`sigo`) e se te seguem (`segueMe`) | 200, 401 |
 | GET | `/pessoas/:id` 🔒 | Perfil de uma pessoa com os contadores | 200, 404 |
 | PUT / DELETE | `/pessoas/:id/seguir` 🔒 | Seguir / deixar de seguir | 200, 400, 404 |

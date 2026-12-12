@@ -32,4 +32,17 @@ async function marcarLidas(destinatarioId, remetenteId) {
   );
 }
 
-module.exports = { doUtilizador, enviar, marcarLidas };
+// Uma mensagem privada (as de grupo têm a sua rota em /grupos).
+async function obter(id) {
+  const [rows] = await db.query(
+    'select msg_id, msg_remetente_id from mensagem where msg_id = ? and msg_gru_id is null',
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+async function apagar(id) {
+  await db.query('delete from mensagem where msg_id = ?', [id]);
+}
+
+module.exports = { doUtilizador, enviar, marcarLidas, obter, apagar };

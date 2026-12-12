@@ -107,8 +107,54 @@ async function enviarMensagem(grupoId, remetenteId, texto) {
   );
 }
 
+async function atualizar(grupoId, nome, descricao) {
+  await db.query('update grupo set gru_nome = ?, gru_descricao = ? where gru_id = ?', [nome, descricao, grupoId]);
+}
+
+async function obter(grupoId) {
+  const [rows] = await db.query('select gru_id, gru_nome, gru_descricao from grupo where gru_id = ?', [grupoId]);
+  return rows[0] ?? null;
+}
+
+// Apaga o grupo com as mensagens, o lembrete e os membros. As chaves
+// estrangeiras são ON DELETE NO ACTION, por isso vai tudo numa transação.
+async function apagar(grupoId) {
+  const ligacao = await db.getConnection();
+  try {
+    await ligacao.beginTransaction();
+    await ligacao.query('delete from mensagem where msg_gru_id = ?', [grupoId]);
+    await ligacao.query('delete from lembrete where lem_gru_id = ?', [grupoId]);
+    await ligacao.query('delete from utilizador_grupo where ugr_gru_id = ?', [grupoId]);
+    await ligacao.query('delete from grupo where gru_id = ?', [grupoId]);
+    await ligacao.commit();
+  } catch (error) {
+    await ligacao.rollback();
+    throw error;
+  } finally {
+    ligacao.release();
+  }
+}
+
+// Uma mensagem da conversa do grupo (para saber quem a escreveu).
+async function mensagem(grupoId, mensagemId) {
+  const [rows] = await db.query(
+    'select msg_id, msg_remetente_id from mensagem where msg_id = ? and msg_gru_id = ?',
+    [mensagemId, grupoId],
+  );
+  return rows[0] ?? null;
+}
+
+async function apagarMensagem(mensagemId) {
+  await db.query('delete from mensagem where msg_id = ?', [mensagemId]);
+}
+
 module.exports = {
   listar,
+  obter,
+  atualizar,
+  apagar,
+  mensagem,
+  apagarMensagem,
   criar,
   membros,
   lembretes,

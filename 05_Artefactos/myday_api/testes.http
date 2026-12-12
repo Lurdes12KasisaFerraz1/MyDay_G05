@@ -189,6 +189,28 @@ Authorization: Bearer {{lurdes.response.body.token}}
 GET http://localhost:3000/grupos
 Authorization: Bearer {{lurdes.response.body.token}}
 
+### Editar um grupo (só o dono; os campos que não vêm ficam como estavam)
+PUT http://localhost:3000/grupos/1
+Content-Type: application/json
+Authorization: Bearer {{lurdes.response.body.token}}
+
+{ "descricao": "Descrição nova do grupo." }
+
+### Ligar o lembrete de um grupo (só o dono)
+PATCH http://localhost:3000/grupos/1/lembrete
+Content-Type: application/json
+Authorization: Bearer {{lurdes.response.body.token}}
+
+{ "ativo": true }
+
+### Apagar uma mensagem da conversa do grupo (quem a escreveu ou o dono do grupo)
+DELETE http://localhost:3000/grupos/1/mensagens/99
+Authorization: Bearer {{lurdes.response.body.token}}
+
+### Apagar um grupo (só o dono ou um administrador)
+DELETE http://localhost:3000/grupos/99
+Authorization: Bearer {{lurdes.response.body.token}}
+
 ### Mensagens da Lurdes
 GET http://localhost:3000/mensagens
 Authorization: Bearer {{lurdes.response.body.token}}
@@ -200,6 +222,10 @@ Authorization: Bearer {{lurdes.response.body.token}}
 
 { "destinatarioId": 14, "texto": "Envio-te já a resolução." }
 
+### Apagar uma mensagem privada (só quem a enviou)
+DELETE http://localhost:3000/mensagens/99
+Authorization: Bearer {{lurdes.response.body.token}}
+
 ### Perfil da Lurdes (registos, seguidores, a seguir)
 GET http://localhost:3000/pessoas/2
 Authorization: Bearer {{lurdes.response.body.token}}
@@ -210,6 +236,10 @@ Content-Type: application/json
 Authorization: Bearer {{lurdes.response.body.token}}
 
 { "texto": "Que bom rendimento! Vou comparar com o meu." }
+
+### Apagar um comentário (quem o escreveu, o dono do registo ou um administrador)
+DELETE http://localhost:3000/notas/5/comentarios/99
+Authorization: Bearer {{lurdes.response.body.token}}
 
 ### Favoritar a nota 5
 PUT http://localhost:3000/notas/5/favorito

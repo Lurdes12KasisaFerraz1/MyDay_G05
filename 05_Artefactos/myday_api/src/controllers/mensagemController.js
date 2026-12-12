@@ -54,4 +54,23 @@ async function marcarLidas(req, res, next) {
   }
 }
 
-module.exports = { listar, enviar, marcarLidas };
+// DELETE /mensagens/:id — quem enviou a mensagem apaga-a (sai para os dois).
+// Devolve as conversas atualizadas.
+async function apagar(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new ErroApi(400, 'O id tem de ser um número inteiro positivo.');
+    const mensagem = await mensagemModel.obter(id);
+    if (!mensagem) throw new ErroApi(404, 'Mensagem não encontrada.');
+    if (mensagem.msg_remetente_id !== req.utilizador.id) {
+      throw new ErroApi(403, 'Só podes apagar as mensagens que enviaste.');
+    }
+    await mensagemModel.apagar(id);
+    const mensagens = await mensagemModel.doUtilizador(req.utilizador.id);
+    res.json(mensagens.map(paraJson));
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listar, enviar, marcarLidas, apagar };

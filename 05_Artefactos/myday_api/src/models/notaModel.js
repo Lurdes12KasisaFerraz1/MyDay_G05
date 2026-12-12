@@ -94,6 +94,21 @@ async function comentarios(notaId) {
   return rows;
 }
 
+// Um comentário da nota, com o autor (quem recebeu a partilha).
+async function comentario(notaId, comentarioId) {
+  const [rows] = await db.query(
+    `select com_id, par_uti_id as autor_id
+       from comentario, partilha
+      where com_par_id = par_id and com_id = ? and com_nta_id = ?`,
+    [comentarioId, notaId],
+  );
+  return rows[0] ?? null;
+}
+
+async function apagarComentario(comentarioId) {
+  await db.query('delete from comentario where com_id = ?', [comentarioId]);
+}
+
 // Um comentário pertence a uma partilha. Se quem comenta ainda não tem
 // partilha neste projeto, cria-se uma só de leitura ("ver").
 async function comentar({ notaId, projetoId, utilizadorId, texto }) {
@@ -266,6 +281,8 @@ module.exports = {
   obter,
   comunidade,
   comentarios,
+  comentario,
+  apagarComentario,
   comentar,
   favoritar,
   desfavoritar,

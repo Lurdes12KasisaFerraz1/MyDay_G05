@@ -168,6 +168,31 @@ async function comentar(req, res, next) {
   }
 }
 
+// DELETE /notas/:id/comentarios/:comentarioId — apaga um comentário. Pode
+// apagá-lo quem o escreveu, o dono do projeto da nota ou um administrador.
+// Devolve os comentários que ficam.
+async function apagarComentario(req, res, next) {
+  try {
+    const nota = await notaVisivel(req);
+    const comentarioId = Number(req.params.comentarioId);
+    if (!Number.isInteger(comentarioId) || comentarioId <= 0) {
+      throw new ErroApi(400, 'O id do comentário tem de ser um número inteiro positivo.');
+    }
+    const comentario = await notaModel.comentario(nota.nta_id, comentarioId);
+    if (!comentario) throw new ErroApi(404, 'Comentário não encontrado.');
+    const projeto = await projetoModel.obter(nota.nta_prj_id);
+    const podeApagar = comentario.autor_id === req.utilizador.id
+      || projeto.prj_uti_id === req.utilizador.id
+      || req.utilizador.admin;
+    if (!podeApagar) throw new ErroApi(403, 'Só quem escreveu o comentário ou o dono do registo o pode apagar.');
+    await notaModel.apagarComentario(comentarioId);
+    const comentarios = await notaModel.comentarios(nota.nta_id);
+    res.json(comentarios.map(comentarioJson));
+  } catch (error) {
+    next(error);
+  }
+}
+
 // PUT marca como favorito e DELETE tira; ambos devolvem a nota atualizada.
 function favorito(marcar) {
   return async (req, res, next) => {
@@ -333,6 +358,7 @@ module.exports = {
   obter,
   comunidade,
   comentar,
+  apagarComentario,
   favoritar: favorito(true),
   desfavoritar: favorito(false),
   criar,

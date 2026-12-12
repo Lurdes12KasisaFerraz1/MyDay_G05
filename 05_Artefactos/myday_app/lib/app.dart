@@ -240,6 +240,10 @@ class _MyDayAppState extends State<MyDayApp> {
           authController: _authController,
         ),
       AppRoutes.newProject => NewProjectScreen(projectController: _projectController),
+      AppRoutes.editProject => NewProjectScreen(
+          projectController: _projectController,
+          projectToEdit: settings.arguments! as Project,
+        ),
       AppRoutes.search => SearchScreen(
           diaryController: _diaryController,
           projectController: _projectController,

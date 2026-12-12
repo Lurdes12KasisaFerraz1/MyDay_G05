@@ -8,6 +8,7 @@ class Project {
   const Project({
     this.id,
     this.ownerId,
+    this.disciplineId,
     this.disciplineName,
     required this.name,
     required this.coverImage,
@@ -25,6 +26,7 @@ class Project {
     return Project(
       id: json['id'] as int,
       ownerId: json['donoId'] as int?,
+      disciplineId: json['disciplinaId'] as int?,
       name: json['nome'] as String,
       description: json['descricao'] as String? ?? '',
       visibility: EntryVisibility.fromApi(json['visibilidade'] as String?),
@@ -48,6 +50,9 @@ class Project {
   /// Disciplina do projeto (prj_dis_id). Os registos do projeto herdam-na.
   final Subject subject;
 
+  /// prj_dis_id, ou null se o projeto não tiver disciplina.
+  final int? disciplineId;
+
   /// Nome da disciplina (dis_nome), ou null se o projeto não tiver disciplina.
   final String? disciplineName;
   final String description;
@@ -57,6 +62,7 @@ class Project {
     return Project(
       id: id,
       ownerId: ownerId,
+      disciplineId: disciplineId,
       disciplineName: disciplineName,
       name: name,
       coverImage: cover,

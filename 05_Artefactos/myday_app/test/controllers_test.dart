@@ -238,6 +238,81 @@ void main() {
     });
   });
 
+  group('Editar e apagar projetos', () {
+    test('o dono edita o nome, a descrição, a visibilidade e tira a disciplina', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+      final project = projects.projectNamed('Cálculo I')!;
+
+      final updated = await projects.updateProject(
+        project,
+        name: 'Cálculo II',
+        description: 'Integrais.',
+        visibility: EntryVisibility.private,
+      );
+
+      expect(updated.name, 'Cálculo II');
+      expect(updated.description, 'Integrais.');
+      expect(updated.visibility, EntryVisibility.private);
+      expect(updated.disciplineId, isNull);
+      expect(projects.projectNamed('Cálculo II'), isNotNull);
+      expect(projects.projectNamed('Cálculo I'), isNull);
+    });
+
+    test('não deixa dar a um projeto o nome de outro', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+
+      await expectLater(
+        projects.updateProject(
+          projects.projectNamed('Cálculo I')!,
+          name: 'bases de dados',
+          description: '',
+          visibility: EntryVisibility.public,
+        ),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Projeto repetido')),
+      );
+    });
+
+    test('manter o mesmo nome não conta como repetido', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+      final project = projects.projectNamed('Cálculo I')!;
+
+      final updated = await projects.updateProject(
+        project,
+        name: 'Cálculo I',
+        description: 'Outra descrição.',
+        visibility: EntryVisibility.public,
+      );
+      expect(updated.description, 'Outra descrição.');
+    });
+
+    test('apagar um projeto tira-o da lista e os registos dele saem do diário', () async {
+      final server = FakeServer();
+      final (projects, diary) = await _loaded(server, await _loggedIn(server));
+      expect(diary.entriesForProject('Cálculo I'), isNotEmpty);
+
+      await projects.deleteProject(projects.projectNamed('Cálculo I')!);
+      await diary.load();
+
+      expect(projects.projectNamed('Cálculo I'), isNull);
+      expect(diary.entriesForProject('Cálculo I'), isEmpty);
+    });
+
+    test('o convidado não edita nem apaga projetos', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server)..continueAsGuest();
+      final (projects, _) = await _loaded(server, auth);
+      final project = projects.allProjects.first;
+
+      await expectLater(
+        projects.deleteProject(project),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Projeto de outra pessoa')),
+      );
+    });
+  });
+
   group('Convidado e administrador', () {
     test('o convidado entra sem conta', () {
       final auth = _newAuth(FakeServer());

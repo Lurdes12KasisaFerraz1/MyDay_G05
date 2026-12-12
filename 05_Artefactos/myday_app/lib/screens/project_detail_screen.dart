@@ -10,6 +10,7 @@ import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
 import '../widgets/app_text.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/gradient_button.dart';
@@ -52,6 +53,37 @@ class ProjectDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Abre o formulário do projeto já preenchido. Depois de guardar, os
+  /// registos voltam a ser pedidos (o nome do projeto pode ter mudado).
+  Future<void> _edit(BuildContext context) async {
+    final updated = await Navigator.pushNamed(context, AppRoutes.editProject, arguments: _current);
+    if (updated != null) await diaryController.load();
+  }
+
+  /// Apaga o projeto com todos os registos, depois de confirmar.
+  Future<void> _delete(BuildContext context) async {
+    final project = _current;
+    final entries = diaryController.entriesForProject(project.name).length;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Apagar projeto?',
+      message: tr(
+        '«{}» e os seus {} registos (com fotos e comentários) deixam de existir. Não é possível desfazer.',
+        [project.name, entries],
+      ),
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await projectController.deleteProject(project);
+      await diaryController.load();
+      if (!context.mounted) return;
+      showMessage(context, 'Projeto apagado.');
+      Navigator.pop(context);
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
   Future<void> _newEntry(BuildContext context) async {
     if (!await ensureAccount(context, authController, 'guardar registos')) return;
     if (!context.mounted) return;
@@ -84,8 +116,10 @@ class ProjectDetailScreen extends StatelessWidget {
               SliverToBoxAdapter(
                 child: _Cover(
                   project: project,
-                  // Só o dono do projeto pode mudar a capa.
+                  // Só o dono do projeto pode mudar a capa, editar e apagar.
                   onChangeCover: diaryController.canEditProject(project) ? () => _changeCover(context) : null,
+                  onEdit: diaryController.canEditProject(project) ? () => _edit(context) : null,
+                  onDelete: diaryController.canEditProject(project) ? () => _delete(context) : null,
                 ),
               ),
               SliverPadding(
@@ -140,12 +174,15 @@ class ProjectDetailScreen extends StatelessWidget {
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover({required this.project, required this.onChangeCover});
+  const _Cover({required this.project, required this.onChangeCover, required this.onEdit, required this.onDelete});
 
   final Project project;
 
-  /// null quando o projeto não é meu (o botão "Mudar capa" não aparece).
+  /// null quando o projeto não é meu (os botões "Mudar capa", "Editar" e
+  /// "Apagar" não aparecem).
   final VoidCallback? onChangeCover;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -181,6 +218,14 @@ class _Cover extends StatelessWidget {
                       const Spacer(),
                       if (onChangeCover != null)
                         RoundIconButton(icon: Icons.photo_library_outlined, tooltip: 'Mudar capa', onPressed: onChangeCover!),
+                      if (onEdit != null) ...[
+                        const SizedBox(width: 8),
+                        RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar projeto', onPressed: onEdit!),
+                      ],
+                      if (onDelete != null) ...[
+                        const SizedBox(width: 8),
+                        RoundIconButton(icon: Icons.delete_outline_rounded, tooltip: 'Apagar projeto', onPressed: onDelete!),
+                      ],
                     ],
                   ),
                   const Spacer(),

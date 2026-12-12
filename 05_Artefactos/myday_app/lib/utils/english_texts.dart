@@ -621,4 +621,14 @@ const Map<String, String> englishTexts = {
   'Projetos públicos': 'Public projects',
   'Como convidado vês os projetos públicos da comunidade. Cria uma conta para teres os teus.': 'As a guest you see the community\'s public projects. Create an account to have your own.',
   'Ainda não há projetos públicos.': 'There are no public projects yet.',
+  // Editar e apagar projetos.
+  'Editar projeto': 'Edit project',
+  'Apagar projeto': 'Delete project',
+  'Guardar alterações': 'Save changes',
+  'Projeto atualizado.': 'Project updated.',
+  'Apagar projeto?': 'Delete project?',
+  'Projeto apagado.': 'Project deleted.',
+  '«{}» e os seus {} registos (com fotos e comentários) deixam de existir. Não é possível desfazer.': '“{}” and its {} entries (with photos and comments) will be deleted. This can\'t be undone.',
+  'Só podes editar os teus projetos.': 'You can only edit your own projects.',
+  'Só podes apagar os teus projetos.': 'You can only delete your own projects.',
 };

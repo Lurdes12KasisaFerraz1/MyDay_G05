@@ -194,6 +194,53 @@ class ProjectController extends ChangeNotifier {
     return project;
   }
 
+  /// Edita um projeto meu: nome, descrição, disciplina e visibilidade.
+  /// O nome continua obrigatório e não pode repetir o de outro projeto.
+  Future<Project> updateProject(
+    Project project, {
+    required String name,
+    required String description,
+    required EntryVisibility visibility,
+    Discipline? discipline,
+  }) async {
+    final id = project.id;
+    if (id == null || !canEdit(project)) {
+      throw const AppException('Só podes editar os teus projetos.', title: 'Projeto de outra pessoa');
+    }
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw const AppException('Dá um nome ao projeto.', title: 'Falta o nome');
+    }
+    final exists = _projects.any(
+      (other) => other.id != id && TextSearch.normalize(other.name) == TextSearch.normalize(cleanName),
+    );
+    if (exists) {
+      throw const AppException('Já tens um projeto com este nome.', title: 'Projeto repetido');
+    }
+
+    final updated = await _api.updateProject(
+      projectId: id,
+      name: cleanName,
+      description: description.trim(),
+      visibility: visibility,
+      disciplineId: discipline?.id,
+    );
+    _projects = [for (final current in _projects) current.id == id ? updated : current];
+    notifyListeners();
+    return updated;
+  }
+
+  /// Apaga um projeto meu, com todos os registos dele.
+  Future<void> deleteProject(Project project) async {
+    final id = project.id;
+    if (id == null || !canEdit(project)) {
+      throw const AppException('Só podes apagar os teus projetos.', title: 'Projeto de outra pessoa');
+    }
+    await _api.deleteProject(id);
+    _projects = [for (final current in _projects) if (current.id != id) current];
+    notifyListeners();
+  }
+
   /// Muda a capa de um projeto meu. A capa nova aparece logo em todos os ecrãs.
   Future<Project> changeCover(Project project, PhotoChoice cover) async {
     final id = project.id;

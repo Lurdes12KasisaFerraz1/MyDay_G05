@@ -590,6 +590,27 @@ class FakeServer {
       projeto['capa'] = body!['caminho'] ?? '/uploads/capas/${projeto['id']}/capa.${body['extensao']}';
       return _json(projeto);
     }
+    if (segments.length == 2 && segments.first == 'projetos' && request.method != 'GET') {
+      final id = int.parse(segments[1]);
+      final projeto = _projetos.where((p) => p['id'] == id).firstOrNull;
+      if (projeto == null) return _json({'erro': 'Projeto não encontrado.'}, 404);
+      if (projeto['donoId'] != sessao?['id'] && sessao?['admin'] != true) {
+        return _json({'erro': 'Só o dono pode alterar este projeto.'}, 403);
+      }
+      if (request.method == 'DELETE') {
+        _projetos.remove(projeto);
+        _notas.removeWhere((n) => n['projetoId'] == id);
+        return http.Response('', 204);
+      }
+      final disciplina = _disciplinas.where((d) => d['id'] == body!['disciplinaId']).firstOrNull;
+      projeto
+        ..['nome'] = body!['nome']
+        ..['descricao'] = body['descricao']
+        ..['visibilidade'] = body['visibilidade']
+        ..['disciplinaId'] = disciplina?['id']
+        ..['disciplina'] = disciplina?['nome'];
+      return _json(projeto);
+    }
     if (path == '/projetos' && request.method == 'POST') {
       final nome = body!['nome'] as String;
       if (_projetos.any((p) => (p['nome'] as String).toLowerCase() == nome.toLowerCase())) {

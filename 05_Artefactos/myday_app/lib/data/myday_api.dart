@@ -279,6 +279,29 @@ class MyDayApi {
     return Project.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Edita um projeto (PUT /projetos/:id). disciplineId null tira a disciplina.
+  Future<Project> updateProject({
+    required int projectId,
+    required String name,
+    required String description,
+    required EntryVisibility visibility,
+    int? disciplineId,
+  }) async {
+    final body = jsonEncode({
+      'nome': name,
+      'descricao': description,
+      'visibilidade': visibility.apiValue,
+      'disciplinaId': disciplineId,
+    });
+    final data = await _send(() => _client.put(_uri('/projetos/$projectId'), headers: _jsonHeaders, body: body));
+    return Project.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Apaga um projeto com os registos, comentários e ficheiros (DELETE /projetos/:id).
+  Future<void> deleteProject(int projectId) async {
+    await _send(() => _client.delete(_uri('/projetos/$projectId'), headers: _headers));
+  }
+
   /// Muda a capa de um projeto: uma imagem da app ou uma foto (em base64).
   Future<Project> changeProjectCover(int projectId, PhotoChoice cover) async {
     final bytes = cover.bytes;

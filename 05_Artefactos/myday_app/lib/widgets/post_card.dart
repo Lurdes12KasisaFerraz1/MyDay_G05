@@ -86,12 +86,14 @@ class PostCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Image.asset(
-                  AppImages.forSubject(post.subject),
-                  height: 170,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+                // Só aparece imagem quando o registo tem fotografias.
+                if (post.imagePath != null)
+                  Image(
+                    image: AppImages.provider(post.imagePath!),
+                    height: 170,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
               ],
             ),
           ),

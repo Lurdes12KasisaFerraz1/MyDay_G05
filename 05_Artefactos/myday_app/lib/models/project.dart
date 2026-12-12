@@ -48,4 +48,18 @@ class Project {
   /// Nome da disciplina (dis_nome), ou null se o projeto não tiver disciplina.
   final String? disciplineName;
   final String description;
+
+  /// Cópia do projeto com outra capa.
+  Project withCover(String cover) {
+    return Project(
+      id: id,
+      ownerId: ownerId,
+      disciplineName: disciplineName,
+      name: name,
+      coverImage: cover,
+      visibility: visibility,
+      subject: subject,
+      description: description,
+    );
+  }
 }

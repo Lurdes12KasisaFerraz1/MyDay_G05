@@ -40,10 +40,13 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   EntryVisibility _visibility = EntryVisibility.private;
   bool _isSaving = false;
 
-  /// Sem capa escolhida, usa-se a imagem da disciplina.
+  /// Sem capa escolhida, sugere-se a imagem da disciplina ou, se já estiver
+  /// noutro projeto meu, outra que ainda não use.
   String? _coverImage;
 
-  String get _cover => _coverImage ?? AppImages.forSubject(Subject.fromDiscipline(_discipline?.name));
+  String get _cover =>
+      _coverImage ??
+      AppImages.coverNotIn(Subject.fromDiscipline(_discipline?.name), widget.projectController.usedCovers);
 
   @override
   void dispose() {

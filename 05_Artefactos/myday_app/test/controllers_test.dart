@@ -22,6 +22,7 @@ import 'package:myday_app/models/entry.dart';
 import 'package:myday_app/models/entry_visibility.dart';
 import 'package:myday_app/models/media_file.dart';
 import 'package:myday_app/models/photo_choice.dart';
+import 'package:myday_app/models/subject.dart';
 import 'package:myday_app/models/post.dart';
 import 'package:myday_app/models/project.dart';
 import 'package:myday_app/utils/app_exception.dart';
@@ -297,7 +298,8 @@ void main() {
         tags: const ['sql'],
       );
       expect(entry.title, 'Joins em SQL');
-      expect(entry.imagePath, AppImages.databases);
+      // Sem fotos, o registo não tem imagem (não repete a da disciplina).
+      expect(entry.imagePath, isNull);
       expect(diary.entryById(entry.id), isNotNull);
 
       final edited = await diary.updateEntry(
@@ -707,6 +709,33 @@ void main() {
 
       expect(auth.currentUser, isNull);
       expect(server.utilizadores.any((u) => u['id'] == 8), isFalse);
+    });
+
+    test('projetos com a mesma capa passam a ter imagens diferentes', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+      await projects.createProject(
+        name: 'BD - parte 1',
+        description: '',
+        visibility: EntryVisibility.private,
+        coverImage: AppImages.databases,
+      );
+      await projects.createProject(
+        name: 'BD - parte 2',
+        description: '',
+        visibility: EntryVisibility.private,
+        coverImage: AppImages.databases,
+      );
+
+      await projects.load();
+      final covers = [
+        for (final project in projects.myProjects)
+          if (project.name.startsWith('BD - parte')) project.coverImage,
+      ];
+      expect(covers.length, 2);
+      expect(covers.toSet().length, 2, reason: 'as duas capas têm de ser diferentes');
+      // E a capa sugerida para um projeto novo ainda não é usada por nenhum.
+      expect(projects.usedCovers, isNot(contains(AppImages.coverNotIn(Subject.databases, projects.usedCovers))));
     });
 
     test('a capa escolhida fica guardada e volta da API', () async {

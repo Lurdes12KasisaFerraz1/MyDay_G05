@@ -37,7 +37,31 @@ class AppImages {
     ImageCategory.study: [classroom, welcome, login, signup],
   };
 
-  /// Imagem usada quando o registo não tem fotografia.
+  /// Todas as imagens que podem ser capa de um projeto.
+  static const List<String> covers = [
+    derivatives,
+    databases,
+    mobileApp,
+    developer,
+    chemistryLab,
+    classroom,
+    welcome,
+    login,
+    signup,
+  ];
+
+  /// Capa para um projeto que ainda não usa nenhuma das [usedCovers]: primeiro a
+  /// imagem da disciplina, depois as outras. Se já estiverem todas usadas,
+  /// fica a da disciplina.
+  static String coverNotIn(Subject subject, Iterable<String> usedCovers) {
+    final options = [forSubject(subject), ...covers];
+    for (final image in options) {
+      if (!usedCovers.contains(image)) return image;
+    }
+    return forSubject(subject);
+  }
+
+  /// Imagem da disciplina (capa por omissão dos projetos).
   static String forSubject(Subject subject) {
     return switch (subject) {
       Subject.mathematics => derivatives,

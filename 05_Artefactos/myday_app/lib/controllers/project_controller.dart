@@ -7,6 +7,7 @@ import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
+import '../utils/app_images.dart';
 import '../utils/text_search.dart';
 import 'load_status.dart';
 
@@ -68,6 +69,25 @@ class ProjectController extends ChangeNotifier {
   /// Todos os projetos, sem o filtro de visibilidade.
   List<Project> get allProjects => List.unmodifiable(_projects);
 
+  /// Capas usadas pelos meus projetos (para sugerir uma diferente num projeto novo).
+  List<String> get usedCovers => [for (final project in myProjects) project.coverImage];
+
+  /// Quando dois projetos têm a mesma capa, o segundo passa a mostrar outra
+  /// imagem que ainda não esteja a ser usada.
+  List<Project> _withDifferentCovers(List<Project> projects) {
+    final used = <String>[];
+    final result = <Project>[];
+    for (final project in projects) {
+      var cover = project.coverImage;
+      if (used.contains(cover)) {
+        cover = AppImages.coverNotIn(project.subject, used);
+      }
+      used.add(cover);
+      result.add(cover == project.coverImage ? project : project.withCover(cover));
+    }
+    return result;
+  }
+
   /// Projetos do separador Projetos: os do utilizador, com o filtro.
   List<Project> get projects {
     final mine = myProjects;
@@ -82,7 +102,7 @@ class ProjectController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _projects = await _api.fetchProjects();
+      _projects = _withDifferentCovers(await _api.fetchProjects());
       _disciplines = await _api.fetchDisciplines();
       _status = LoadStatus.success;
     } on AppException catch (error) {

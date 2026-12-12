@@ -1,4 +1,3 @@
-import '../utils/app_images.dart';
 import 'entry.dart';
 import 'entry_visibility.dart';
 import 'subject.dart';
@@ -18,6 +17,7 @@ class Post {
     required this.visibility,
     required this.commentsCount,
     required this.favoritesCount,
+    this.photos = const [],
     this.isFavorite = false,
   });
 
@@ -33,6 +33,10 @@ class Post {
       visibility: EntryVisibility.fromApi(json['visibilidade'] as String?),
       commentsCount: json['numComentarios'] as int? ?? 0,
       favoritesCount: json['favoritos'] as int? ?? 0,
+      photos: [
+        for (final photo in json['fotos'] as List<dynamic>? ?? const [])
+          EntryPhoto.fromJson(photo as Map<String, dynamic>),
+      ],
       isFavorite: json['favorito'] == true,
     );
   }
@@ -48,7 +52,8 @@ class Post {
       project: project,
       createdAt: createdAt,
       visibility: visibility,
-      imagePath: AppImages.forSubject(subject),
+      imagePath: imagePath,
+      photos: photos,
       author: author,
       isFavorite: isFavorite,
       favoritesCount: favoritesCount,
@@ -66,6 +71,12 @@ class Post {
   final String text;
   final EntryVisibility visibility;
   final int commentsCount;
+
+  /// Fotografias do registo (pode não ter nenhuma).
+  final List<EntryPhoto> photos;
+
+  /// A primeira fotografia, ou null se o registo não tiver fotos.
+  String? get imagePath => photos.isEmpty ? null : photos.first.path;
   int favoritesCount;
   bool isFavorite;
 }

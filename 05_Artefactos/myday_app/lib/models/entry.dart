@@ -1,4 +1,3 @@
-import '../utils/app_images.dart';
 import 'comment.dart';
 import 'entry_visibility.dart';
 import 'subject.dart';
@@ -64,8 +63,9 @@ class Entry {
       location: json['local'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
-      // A primeira foto guardada na API; sem fotos, a imagem da disciplina.
-      imagePath: photos.isEmpty ? AppImages.forSubject(subject) : photos.first.path,
+      // A primeira foto guardada na API; sem fotos, o registo não tem imagem
+      // (assim os registos da mesma disciplina não ficam todos iguais).
+      imagePath: photos.isEmpty ? null : photos.first.path,
       photos: photos,
       videoPath: json['video'] as String?,
       audioPath: json['audio'] as String?,

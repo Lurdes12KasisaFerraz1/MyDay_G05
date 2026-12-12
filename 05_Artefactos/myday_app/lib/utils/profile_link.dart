@@ -1,4 +1,4 @@
-/// Endereço de um perfil, que vai dentro do código QR: myday://perfil/<id>.
+/// Endereço de um perfil, que vai dentro do código QR: `myday://perfil/<id>`.
 class ProfileLink {
   ProfileLink._();
 

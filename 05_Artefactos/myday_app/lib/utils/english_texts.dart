@@ -670,4 +670,12 @@ const Map<String, String> englishTexts = {
   'Comentário apagado.': 'Comment deleted.',
   'A mensagem deixa de aparecer para as duas pessoas.': 'The message will be removed for both people.',
   'Só podes apagar as mensagens que enviaste.': 'You can only delete messages you sent.',
+  // Local e disciplina no novo registo.
+  'Usar a minha localização (GPS)': 'Use my location (GPS)',
+  'Escrever o local': 'Write the place',
+  'Ex.: Biblioteca do IADE (sem GPS)': 'E.g.: IADE Library (no GPS)',
+  'Ex.: Biblioteca do IADE': 'E.g.: IADE Library',
+  'Tirar o local': 'Remove the place',
+  'Mudar a disciplina do projeto': 'Change the project's subject',
+  'A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.': 'The entry's subject is the one of the project “{}”: {}. Every entry in the project has the same subject.',
 };

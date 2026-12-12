@@ -1,11 +1,15 @@
 const db = require('../config/db');
+const { idDe, podeVerNota } = require('../utils/visibilidade');
 
 // Pessoas da app (sem os administradores), com os contadores do perfil, se
 // "quem" as segue (sigo) e se elas seguem "quem" (segue_me).
-async function listar(quemId) {
+// Os registos contados são só os que "quem" pode ver: no próprio perfil
+// contam todos; no de outra pessoa, os públicos e os "só amigos" de quem segue.
+async function listar(quem) {
+  const quemId = idDe(quem);
   const [rows] = await db.query(
     `select uti_id, uti_name, uti_foto, uti_curso, uti_instituicao,
-            (select count(*) from nota, projeto where nta_prj_id = prj_id and prj_uti_id = uti_id) as registos,
+            (select count(*) from nota, projeto where nta_prj_id = prj_id and prj_uti_id = uti_id and ${podeVerNota(quem)}) as registos,
             (select count(*) from seguidor where seg_seguido_id = uti_id) as seguidores,
             (select count(*) from seguidor where seg_seguidor_id = uti_id) as a_seguir,
             exists (select 1 from seguidor where seg_seguidor_id = ? and seg_seguido_id = uti_id) as sigo,
@@ -18,10 +22,11 @@ async function listar(quemId) {
   return rows;
 }
 
-async function perfil(id, quemId) {
+async function perfil(id, quem) {
+  const quemId = idDe(quem);
   const [rows] = await db.query(
     `select uti_id, uti_name, uti_foto, uti_curso, uti_instituicao,
-            (select count(*) from nota, projeto where nta_prj_id = prj_id and prj_uti_id = uti_id) as registos,
+            (select count(*) from nota, projeto where nta_prj_id = prj_id and prj_uti_id = uti_id and ${podeVerNota(quem)}) as registos,
             (select count(*) from seguidor where seg_seguido_id = uti_id) as seguidores,
             (select count(*) from seguidor where seg_seguidor_id = uti_id) as a_seguir,
             exists (select 1 from seguidor where seg_seguidor_id = ? and seg_seguido_id = uti_id) as sigo,

@@ -224,21 +224,24 @@ Contas (da base de dados, com a API a correr e os dois scripts SQL executados: `
 
 | Perfil | Email | O que se vê |
 | --- | --- | --- |
-| Estudante | lurdesferraz@myday.pt | Projeto *Preparação para o teste de BD*, **31 dias seguidos** com as recompensas desbloqueadas (até 12 de dezembro), Catarina Lopes em *A seguir*, Mariana, Miguel e Sofia em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criados por ela; no segundo, a conversa sobre o jantar de fim de semestre), desafio *Dezembro produtivo* (A participar), mensagens com o Rodrigo |
-| Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina no laboratório* com 5 registos e grupo *Laboratório de Química Orgânica* |
-| Estudante | ritaalmeida@myday.pt | Projeto *Observação de células ao microscópio* (só amigos) |
+| Estudante | lurdesferraz@myday.pt | Projeto *Preparação para o teste de BD*, **14 registos** (todos com fotografia) e **11 dias seguidos** até 12 de dezembro, com as recompensas de 3 e 7 dias, Catarina Lopes em *A seguir*, Mariana, Miguel e Sofia em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criados por ela; no segundo, a conversa sobre o jantar de fim de semestre), desafio *Dezembro produtivo* (A participar), mensagens com o Rodrigo |
+| Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina no laboratório* com 8 registos (5 públicos) e grupo *Laboratório de Química Orgânica* |
+| Estudante | ritaalmeida@myday.pt | Projeto *Observação de células ao microscópio* (só amigos), com 4 registos privados |
 | Administradora | carlasebastiao@myday.pt | Painel de administração. O botão *Administradora* do ecrã Entrar preenche este email |
 | Administrador | cristianoz@myday.pt | Painel de administração |
 
 - **Administrador:** não tem diário, projetos nem dias seguidos — só gere a app. Ao entrar vai diretamente para o painel com os totais da base de dados, as contas bloqueadas (*Desbloquear*), os desafios com o número de participantes (*Novo* para lançar um desafio), todas as contas com pesquisa (*Bloquear* / *Desbloquear*) as publicações recentes (*Remover* para moderar), a estatística dos seguidores e as disciplinas. No topo tem a foto (para a mudar), a Língua e *Terminar sessão*.
 
-Os inserts incluem registos privados em dias seguidos, para mostrar a sequência e as recompensas: Lurdes com 31 dias até 12 de dezembro, Catarina com 15 dias até 9 de dezembro e Rita com uma melhor sequência de 31 dias (5 de novembro a 5 de dezembro). A sequência conta até hoje: noutro dia, só continua se houver um registo em cada dia.
+Os inserts têm 26 registos, todos com uma fotografia (imagens da app): Lurdes com 14 (3 públicos e 11 privados em dias seguidos até 12 de dezembro), Catarina com 8 (5 públicos e 3 privados de 7 a 9 de dezembro) e Rita com 4 privados (2 a 5 de dezembro). A sequência conta até hoje: noutro dia, só continua se houver um registo em cada dia.
+
+**Registos no perfil:** no teu perfil contam todos os teus registos; no de outra pessoa só contam os que podes ver (públicos e, se a seguires, os "só amigos"). Por exemplo, a Catarina vê 3 registos no perfil da Lurdes. O administrador vê sempre o total.
 
 Tudo o que se faz na app fica na base de dados: registos, projetos, comentários, favoritos, grupos, mensagens, seguidores e inscrições nos desafios.
 
 ## Funcionalidades
 
-- **GPS e nome do local:** o botão *Local* do novo registo vai buscar a posição atual do telemóvel (é preciso a permissão de localização e o interruptor *Localização* ativo no Perfil). A app procura o nome do sítio no OpenStreetMap (por exemplo *IADE, Lisboa*) e é esse nome que aparece no registo; sem internet ficam as coordenadas.
+- **GPS e nome do local:** o botão *Local* do novo registo vai buscar a posição atual do telemóvel (é preciso a permissão de localização e o interruptor *Localização* ativo no Perfil). A app procura o nome do sítio no OpenStreetMap (por exemplo *IADE, Lisboa*) e é esse nome que aparece no registo; sem internet ficam as coordenadas. Tocar na linha *Local* (ou no botão *Local*) dá três escolhas: *Usar a minha localização (GPS)*, *Escrever o local* à mão (ex.: *Biblioteca do IADE*, sem coordenadas, por isso não aparece no mapa) ou *Tirar o local*.
+- **Disciplina do registo:** vem do projeto (na base de dados a nota só tem `nta_prj_id`). Tocar na linha *Disciplina* explica isso e, nos projetos próprios, *Mudar a disciplina do projeto* abre o *Editar projeto*.
 - **Fotografias:** o botão *Foto* deixa tirar uma foto (*Câmara*), escolher da *Galeria* (pacote `image_picker`) ou usar uma das fotografias da app, organizadas em Matemática, Bases de Dados, Programação, Química e Estudo. Cada registo pode ter até 5 fotografias, que aparecem lado a lado no formulário (com um X para tirar cada uma) e, no detalhe, a passar para o lado com a indicação 1/3. As fotos são enviadas para a API depois de o registo ser criado; a primeira é a que aparece no diário e no mapa. Ao editar um registo dá para mudar tudo: título, texto, projeto, tags, local, visibilidade, foto, vídeo e áudio. Um registo sem fotografia não mostra imagem (aparece o ícone de nota), para os registos da mesma disciplina não ficarem todos iguais.
 - **Detalhe do projeto:** toca num projeto (ou no chip do projeto num registo) para ver a descrição, os números, as disciplinas e os registos, e criar um registo já associado a esse projeto.
 - **Mapa:** em Diário → *Mapa*, ou *Ver no mapa* num registo. Mostra os registos com posição GPS sobre o OpenStreetMap; tocar num marcador mostra o registo.

@@ -613,6 +613,15 @@ void main() {
       expect(community.posts.map((p) => p.visibility), everyElement(EntryVisibility.public));
     });
 
+    test('o convidado vê os projetos públicos mas não os pode alterar', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server)..continueAsGuest();
+      final (projects, _) = await _loaded(server, auth);
+
+      expect(projects.myProjects, isNotEmpty);
+      expect(projects.myProjects.any(projects.canEdit), isFalse);
+    });
+
     test('favoritar e participar no desafio ficam na base de dados', () async {
       final server = FakeServer();
       await _loggedIn(server, email: _diogo, password: _diogoPassword);

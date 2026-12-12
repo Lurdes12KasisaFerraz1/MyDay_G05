@@ -615,4 +615,8 @@ const Map<String, String> englishTexts = {
   'Deixar de seguir': 'Unfollow',
   'Deixaste de seguir {}.': 'You unfollowed {}.',
   'Segue-te': 'Follows you',
+  // Convidado nos projetos.
+  'Projetos públicos': 'Public projects',
+  'Como convidado vês os projetos públicos da comunidade. Cria uma conta para teres os teus.': 'As a guest you see the community\'s public projects. Create an account to have your own.',
+  'Ainda não há projetos públicos.': 'There are no public projects yet.',
 };

@@ -337,6 +337,7 @@ class DiaryController extends ChangeNotifier {
     if (project != null) return _projectController.canEdit(project);
     // Registo de um projeto que não está na lista (ex.: aberto da Comunidade).
     final me = _projectController.currentUser;
+    if (me != null && me.isGuest) return false;
     if (me == null || me.id == null) return true;
     return me.isAdmin || (entry.author?.isSamePerson(me) ?? false);
   }

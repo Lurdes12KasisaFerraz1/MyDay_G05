@@ -49,6 +49,7 @@ class ProjectController extends ChangeNotifier {
   /// O dono do projeto e os administradores podem alterar os registos.
   bool canEdit(Project project) {
     final user = _user;
+    if (user != null && user.isGuest) return false;
     if (user == null || user.id == null) return true;
     return user.isAdmin || project.ownerId == user.id;
   }

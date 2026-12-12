@@ -22,8 +22,11 @@ class ProjectsScreen extends StatelessWidget {
     required this.diaryController,
     required this.onBack,
     required this.onNewProject,
+    this.isGuest = false,
   });
 
+  /// O convidado vê só os projetos públicos: sem filtros nem botão Novo.
+  final bool isGuest;
   final ProjectController projectController;
 
   /// Usado para contar os registos de cada projeto.
@@ -67,23 +70,30 @@ class ProjectsScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Expanded(child: ScreenTitle('Projetos')),
-                GradientButton(
-                  label: 'Novo',
-                  icon: Icons.add_rounded,
-                  height: 42,
-                  expand: false,
-                  onPressed: onNewProject,
-                ),
+                Expanded(child: ScreenTitle(isGuest ? 'Projetos públicos' : 'Projetos')),
+                if (!isGuest)
+                  GradientButton(
+                    label: 'Novo',
+                    icon: Icons.add_rounded,
+                    height: 42,
+                    expand: false,
+                    onPressed: onNewProject,
+                  ),
               ],
             ),
             const SizedBox(height: 16),
-            ChoiceTabs<EntryVisibility?>(
-              options: _filters,
-              selected: projectController.filter,
-              labelOf: _labelWithCount,
-              onSelected: projectController.setFilter,
-            ),
+            if (isGuest)
+              const AppText(
+                'Como convidado vês os projetos públicos da comunidade. Cria uma conta para teres os teus.',
+                style: TextStyle(fontSize: 14, height: 1.4, color: AppColors.textMuted),
+              )
+            else
+              ChoiceTabs<EntryVisibility?>(
+                options: _filters,
+                selected: projectController.filter,
+                labelOf: _labelWithCount,
+                onSelected: projectController.setFilter,
+              ),
             const SizedBox(height: 16),
             if (projects.isEmpty && status == LoadStatus.loading)
               const LoadingView(message: 'A carregar os projetos…')
@@ -93,9 +103,12 @@ class ProjectsScreen extends StatelessWidget {
                 onRetry: projectController.load,
               )
             else if (projects.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: AppText('Não há projetos com este filtro.', style: TextStyle(color: AppColors.textMuted)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: AppText(
+                  isGuest ? 'Ainda não há projetos públicos.' : 'Não há projetos com este filtro.',
+                  style: const TextStyle(color: AppColors.textMuted),
+                ),
               )
             else
               GridView.count(

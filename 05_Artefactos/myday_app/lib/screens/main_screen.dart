@@ -50,6 +50,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   static const int _diaryTab = 0;
+  static const int _projectsTab = 1;
   static const int _communityTab = 2;
 
   bool get _isGuest => widget.authController.isGuest;
@@ -146,9 +147,10 @@ class _MainScreenState extends State<MainScreen> {
 
   void _backToDiary() => setState(() => _currentTab = _homeTab);
 
-  /// O convidado só pode usar o Explorar: os outros separadores pedem conta.
+  /// O convidado pode usar o Explorar e ver os projetos públicos; o Diário
+  /// e o Perfil pedem conta.
   Future<void> _selectTab(int index) async {
-    if (_isGuest && index != _communityTab) {
+    if (_isGuest && index != _communityTab && index != _projectsTab) {
       const actions = ['ter o teu diário', 'criar projetos', '', 'ter perfil'];
       await ensureAccount(context, widget.authController, actions[index]);
       return;
@@ -182,6 +184,7 @@ class _MainScreenState extends State<MainScreen> {
                 notificationController: widget.notificationController,
               ),
               ProjectsScreen(
+                isGuest: _isGuest,
                 projectController: widget.projectController,
                 diaryController: widget.diaryController,
                 onBack: _backToDiary,

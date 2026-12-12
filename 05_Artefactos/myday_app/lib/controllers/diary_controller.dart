@@ -73,6 +73,39 @@ class DiaryController extends ChangeNotifier {
       _status = LoadStatus.error;
     }
     notifyListeners();
+    _namePlacesSavedAsCoordinates();
+  }
+
+  /// Registos antigos guardaram as coordenadas como nome do local
+  /// ("38.78204, -9.10151"). Procura o nome do sítio e guarda-o na API.
+  Future<void> _namePlacesSavedAsCoordinates() async {
+    final coordinates = RegExp(r'^-?\d+\.\d+, -?\d+\.\d+$');
+    for (final entry in _entries) {
+      final location = entry.location;
+      if (location == null || !coordinates.hasMatch(location) || !entry.hasCoordinates || !canEdit(entry)) continue;
+
+      final name = await _locationService.placeName(entry.latitude!, entry.longitude!);
+      if (name == null) continue;
+      try {
+        final updated = await _api.updateEntry(
+          entry.id,
+          projectId: entry.projectId,
+          title: entry.title,
+          text: entry.text,
+          visibility: entry.visibility,
+          tags: entry.tags,
+          location: name,
+          latitude: entry.latitude,
+          longitude: entry.longitude,
+        );
+        _entries = [
+          for (final current in _entries) current.id == entry.id ? updated.withLocalDataFrom(current) : current,
+        ];
+        notifyListeners();
+      } on AppException {
+        // Sem ligação: fica para a próxima vez que a app carregar os registos.
+      }
+    }
   }
 
   Entry? entryById(String id) {
@@ -252,6 +285,11 @@ class DiaryController extends ChangeNotifier {
   Future<({double latitude, double longitude})> currentLocation() async {
     final position = await _locationService.currentPosition();
     return (latitude: position.latitude, longitude: position.longitude);
+  }
+
+  /// Nome do sítio (rua, cidade) para mostrar em vez das coordenadas.
+  Future<String?> placeNameFor(double latitude, double longitude) {
+    return _locationService.placeName(latitude, longitude);
   }
 
   List<Entry> entriesOn(DateTime day) => _entriesOn(day);

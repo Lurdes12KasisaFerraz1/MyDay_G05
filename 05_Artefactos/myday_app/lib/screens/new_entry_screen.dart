@@ -258,6 +258,9 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     try {
       final location = await widget.diaryController.currentLocation();
       if (mounted) setState(() => _location = location);
+      // Em vez das coordenadas, mostra-se e guarda-se o nome do sítio.
+      final name = await widget.diaryController.placeNameFor(location.latitude, location.longitude);
+      if (mounted && name != null) setState(() => _placeName = name);
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
     } finally {
@@ -265,7 +268,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     }
   }
 
-  /// O nome que o local já tinha ou, se é novo, as coordenadas do GPS.
+  /// O nome do sítio ou, se não foi possível saber o nome, as coordenadas do GPS.
   String? get _locationLabel {
     if (_placeName != null) return _placeName;
     final location = _location;

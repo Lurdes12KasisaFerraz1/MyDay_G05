@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/message_controller.dart';
+import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/date_formatter.dart';
 import '../utils/translations.dart';
 import 'app_text.dart';
+import 'person_avatar.dart';
 
 /// Partes dos ecrãs de conversa (privada e do grupo).
 /// Separador com o dia das mensagens (Hoje, Ontem ou a data).
@@ -40,7 +42,8 @@ class MessageBubble extends StatelessWidget {
     required this.text,
     required this.sentAt,
     required this.isMine,
-    this.author,
+    this.sender,
+    this.showSender = false,
     this.status,
   });
 
@@ -48,8 +51,13 @@ class MessageBubble extends StatelessWidget {
   final DateTime sentAt;
   final bool isMine;
 
-  /// Nome de quem escreveu (na conversa do grupo).
-  final String? author;
+  /// Quem escreveu, nas conversas de grupo (null nas minhas mensagens e nas
+  /// conversas privadas).
+  final User? sender;
+
+  /// Primeira mensagem seguida desta pessoa: mostra a foto e o nome, como no
+  /// WhatsApp. Nas seguintes fica só o balão.
+  final bool showSender;
 
   /// "Lida" ou "Enviada", ao lado da hora.
   final String? status;
@@ -58,45 +66,76 @@ class MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     const radius = Radius.circular(18);
 
-    return Align(
-      alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.75),
-        child: Column(
-          crossAxisAlignment: isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+    final person = sender;
+    final bubble = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.72),
+      child: Column(
+        crossAxisAlignment: isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: EdgeInsets.only(top: showSender ? 10 : 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              gradient: isMine ? AppColors.primaryGradient : null,
+              color: isMine ? null : AppColors.surface,
+              border: isMine ? null : Border.all(color: AppColors.surfaceBorder),
+              borderRadius: BorderRadius.only(
+                topLeft: radius,
+                topRight: radius,
+                bottomLeft: isMine ? radius : const Radius.circular(4),
+                bottomRight: isMine ? const Radius.circular(4) : radius,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Nome de quem escreveu, dentro do balão e com a cor da pessoa.
+                if (person != null && showSender) ...[
+                  AppText(
+                    person.name,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: PersonAvatar.colorFor(person.name),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                ],
+                AppText(text, style: const TextStyle(fontSize: 15, height: 1.35, color: Colors.white)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 3),
+          AppText(
+            status == null ? DateFormatter.time(sentAt) : '${DateFormatter.time(sentAt)} · ${tr(status!)}',
+            style: const TextStyle(fontSize: 11, color: AppColors.textSubtle),
+          ),
+        ],
+      ),
+    );
+
+    // Conversa de grupo: a foto de quem escreveu fica à esquerda do balão.
+    if (person != null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (author != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8, left: 4),
-                child: AppText(
-                  author!,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.link),
-                ),
-              ),
-            Container(
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                gradient: isMine ? AppColors.primaryGradient : null,
-                color: isMine ? null : AppColors.surface,
-                border: isMine ? null : Border.all(color: AppColors.surfaceBorder),
-                borderRadius: BorderRadius.only(
-                  topLeft: radius,
-                  topRight: radius,
-                  bottomLeft: isMine ? radius : const Radius.circular(4),
-                  bottomRight: isMine ? const Radius.circular(4) : radius,
-                ),
-              ),
-              child: AppText(text, style: const TextStyle(fontSize: 15, height: 1.35, color: Colors.white)),
+            Padding(
+              padding: EdgeInsets.only(top: showSender ? 10 : 0),
+              child: showSender ? PersonAvatar.user(person, radius: 16) : const SizedBox(width: 32),
             ),
-            const SizedBox(height: 3),
-            AppText(
-              status == null ? DateFormatter.time(sentAt) : '${DateFormatter.time(sentAt)} · ${tr(status!)}',
-              style: const TextStyle(fontSize: 11, color: AppColors.textSubtle),
-            ),
+            const SizedBox(width: 8),
+            bubble,
           ],
         ),
-      ),
+      );
+    }
+
+    return Align(
+      alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+      child: bubble,
     );
   }
 }

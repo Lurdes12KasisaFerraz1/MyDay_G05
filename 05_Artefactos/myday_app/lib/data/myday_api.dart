@@ -444,6 +444,12 @@ class MyDayApi {
     return User.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Perfil de uma pessoa (GET /pessoas/:id), com os contadores e se a sigo.
+  Future<User> fetchPerson(int userId) async {
+    final data = await _send(() => _client.get(_uri('/pessoas/$userId'), headers: _headers));
+    return User.fromJson(data as Map<String, dynamic>);
+  }
+
   /// Contadores do perfil: registos, seguidores e a seguir.
   Future<({int entries, int followers, int following})> fetchProfileStats(int userId) async {
     final data = await _send(() => _client.get(_uri('/pessoas/$userId'), headers: _headers)) as Map<String, dynamic>;

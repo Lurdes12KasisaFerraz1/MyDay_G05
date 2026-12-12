@@ -35,6 +35,12 @@ class PersonAvatar extends StatelessWidget {
     Color(0xFF22C55E),
   ];
 
+  /// Cor de uma pessoa (a mesma das iniciais). Usa-se também no nome dela
+  /// nas conversas de grupo, como no WhatsApp.
+  static Color colorFor(String name) {
+    return _colors[name.codeUnits.fold<int>(0, (total, unit) => total + unit) % _colors.length];
+  }
+
   static String initialsOf(String name) => User(name: name, email: '', course: '').initials;
 
   ImageProvider? get _image {
@@ -50,7 +56,7 @@ class PersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = _image;
-    final color = _colors[name.codeUnits.fold<int>(0, (total, unit) => total + unit) % _colors.length];
+    final color = colorFor(name);
 
     return Semantics(
       label: name,

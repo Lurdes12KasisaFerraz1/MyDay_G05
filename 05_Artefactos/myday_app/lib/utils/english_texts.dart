@@ -607,4 +607,12 @@ const Map<String, String> englishTexts = {
   'Esta disciplina está a ser usada em projetos ou por estudantes, por isso não pode ser apagada.': 'This subject is used in projects or by students, so it can\'t be deleted.',
   'Informática': 'Computing',
   'Ciências': 'Science',
+  // Código QR e conversas de grupo.
+  'Este código QR não é de um perfil do MyDay.': 'This QR code is not a MyDay profile.',
+  'Aponta a câmara para o código QR do perfil de um colega.': 'Point the camera at a classmate\'s profile QR code.',
+  'Ler o código QR de um colega': 'Scan a classmate\'s QR code',
+  'Este é o teu próprio código QR.': 'This is your own QR code.',
+  'Deixar de seguir': 'Unfollow',
+  'Deixaste de seguir {}.': 'You unfollowed {}.',
+  'Segue-te': 'Follows you',
 };

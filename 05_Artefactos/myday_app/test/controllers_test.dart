@@ -30,6 +30,7 @@ import 'package:myday_app/utils/app_images.dart';
 import 'package:myday_app/utils/date_formatter.dart';
 import 'package:myday_app/utils/translations.dart';
 import 'package:myday_app/utils/validators.dart';
+import 'package:myday_app/utils/profile_link.dart';
 
 const _email = 'rodrigo@iade.pt';
 const _password = 'myday2026';
@@ -1097,6 +1098,31 @@ void main() {
 
       // Todos os PDF começam por "%PDF".
       expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+    });
+  });
+
+  group('Código QR do perfil', () {
+    test('o código tem o id da conta e só os códigos do MyDay são aceites', () {
+      expect(ProfileLink.forUser(8), 'myday://perfil/8');
+      expect(ProfileLink.userIdFrom('myday://perfil/8'), 8);
+      expect(ProfileLink.userIdFrom('https://www.iade.pt'), isNull);
+      expect(ProfileLink.userIdFrom('myday://perfil/abc'), isNull);
+      expect(ProfileLink.userIdFrom(null), isNull);
+    });
+
+    test('ler o código abre o perfil e deixa seguir a pessoa', () async {
+      final server = FakeServer();
+      await _loggedIn(server);
+      final community = CommunityController(server.api);
+
+      final diogo = await community.loadPerson(8);
+      expect(diogo.name, 'Diogo Martins');
+      expect(diogo.iFollow, isFalse);
+
+      final followed = await community.changeFollowing(diogo, true);
+      expect(followed.iFollow, isTrue);
+      final unfollowed = await community.changeFollowing(followed, false);
+      expect(unfollowed.iFollow, isFalse);
     });
   });
 

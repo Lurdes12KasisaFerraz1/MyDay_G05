@@ -140,6 +140,9 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                       final older = index + 1 < reversed.length ? reversed[index + 1] : null;
                       final startsNewDay = older == null || !DateFormatter.isSameDay(older.sentAt, message.sentAt);
                       final isMine = me != null && message.author.isSamePerson(me);
+                      // Como no WhatsApp: a foto e o nome só aparecem na primeira
+                      // de várias mensagens seguidas da mesma pessoa.
+                      final startsRun = older == null || startsNewDay || !older.author.isSamePerson(message.author);
 
                       return Column(
                         children: [
@@ -148,7 +151,8 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                             text: message.text,
                             sentAt: message.sentAt,
                             isMine: isMine,
-                            author: isMine ? null : message.author.name,
+                            sender: isMine ? null : message.author,
+                            showSender: startsRun,
                           ),
                         ],
                       );

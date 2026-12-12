@@ -126,6 +126,24 @@ class CommunityController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Perfil de uma pessoa, por exemplo depois de ler o código QR dela.
+  Future<User> loadPerson(int userId) => _api.fetchPerson(userId);
+
+  /// Segue ou deixa de seguir uma pessoa e devolve o perfil atualizado.
+  Future<User> changeFollowing(User person, bool follow) async {
+    final id = person.id;
+    if (id == null) throw const AppException('Esta pessoa não existe na base de dados.');
+    final updated = await _api.setFollowing(id, follow);
+    if (follow) {
+      _followersToFollowBack = [
+        for (final other in _followersToFollowBack)
+          if (!other.isSamePerson(person)) other,
+      ];
+      notifyListeners();
+    }
+    return updated;
+  }
+
   /// Ao sair da conta, o feed volta ao início.
   void reset() {
     _request++;

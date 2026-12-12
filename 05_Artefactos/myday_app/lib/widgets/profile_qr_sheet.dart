@@ -7,7 +7,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/user.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_routes.dart';
 import '../utils/messages.dart';
+import '../utils/profile_link.dart';
 import '../utils/translations.dart';
 import 'app_text.dart';
 
@@ -27,7 +29,16 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
   bool _isSharing = false;
 
   String get _handle => widget.user.email.split('@').first;
-  String get _profileLink => 'myday://perfil/$_handle';
+
+  /// O que vai dentro do QR: o id da conta, para a app abrir o perfil certo.
+  String get _profileLink => ProfileLink.forUser(widget.user.id ?? 0);
+
+  /// Fecha esta folha e abre a câmara para ler o código de um colega.
+  void _scan() {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.pushNamed(AppRoutes.scanQr);
+  }
 
   /// PNG do QR com fundo branco e margem, para se ler bem em qualquer app.
   Future<ByteData?> _qrPng() async {
@@ -135,6 +146,13 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
                   ),
                 ),
               ),
+            ),
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: _scan,
+              icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+              label: const AppText('Ler o código QR de um colega'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.link),
             ),
           ],
         ),

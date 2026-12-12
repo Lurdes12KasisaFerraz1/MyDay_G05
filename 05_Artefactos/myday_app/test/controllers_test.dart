@@ -128,6 +128,105 @@ void main() {
     });
   });
 
+  group('Sessão guardada no telemóvel', () {
+    // Cada teste começa com o armazenamento vazio.
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('ao entrar guarda o token; ao abrir a app outra vez entra sem palavra-passe', () async {
+      final server = FakeServer();
+      await _loggedIn(server);
+      await Future<void>.delayed(Duration.zero);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AuthController.tokenKey), 'token-3');
+
+      // A app fecha e abre: controlador novo, outra ligação ao mesmo servidor.
+      final reopened = AuthController(server.newApi());
+      final restored = await reopened.restoreSession();
+
+      expect(restored, isTrue);
+      expect(reopened.currentUser?.id, 3);
+      expect(reopened.currentUser?.firstName, 'Rodrigo');
+    });
+
+    test('sem token guardado não entra', () async {
+      final auth = _newAuth(FakeServer());
+
+      expect(await auth.restoreSession(), isFalse);
+      expect(auth.currentUser, isNull);
+    });
+
+    test('terminar sessão apaga o token guardado', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      auth.logout();
+      await Future<void>.delayed(Duration.zero);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AuthController.tokenKey), isNull);
+      expect(await AuthController(server.newApi()).restoreSession(), isFalse);
+    });
+
+    test('um token guardado que a API já não aceita é apagado', () async {
+      SharedPreferences.setMockInitialValues({AuthController.tokenKey: 'token-999'});
+      final server = FakeServer();
+      final auth = _newAuth(server);
+
+      expect(await auth.restoreSession(), isFalse);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(auth.currentUser, isNull);
+      expect(server.api.token, isNull);
+      // Ao abrir a app não há aviso de "sessão terminada": vai só para as Boas-vindas.
+      expect(auth.takeSessionExpired(), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AuthController.tokenKey), isNull);
+    });
+
+    test('sem ligação ao servidor não entra, mas o token fica para a próxima vez', () async {
+      SharedPreferences.setMockInitialValues({AuthController.tokenKey: 'token-3'});
+      final server = FakeServer()..offline = true;
+      final auth = _newAuth(server);
+
+      expect(await auth.restoreSession(), isFalse);
+      expect(server.api.token, isNull);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AuthController.tokenKey), 'token-3');
+    });
+
+    test('quando a API responde 401 a sessão termina e a app sabe que expirou', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      // O token deixa de valer (por exemplo, passaram as 8 horas).
+      server.api.token = 'token-999';
+      await expectLater(
+        server.api.fetchCurrentUser(),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Sessão terminada')),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(auth.currentUser, isNull);
+      expect(server.api.token, isNull);
+      expect(auth.takeSessionExpired(), isTrue);
+      // Só avisa uma vez.
+      expect(auth.takeSessionExpired(), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AuthController.tokenKey), isNull);
+    });
+
+    test('a palavra-passe errada no Entrar não conta como sessão terminada', () async {
+      final auth = _newAuth(FakeServer());
+
+      await expectLater(
+        auth.login(_email, 'errada'),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Não foi possível entrar')),
+      );
+      expect(auth.takeSessionExpired(), isFalse);
+    });
+  });
+
   group('Convidado e administrador', () {
     test('o convidado entra sem conta', () {
       final auth = _newAuth(FakeServer());

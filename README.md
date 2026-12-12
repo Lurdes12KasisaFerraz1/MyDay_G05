@@ -266,6 +266,8 @@ Tudo o que se faz na app fica na base de dados: registos, projetos, comentários
 - **Login na base de dados:** o email e a palavra-passe são confirmados pela API na tabela `utilizador` (palavras-passe com bcrypt). A API devolve um token de sessão, que a app envia em todos os pedidos.
 - **Bloqueio da conta:** à 3.ª palavra-passe errada a conta fica bloqueada na base de dados (`uti_tentativas`). O administrador desbloqueia-a no painel dele.
 - **Entrar e criar conta:** sem código de confirmação — com a palavra-passe certa (ou a conta criada) a sessão começa logo. O administrador vai diretamente para o painel de administração; os estudantes para o Diário.
+- **Sessão guardada:** o token da sessão fica guardado no telemóvel (`shared_preferences`). Ao abrir a app outra vez, a Abertura confirma-o na API (`GET /auth/eu`) e entra diretamente no Diário (ou na Administração), sem pedir a palavra-passe. *Terminar sessão* apaga o token.
+- **Sessão terminada:** o token dura 8 horas. Quando a API responde 401 a um pedido com sessão (token expirado ou conta apagada), a app termina a sessão, abre o ecrã Entrar e mostra o aviso *A sessão terminou. Entra outra vez.* A palavra-passe errada no Entrar não conta como sessão terminada.
 - **Recuperar palavra-passe:** email da conta e nova palavra-passe, sem código de confirmação (também desbloqueia a conta).
 - Os erros aparecem num popup e os campos em falta ou inválidos ficam a vermelho, com a mensagem e um ícone de aviso por baixo (como no mockup). No Criar conta, o nome bem preenchido mostra um visto verde.
 - No Entrar, os botões *Convidado* e *Administradora* (mockup 03) entram como convidado ou preenchem o email da administradora.
@@ -485,7 +487,7 @@ Os testes (`test/controllers_test.dart`) usam uma API falsa (`test/fake_api.dart
 - `pdf` – cria os PDF do registo e dos dados da conta.
 - `record` e `path_provider` – gravam o áudio do registo num ficheiro temporário.
 - `url_launcher` – abre o vídeo ou o áudio do registo no leitor do telemóvel.
-- `shared_preferences` – guarda no telemóvel as definições do Perfil (língua, localização, microfone, lembretes).
+- `shared_preferences` – guarda no telemóvel as definições do Perfil (língua, localização, microfone, lembretes) e o token da sessão.
 - `mobile_scanner` – lê o código QR do perfil de um colega com a câmara.
 - `flutter_lints` – só em desenvolvimento.
 

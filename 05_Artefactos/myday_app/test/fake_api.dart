@@ -240,6 +240,10 @@ class FakeServer {
       u['tentativas'] = 0;
       return _json({'token': 'token-${u['id']}', 'utilizador': _publico(u)});
     }
+    if (path == '/auth/eu' && request.method == 'GET') {
+      if (sessao == null) return _json({'erro': 'A sessão terminou. Entra outra vez.'}, 401);
+      return _json(_publico(sessao));
+    }
     if (path == '/auth/eu' && request.method == 'DELETE') {
       if (sessao == null) return _json({'erro': 'Sessão em falta.'}, 401);
       if (sessao['admin'] == true) return _json({'erro': 'Uma conta de administrador não pode ser apagada na app.'}, 403);

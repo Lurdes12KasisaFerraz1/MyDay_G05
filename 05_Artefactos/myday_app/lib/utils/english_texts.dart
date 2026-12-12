@@ -18,6 +18,8 @@ const Map<String, String> englishTexts = {
   'Não foi possível entrar': 'Could not sign in',
   'Não foi possível criar a conta': 'Could not create the account',
   'Não foi possível recuperar': 'Could not recover the account',
+  'Sessão terminada': 'Session ended',
+  'A sessão terminou. Entra outra vez.': 'Your session has ended. Please sign in again.',
   'Convidado': 'Guest',
   'Sem conta': 'No account',
   'Arranque': 'Kick-off',

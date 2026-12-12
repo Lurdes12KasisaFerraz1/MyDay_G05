@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/myday_api.dart';
 import '../models/auth_session.dart';
@@ -9,8 +10,16 @@ import '../utils/app_images.dart';
 
 /// Sessão do utilizador: entrar, criar conta, convidado, sair e recuperar a
 /// palavra-passe. Tudo é confirmado pela API na base de dados.
+///
+/// O token da sessão fica guardado no telemóvel (shared_preferences): ao abrir
+/// a app outra vez, [restoreSession] entra sem pedir a palavra-passe.
 class AuthController extends ChangeNotifier {
-  AuthController(this._api);
+  AuthController(this._api) {
+    _api.onSessionExpired = _onSessionExpired;
+  }
+
+  /// Chave do token no armazenamento do telemóvel.
+  static const String tokenKey = 'sessao_token';
 
   /// Igual à API: à 3.ª palavra-passe errada a conta fica bloqueada (uti_tentativas).
   static const int maxLoginAttempts = 3;
@@ -19,10 +28,46 @@ class AuthController extends ChangeNotifier {
 
   User? _currentUser;
 
+  /// Fica true quando a API diz que a sessão terminou (token expirado).
+  bool _sessionExpired = false;
+
   User? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
   bool get isGuest => _currentUser?.isGuest ?? false;
   bool get isAdmin => _currentUser?.isAdmin ?? false;
+
+  /// Ao abrir a app: se houver um token guardado e a API ainda o aceitar
+  /// (GET /auth/eu), a sessão continua. Devolve true se entrou.
+  Future<bool> restoreSession() async {
+    final String? saved;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      saved = prefs.getString(tokenKey);
+    } catch (_) {
+      return false;
+    }
+    if (saved == null) return false;
+
+    _api.token = saved;
+    try {
+      _currentUser = await _api.fetchCurrentUser();
+      notifyListeners();
+      return true;
+    } on AppException {
+      // Token expirado: _onSessionExpired já o apagou. Sem ligação ao
+      // servidor, o token fica guardado para a próxima vez.
+      _api.token = null;
+      return false;
+    }
+  }
+
+  /// Diz uma única vez se a sessão terminou sozinha (para a app abrir o Entrar
+  /// e avisar). Depois de lido volta a false.
+  bool takeSessionExpired() {
+    final expired = _sessionExpired;
+    _sessionExpired = false;
+    return expired;
+  }
 
   /// A API confirma o email e a palavra-passe na base de dados (e conta as
   /// tentativas falhadas). Se estiverem certos, a sessão começa logo.
@@ -126,12 +171,44 @@ class AuthController extends ChangeNotifier {
   void logout() {
     _api.token = null;
     _currentUser = null;
+    _forgetToken();
     notifyListeners();
   }
 
   void _startSession(AuthSession session) {
     _api.token = session.token;
     _currentUser = session.user;
+    _sessionExpired = false;
+    _saveToken(session.token);
     notifyListeners();
+  }
+
+  /// A API respondeu 401: o token expirou ou a conta já não existe.
+  /// Ao abrir a app ainda não há sessão, por isso só se apaga o token.
+  void _onSessionExpired() {
+    if (_currentUser == null) {
+      _forgetToken();
+      return;
+    }
+    _sessionExpired = true;
+    logout();
+  }
+
+  Future<void> _saveToken(String token) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(tokenKey, token);
+    } catch (_) {
+      // Sem armazenamento: a sessão vale só até fechar a app.
+    }
+  }
+
+  Future<void> _forgetToken() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(tokenKey);
+    } catch (_) {
+      // Nada a apagar.
+    }
   }
 }

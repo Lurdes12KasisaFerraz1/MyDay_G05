@@ -2,14 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controllers/auth_controller.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_text.dart';
 
+/// Abertura. Enquanto a animação corre, confirma se há uma sessão guardada:
+/// se houver, entra logo no Diário (ou na Administração); senão abre as
+/// Boas-vindas.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, required this.authController});
+
+  final AuthController authController;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -25,10 +31,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   Timer? _timer;
 
+  /// Confirmar a sessão guardada começa já, ao mesmo tempo que a animação.
+  late final Future<bool> _restoring;
+
+  /// Para não abrir o ecrã seguinte duas vezes (tempo acabou e toque).
+  bool _leaving = false;
+
   @override
   void initState() {
     super.initState();
-    _timer = Timer(_displayTime, _openWelcome);
+    _restoring = widget.authController.restoreSession();
+    _timer = Timer(_displayTime, _openNext);
   }
 
   @override
@@ -38,10 +51,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     super.dispose();
   }
 
-  void _openWelcome() {
+  Future<void> _openNext() async {
     _timer?.cancel();
+    if (_leaving) return;
+    _leaving = true;
+    final restored = await _restoring;
     if (!mounted) return;
-    Navigator.pushReplacementNamed(context, AppRoutes.welcome);
+    if (restored) {
+      final route = widget.authController.isAdmin ? AppRoutes.admin : AppRoutes.home;
+      Navigator.pushNamedAndRemoveUntil(context, route, (_) => false);
+    } else {
+      Navigator.pushReplacementNamed(context, AppRoutes.welcome);
+    }
   }
 
   @override
@@ -49,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _openWelcome,
+        onTap: _openNext,
         child: AppBackground(
           splash: true,
           child: SafeArea(

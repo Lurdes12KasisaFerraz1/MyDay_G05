@@ -39,6 +39,7 @@ import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'utils/app_routes.dart';
 import 'utils/app_theme.dart';
+import 'utils/messages.dart';
 
 class MyDayApp extends StatefulWidget {
   const MyDayApp({super.key});
@@ -49,6 +50,10 @@ class MyDayApp extends StatefulWidget {
 
 class _MyDayAppState extends State<MyDayApp> {
   final MyDayApi _api = MyDayApi();
+
+  /// Para abrir o ecrã Entrar quando a sessão termina sozinha (token expirado),
+  /// esteja a app em que ecrã estiver.
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
   late final AuthController _authController = AuthController(_api);
   late final AdminController _adminController = AdminController(_api, _authController);
@@ -115,8 +120,26 @@ class _MyDayAppState extends State<MyDayApp> {
     if (mounted) _redrawAllScreens();
   }
 
+  /// A API disse que a sessão terminou (o token dura 8 horas): volta ao
+  /// Entrar e explica porquê.
+  void _openLoginAfterExpiredSession() {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final overlayContext = _navigatorKey.currentState?.overlay?.context;
+      if (overlayContext == null) return;
+      showAlert(
+        overlayContext,
+        title: 'Sessão terminada',
+        message: 'A sessão terminou. Entra outra vez.',
+      );
+    });
+  }
+
   /// Os projetos e o diário precisam de saber quem entrou (o dono dos projetos).
   void _onAuthChanged() {
+    if (_authController.takeSessionExpired()) _openLoginAfterExpiredSession();
     final user = _authController.currentUser;
     _projectController.setUser(user);
     if (!_authController.isLoggedIn) {
@@ -153,6 +176,7 @@ class _MyDayAppState extends State<MyDayApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'MyDay',
+      navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
       initialRoute: AppRoutes.splash,
@@ -242,7 +266,7 @@ class _MyDayAppState extends State<MyDayApp> {
           diaryController: _diaryController,
           authController: _authController,
         ),
-      _ => const SplashScreen(),
+      _ => SplashScreen(authController: _authController),
     };
 
     return MaterialPageRoute(builder: (_) => page, settings: settings);

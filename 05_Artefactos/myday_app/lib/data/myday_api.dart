@@ -36,6 +36,10 @@ class MyDayApi {
   /// Token da sessão (JWT). Vai no cabeçalho Authorization de todos os pedidos.
   String? token;
 
+  /// Chamado quando a API responde 401 a um pedido com token: o token expirou
+  /// (dura 8 horas) ou a conta já não existe. O AuthController termina a sessão.
+  void Function()? onSessionExpired;
+
   Map<String, String> get _headers => {
         if (token != null) 'Authorization': 'Bearer $token',
       };
@@ -49,6 +53,13 @@ class MyDayApi {
     final body = jsonEncode({'email': email.trim(), 'password': password});
     final data = await _send(() => _client.post(_uri('/auth/login'), headers: _jsonHeaders, body: body));
     return AuthSession.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Conta de quem tem o token (GET /auth/eu). Serve para confirmar, ao abrir
+  /// a app, que a sessão guardada ainda vale.
+  Future<User> fetchCurrentUser() async {
+    final data = await _send(() => _client.get(_uri('/auth/eu'), headers: _headers));
+    return User.fromJson(data as Map<String, dynamic>);
   }
 
   /// Cria a conta. O curso vem como "Eng. Informática · IADE" e é separado
@@ -492,6 +503,14 @@ class MyDayApi {
 
     final text = utf8.decode(response.bodyBytes);
     final dynamic data = text.isEmpty ? null : jsonDecode(text);
+
+    // 401 com token: a sessão já não vale. Sem token (por exemplo, a
+    // palavra-passe errada no Entrar) segue como um erro normal.
+    if (response.statusCode == 401 && token != null) {
+      token = null;
+      onSessionExpired?.call();
+      throw const AppException('A sessão terminou. Entra outra vez.', title: 'Sessão terminada');
+    }
 
     if (response.statusCode >= 400) {
       final message = data is Map<String, dynamic> ? data['erro'] as String? : null;

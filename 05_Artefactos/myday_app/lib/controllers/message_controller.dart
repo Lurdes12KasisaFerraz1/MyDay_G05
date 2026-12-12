@@ -204,6 +204,16 @@ class MessageController extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
+  /// Apaga uma mensagem da conversa do grupo (a API confirma que é minha ou
+  /// que sou o dono do grupo).
+  Future<void> deleteGroupMessage(int groupId, GroupMessage message) async {
+    await _api.deleteGroupMessage(groupId, message.id);
+    _groupMessages[groupId] = [
+      for (final current in groupMessages(groupId)) if (current.id != message.id) current,
+    ];
+    notifyListeners();
+  }
+
   Future<void> sendToGroup(int groupId, String text) async {
     final content = text.trim();
     if (content.isEmpty) return;

@@ -397,6 +397,23 @@ class MyDayApi {
     return StudyGroup.fromJson(data as Map<String, dynamic>);
   }
 
+  /// O dono muda o nome e a descrição do grupo (PUT /grupos/:id).
+  Future<StudyGroup> updateGroup(int groupId, {required String name, required String description}) async {
+    final body = jsonEncode({'nome': name, 'descricao': description});
+    final data = await _send(() => _client.put(_uri('/grupos/$groupId'), headers: _jsonHeaders, body: body));
+    return StudyGroup.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// O dono apaga o grupo, com a conversa e os membros (DELETE /grupos/:id).
+  Future<void> deleteGroup(int groupId) async {
+    await _send(() => _client.delete(_uri('/grupos/$groupId'), headers: _headers));
+  }
+
+  /// Apaga uma mensagem da conversa do grupo (quem a escreveu ou o dono).
+  Future<void> deleteGroupMessage(int groupId, int messageId) async {
+    await _send(() => _client.delete(_uri('/grupos/$groupId/mensagens/$messageId'), headers: _headers));
+  }
+
   /// O dono junta uma pessoa ao grupo.
   Future<StudyGroup> addGroupMember(int groupId, int userId) async {
     final data = await _send(() => _client.post(_uri('/grupos/$groupId/membros/$userId'), headers: _headers));

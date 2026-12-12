@@ -285,6 +285,36 @@ class ProjectController extends ChangeNotifier {
     return group;
   }
 
+  /// O utilizador com sessão é o dono do grupo?
+  bool isGroupOwner(StudyGroup group) {
+    final user = _user;
+    return user != null && group.owner.isSamePerson(user);
+  }
+
+  /// O dono muda o nome e a descrição do grupo.
+  Future<StudyGroup> updateGroup(StudyGroup group, {required String name, required String description}) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw const AppException('Dá um nome ao grupo.', title: 'Falta o nome');
+    }
+    if (!isGroupOwner(group)) {
+      throw const AppException('Só o dono pode editar o grupo.', title: 'Sem permissão');
+    }
+    final updated = await _api.updateGroup(group.id, name: cleanName, description: description.trim());
+    _replaceGroup(updated);
+    return updated;
+  }
+
+  /// O dono apaga o grupo, com a conversa, o lembrete e os membros.
+  Future<void> deleteGroup(StudyGroup group) async {
+    if (!isGroupOwner(group)) {
+      throw const AppException('Só o dono pode apagar o grupo.', title: 'Sem permissão');
+    }
+    await _api.deleteGroup(group.id);
+    _groups = [for (final current in _groups) if (current.id != group.id) current];
+    notifyListeners();
+  }
+
   /// Pessoas que ainda não estão no grupo, para o dono escolher quem juntar.
   Future<List<User>> peopleOutside(StudyGroup group) async {
     final people = await _api.fetchPeople();
@@ -323,9 +353,14 @@ class ProjectController extends ChangeNotifier {
     return updated;
   }
 
+  /// O lembrete é do grupo inteiro, por isso só o dono o liga e desliga.
+  /// Cada membro pode deixar de o ver com o interruptor Lembretes do Perfil.
   Future<StudyGroup> toggleReminder(StudyGroup group) async {
     final reminder = group.reminder;
     if (reminder == null) return group;
+    if (!isGroupOwner(group)) {
+      throw const AppException('Só o dono liga e desliga o lembrete do grupo.', title: 'Sem permissão');
+    }
     final updated = await _api.setGroupReminder(group.id, active: !reminder.isActive);
     _replaceGroup(updated);
     return updated;

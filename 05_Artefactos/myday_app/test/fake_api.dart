@@ -479,8 +479,36 @@ class FakeServer {
         return _json(grupo, 201);
       }
       if (segments.length == 1) return _json(_grupos);
-      final grupo = _grupos.firstWhere((g) => g['id'] == int.parse(segments[1]));
+      final grupo = _grupos.where((g) => g['id'] == int.parse(segments[1])).firstOrNull;
+      if (grupo == null) return _json({'erro': 'Grupo não encontrado.'}, 404);
       final membros = grupo['membros'] as List;
+      final souDono = membros.any((m) => m['id'] == me && m['papel'] == 'dono');
+      // Como a API: só o dono edita ou apaga o grupo e liga o lembrete.
+      if (segments.length == 2) {
+        if (!souDono) return _json({'erro': 'Só o dono pode alterar o grupo.'}, 403);
+        if (request.method == 'DELETE') {
+          _grupos.remove(grupo);
+          _mensagensGrupo.remove(grupo['id']);
+          return http.Response('', 204);
+        }
+        grupo['nome'] = body!['nome'] ?? grupo['nome'];
+        grupo['descricao'] = body['descricao'] ?? grupo['descricao'];
+        return _json(grupo);
+      }
+      if (segments[2] == 'lembrete' && !souDono) {
+        return _json({'erro': 'Só o dono liga e desliga o lembrete do grupo.'}, 403);
+      }
+      if (segments.length == 4 && segments[2] == 'mensagens' && request.method == 'DELETE') {
+        final conversa = _mensagensGrupo[grupo['id']] ?? [];
+        final id = int.parse(segments[3]);
+        final mensagem = conversa.where((m) => m['id'] == id).firstOrNull;
+        if (mensagem == null) return _json({'erro': 'Mensagem não encontrada.'}, 404);
+        if ((mensagem['autor'] as Map)['id'] != me && !souDono) {
+          return _json({'erro': 'Só quem escreveu a mensagem ou o dono do grupo a pode apagar.'}, 403);
+        }
+        conversa.remove(mensagem);
+        return http.Response('', 204);
+      }
       if (segments.length == 4 && segments[2] == 'membros') {
         // Como a API: só o dono junta ou tira outras pessoas.
         final dono = membros.any((m) => m['id'] == me && m['papel'] == 'dono');

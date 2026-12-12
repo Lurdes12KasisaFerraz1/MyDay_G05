@@ -631,4 +631,18 @@ const Map<String, String> englishTexts = {
   '«{}» e os seus {} registos (com fotos e comentários) deixam de existir. Não é possível desfazer.': '“{}” and its {} entries (with photos and comments) will be deleted. This can\'t be undone.',
   'Só podes editar os teus projetos.': 'You can only edit your own projects.',
   'Só podes apagar os teus projetos.': 'You can only delete your own projects.',
+  // Editar e apagar grupos e mensagens do grupo.
+  'Editar grupo': 'Edit group',
+  'Apagar grupo': 'Delete group',
+  'Grupo atualizado.': 'Group updated.',
+  'Apagar grupo?': 'Delete group?',
+  'Grupo apagado.': 'Group deleted.',
+  '«{}», a conversa e o lembrete deixam de existir para todos os membros. Não é possível desfazer.': '“{}”, its chat and its reminder will be deleted for every member. This can\'t be undone.',
+  'Só o dono pode editar o grupo.': 'Only the owner can edit the group.',
+  'Só o dono pode apagar o grupo.': 'Only the owner can delete the group.',
+  'Só o dono liga e desliga o lembrete do grupo.': 'Only the owner can turn the group reminder on or off.',
+  'Só o dono liga e desliga o lembrete. Para deixares de o ver, desliga os Lembretes no Perfil.': 'Only the owner can turn the reminder on or off. To stop seeing it, turn off Reminders in your Profile.',
+  'Apagar mensagem?': 'Delete message?',
+  'A mensagem deixa de aparecer para todos os membros do grupo.': 'The message will be removed for every member of the group.',
+  'Mensagem apagada.': 'Message deleted.',
 };

@@ -52,6 +52,18 @@ Future<AuthController> _loggedIn(
   return auth;
 }
 
+/// A Carla (dona do grupo 2) com sessão noutro telemóvel, já com os projetos e grupos carregados.
+Future<(ProjectController, DiaryController)> _carla(FakeServer server) async {
+  final api = server.newApi();
+  final auth = AuthController(api);
+  await auth.login('carlasebastiao@myday.pt', 'myday123');
+  final projects = ProjectController(api)..setUser(auth.currentUser);
+  final diary = DiaryController(api, LocationService(), projects);
+  await projects.load();
+  await diary.load();
+  return (projects, diary);
+}
+
 /// Controladores ligados ao servidor falso, já com os dados carregados.
 Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [AuthController? auth]) async {
   final api = server.api;
@@ -760,8 +772,60 @@ void main() {
       expect(bd.owner.name, 'Carla Sebastião');
       await expectLater(projects.leaveGroup(bd, bd.owner), throwsA(isA<AppException>()));
 
-      final updated = await projects.toggleReminder(bd);
+      // O lembrete é do grupo inteiro: só o dono (Carla) o liga e desliga.
+      await expectLater(
+        projects.toggleReminder(bd),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Sem permissão')),
+      );
+      final (carlaProjects, _) = await _carla(server);
+      final updated = await carlaProjects.toggleReminder(carlaProjects.groupById(2)!);
       expect(updated.reminder!.isActive, isFalse);
+    });
+
+    test('o dono edita e apaga o grupo; os outros membros não', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (diogoProjects, _) = await _loaded(server, diogo);
+      await expectLater(
+        diogoProjects.updateGroup(diogoProjects.groupById(2)!, name: 'Outro', description: ''),
+        throwsA(isA<AppException>()),
+      );
+      await expectLater(diogoProjects.deleteGroup(diogoProjects.groupById(2)!), throwsA(isA<AppException>()));
+
+      final (projects, _) = await _carla(server);
+      final updated = await projects.updateGroup(projects.groupById(2)!, name: 'BD · Teste', description: 'Nova.');
+      expect(updated.name, 'BD · Teste');
+      expect(updated.description, 'Nova.');
+
+      await projects.deleteGroup(updated);
+      expect(projects.groupById(2), isNull);
+    });
+
+    test('mensagens do grupo: cada um apaga as suas; o dono apaga qualquer uma', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final diogoMessages = MessageController(server.api, diogo);
+      // A Carla (dona do grupo) noutro telemóvel.
+      final carlaApi = server.newApi();
+      final carla = AuthController(carlaApi);
+      await carla.login('carlasebastiao@myday.pt', 'myday123');
+      final carlaMessages = MessageController(carlaApi, carla);
+
+      await carlaMessages.sendToGroup(2, 'mensagem da Carla');
+      await diogoMessages.sendToGroup(2, 'mensagem do Diogo');
+      final fromCarla = diogoMessages.groupMessages(2).firstWhere((m) => m.text == 'mensagem da Carla');
+      final fromDiogo = diogoMessages.groupMessages(2).firstWhere((m) => m.text == 'mensagem do Diogo');
+
+      // O Diogo não apaga a mensagem da Carla, mas apaga a sua.
+      await expectLater(diogoMessages.deleteGroupMessage(2, fromCarla), throwsA(isA<AppException>()));
+      await diogoMessages.deleteGroupMessage(2, fromDiogo);
+      expect(diogoMessages.groupMessages(2).any((m) => m.id == fromDiogo.id), isFalse);
+
+      // A dona apaga a mensagem que quiser.
+      await carlaMessages.loadGroupMessages(2);
+      await carlaMessages.deleteGroupMessage(2, fromCarla);
+      await diogoMessages.loadGroupMessages(2);
+      expect(diogoMessages.groupMessages(2), isEmpty);
     });
 
     test('o convidado não vê grupos', () async {

@@ -4,6 +4,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
 import '../models/project.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
 import '../utils/messages.dart';
@@ -118,7 +119,7 @@ class _Cover extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(project.coverImage, fit: BoxFit.cover),
+          Image.asset(project.coverImage, fit: BoxFit.cover, errorBuilder: AppImages.fallback),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

@@ -93,6 +93,7 @@ class PostCard extends StatelessWidget {
                     height: 170,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    errorBuilder: AppImages.fallback,
                   ),
               ],
             ),

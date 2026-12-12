@@ -85,7 +85,7 @@ class ChallengeBanner extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(AppImages.classroom, fit: BoxFit.cover),
+            Image.asset(AppImages.classroom, fit: BoxFit.cover, errorBuilder: AppImages.fallback),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

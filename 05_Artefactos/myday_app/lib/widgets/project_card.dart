@@ -4,6 +4,7 @@ import '../models/project.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_images.dart';
 import 'person_avatar.dart';
 import 'tags.dart';
 
@@ -47,7 +48,7 @@ class ProjectCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(project.coverImage, fit: BoxFit.cover),
+                  Image.asset(project.coverImage, fit: BoxFit.cover, errorBuilder: AppImages.fallback),
                   Positioned(
                     left: 10,
                     top: 10,

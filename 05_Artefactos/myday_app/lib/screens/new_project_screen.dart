@@ -191,7 +191,13 @@ class _CoverPreview extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
-            Image.asset(imagePath, height: 160, width: double.infinity, fit: BoxFit.cover),
+            Image.asset(
+              imagePath,
+              height: 160,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: AppImages.fallback,
+            ),
             Positioned(
               right: 12,
               bottom: 12,

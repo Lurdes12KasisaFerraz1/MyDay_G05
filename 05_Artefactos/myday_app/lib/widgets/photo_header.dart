@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_images.dart';
+
 /// Fotografia de topo com a base curva, usada no Entrar e no Criar conta.
 class PhotoHeader extends StatelessWidget {
   const PhotoHeader({
@@ -27,7 +29,7 @@ class PhotoHeader extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(imagePath, fit: BoxFit.cover, alignment: alignment),
+          Image.asset(imagePath, fit: BoxFit.cover, alignment: alignment, errorBuilder: AppImages.fallback),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

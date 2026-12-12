@@ -1,7 +1,8 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/material.dart';
 
 import '../data/api_config.dart';
 import '../models/subject.dart';
+import 'app_colors.dart';
 
 class AppImages {
   AppImages._();
@@ -11,6 +12,15 @@ class AppImages {
   static ImageProvider provider(String path) {
     if (path.startsWith('assets/')) return AssetImage(path);
     return NetworkImage(path.startsWith('http') ? path : '${ApiConfig.baseUrl}$path');
+  }
+
+  /// Mostrado quando uma imagem não carrega (em vez do X vermelho do Flutter).
+  /// Usa-se como errorBuilder: Image.asset(..., errorBuilder: AppImages.fallback).
+  static Widget fallback(BuildContext context, Object error, StackTrace? stackTrace) {
+    return const ColoredBox(
+      color: AppColors.surface,
+      child: Center(child: Icon(Icons.image_outlined, color: AppColors.textSubtle, size: 32)),
+    );
   }
 
   static const String logoIcon = 'assets/icons/logo_icon.png';

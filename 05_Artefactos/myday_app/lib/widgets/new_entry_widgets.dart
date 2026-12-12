@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_images.dart';
 import '../utils/app_theme.dart';
 import 'round_icon_button.dart';
 
@@ -144,7 +145,13 @@ class PhotoStrip extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           child: Stack(
             children: [
-              Image(image: images[index], width: 110, height: 110, fit: BoxFit.cover),
+              Image(
+                image: images[index],
+                width: 110,
+                height: 110,
+                fit: BoxFit.cover,
+                errorBuilder: AppImages.fallback,
+              ),
               Positioned(
                 top: 4,
                 right: 4,

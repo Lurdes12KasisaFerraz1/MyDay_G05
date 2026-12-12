@@ -56,7 +56,11 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
             PageView.builder(
               itemCount: images.length,
               onPageChanged: (page) => setState(() => _page = page),
-              itemBuilder: (context, index) => Image(image: AppImages.provider(images[index]), fit: BoxFit.cover),
+              itemBuilder: (context, index) => Image(
+                image: AppImages.provider(images[index]),
+                fit: BoxFit.cover,
+                errorBuilder: AppImages.fallback,
+              ),
             ),
           // O gradiente fica por cima das fotos sem impedir de as passar.
           const IgnorePointer(

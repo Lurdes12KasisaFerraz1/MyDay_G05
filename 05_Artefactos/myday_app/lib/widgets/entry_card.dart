@@ -57,7 +57,7 @@ class _Thumbnail extends StatelessWidget {
                 color: AppColors.glass,
                 child: Icon(Icons.edit_note_rounded, color: AppColors.textSubtle, size: 32),
               )
-            : Image(image: AppImages.provider(imagePath!), fit: BoxFit.cover),
+            : Image(image: AppImages.provider(imagePath!), fit: BoxFit.cover, errorBuilder: AppImages.fallback),
       ),
     );
   }

@@ -7,7 +7,10 @@ enum Subject {
   mobile('Prog. Móvel'),
   chemistry('Química'),
   biology('Biologia'),
-  design('Design');
+  design('Design'),
+
+  /// Projeto ou registo sem disciplina (prj_dis_id nulo).
+  none('Sem disciplina');
 
   const Subject(this.portugueseLabel);
 
@@ -18,7 +21,8 @@ enum Subject {
 
   /// Área a partir do nome da disciplina que vem da base de dados.
   static Subject fromDiscipline(String? name) {
-    final value = (name ?? '').toLowerCase();
+    final value = (name ?? '').trim().toLowerCase();
+    if (value.isEmpty) return Subject.none;
     if (value.contains('dados')) return Subject.databases;
     if (value.contains('móve') || value.contains('program')) return Subject.mobile;
     if (value.contains('biolog') || value.contains('bioq')) return Subject.biology;

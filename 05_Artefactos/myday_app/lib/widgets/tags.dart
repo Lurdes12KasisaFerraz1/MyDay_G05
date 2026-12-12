@@ -18,6 +18,7 @@ class SubjectChip extends StatelessWidget {
     Subject.chemistry: (Color(0x29F2B33D), Color(0xFFF2C86B)),
     Subject.biology: (Color(0x2934D399), Color(0xFF86EFAC)),
     Subject.design: (Color(0x29F472B6), Color(0xFFF9A8D4)),
+    Subject.none: (AppColors.glass, AppColors.textMuted),
   };
 
   @override

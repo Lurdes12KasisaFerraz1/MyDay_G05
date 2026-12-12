@@ -80,6 +80,7 @@ class AppImages {
       Subject.chemistry => chemistryLab,
       Subject.biology => classroom,
       Subject.design => welcome,
+      Subject.none => developer,
     };
   }
 }

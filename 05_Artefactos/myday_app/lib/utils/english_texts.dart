@@ -676,6 +676,6 @@ const Map<String, String> englishTexts = {
   'Ex.: Biblioteca do IADE (sem GPS)': 'E.g.: IADE Library (no GPS)',
   'Ex.: Biblioteca do IADE': 'E.g.: IADE Library',
   'Tirar o local': 'Remove the place',
-  'Mudar a disciplina do projeto': 'Change the project's subject',
-  'A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.': 'The entry's subject is the one of the project “{}”: {}. Every entry in the project has the same subject.',
+  'Mudar a disciplina do projeto': 'Change the project\'s subject',
+  'A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.': 'The entry\'s subject is the one of the project “{}”: {}. Every entry in the project has the same subject.',
 };

@@ -15,7 +15,7 @@ import 'package:myday_app/controllers/project_controller.dart';
 import 'package:myday_app/controllers/settings_controller.dart';
 import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/data/pdf_export.dart';
-import 'package:myday_app/widgets/admin_widgets.dart';
+import 'package:myday_app/widgets/follower_stats_card.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/entry.dart';
@@ -196,7 +196,10 @@ void main() {
       expect(stats.rows.last.cumulative, 13);
       expect(stats.mode, 1);
       expect(stats.quartiles, [1, 1, 2]);
-      expect(stats.outliers, ['Lurdes Ferraz', 'Catarina Lopes']);
+      expect(stats.outliers.map((outlier) => outlier.name), ['Lurdes Ferraz', 'Catarina Lopes']);
+      expect(stats.outliers.first.followers, 6);
+      expect(stats.outlierLimit, 3.5);
+      expect(stats.maxValue, 6);
 
       // Os números aparecem como na tabela: com vírgula e duas casas decimais.
       expect(AdminFollowerStatsCard.formatNumber(stats.mean), '1,69');

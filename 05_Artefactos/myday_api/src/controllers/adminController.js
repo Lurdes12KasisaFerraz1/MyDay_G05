@@ -166,7 +166,11 @@ async function estatisticaSeguidores(req, res, next) {
       limiteAtipicos: limite,
       atipicos: estudantes
         .filter((estudante) => Number(estudante.seguidores) > limite)
-        .map((estudante) => ({ nome: estudante.uti_name, seguidores: Number(estudante.seguidores) })),
+        .map((estudante) => ({
+          nome: estudante.uti_name,
+          foto: estudante.uti_foto,
+          seguidores: Number(estudante.seguidores),
+        })),
     });
   } catch (error) {
     next(error);

@@ -12,6 +12,7 @@ import '../utils/app_routes.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
 import '../widgets/admin_widgets.dart';
+import '../widgets/follower_stats_card.dart';
 import '../widgets/app_background.dart';
 import '../widgets/new_challenge_sheet.dart';
 import '../widgets/search_field.dart';

@@ -5,7 +5,6 @@ Questionário feito no Google Forms para perceber como os estudantes registam e 
 - **Respostas:** 17 (anónimas e voluntárias, usadas apenas para fins académicos — RGPD)
 - **Duração:** cerca de 3 minutos
 - **Formulário:** https://docs.google.com/forms/d/1wIhCvU30plvy3ePX5GBOfFkBbQQmxY-OaRTBO8l8Nv4
-- As contagens de todas as perguntas de escolha estão também em `questionario_contagens.csv`.
 - Os gráficos `grafico_01.png` a `grafico_11.png` são capturas do resumo das respostas no Google Forms, um por pergunta (a pergunta 12 é de resposta aberta e não tem gráfico).
 
 ## 1. Perfil dos participantes

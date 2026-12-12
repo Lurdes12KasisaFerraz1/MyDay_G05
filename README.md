@@ -34,7 +34,7 @@ Projeto do grupo **G05** — IADE · Universidade Europeia.
 | `03_Videos/` | `demonstracao.mp4` — demonstração da aplicação a funcionar; `apresentacao.mp4` — apresentação do projeto (a gravar pelo grupo) |
 | `04_Documentacao_Tecnica/` | `arquitetura_mvc.md` (arquitetura da app), `sql/01_create.sql` e `sql/02_inserts.sql` (base de dados `myday` e dados de teste) e `relatorios/` (`MyDay_Relatorio_v1.pdf` da proposta e `MyDay_Relatorio_v2.pdf` da versão alfa) |
 | `05_Artefactos/` | `myday_app/` (aplicação Flutter), `myday_api/` (API REST em Node.js + Express, ligada ao MySQL `myday`) e `Apresentacoes/` (`apresentacao-01.pptx` da proposta e `apresentacao-02.pptx` do protótipo e versão alfa) |
-| `06_Dados_Investigacao/` | Resultados do questionário aos utilizadores (17 respostas anónimas, Google Forms): `questionario_resultados.md` (perguntas, contagens, respostas abertas e conclusões para o MyDay), `questionario_contagens.csv` (contagens para o Excel) e `grafico_01.png` a `grafico_11.png` (capturas dos gráficos do Google Forms) |
+| `06_Dados_Investigacao/` | Resultados do questionário aos utilizadores (17 respostas anónimas, Google Forms): `questionario_resultados.md` (perguntas, contagens, respostas abertas e conclusões para o MyDay) e `grafico_01.png` a `grafico_11.png` (capturas dos gráficos do Google Forms) |
 | `07_Autorizacoes/` | Consentimentos dos participantes e autorizações de uso de imagens |
 
 ## Mockups (Figma)

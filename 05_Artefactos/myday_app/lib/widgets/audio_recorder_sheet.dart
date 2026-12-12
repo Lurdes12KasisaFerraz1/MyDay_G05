@@ -8,6 +8,7 @@ import 'package:record/record.dart';
 import '../models/entry.dart';
 import '../models/media_file.dart';
 import '../utils/app_colors.dart';
+import 'app_text.dart';
 import 'gradient_button.dart';
 
 /// Abre a folha para gravar um áudio e devolve o ficheiro gravado (ou null).
@@ -100,7 +101,7 @@ class _AudioRecorderSheetState extends State<_AudioRecorderSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Gravar áudio', style: Theme.of(context).textTheme.titleLarge),
+            AppText('Gravar áudio', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 20),
             Icon(
               Icons.mic_rounded,
@@ -108,20 +109,20 @@ class _AudioRecorderSheetState extends State<_AudioRecorderSheet> {
               color: _isRecording ? AppColors.error : AppColors.textMuted,
             ),
             const SizedBox(height: 8),
-            Text(
+            AppText(
               _isRecording ? 'A gravar… $_time' : 'Máximo de 2 minutos',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: AppColors.error)),
+              AppText(_error!, style: const TextStyle(color: AppColors.error)),
             ],
             const SizedBox(height: 20),
             GradientButton(
               label: _isRecording ? 'Parar e guardar' : 'Começar a gravar',
               onPressed: _isRecording ? _stop : _start,
             ),
-            TextButton(onPressed: _cancel, child: const Text('Cancelar')),
+            TextButton(onPressed: _cancel, child: const AppText('Cancelar')),
           ],
         ),
       ),

@@ -5,6 +5,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/calendar_widgets.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/round_icon_button.dart';
@@ -81,7 +82,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   const SizedBox(height: 12),
                   if (dayEntries.isEmpty)
-                    const Text('Sem registos neste dia.', style: TextStyle(color: AppColors.textMuted)),
+                    const AppText('Sem registos neste dia.', style: TextStyle(color: AppColors.textMuted)),
                   for (final entry in dayEntries) ...[
                     EntryCard(
                       entry: entry,

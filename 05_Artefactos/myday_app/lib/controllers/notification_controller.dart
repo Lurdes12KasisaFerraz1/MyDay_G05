@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/app_notification.dart';
+import '../utils/translations.dart';
 import 'auth_controller.dart';
 import 'community_controller.dart';
 import 'diary_controller.dart';
@@ -61,7 +62,7 @@ class NotificationController extends ChangeNotifier {
         AppNotification(
           id: 'message-${conversation.lastMessage.id}',
           type: NotificationType.message,
-          title: '${contact.firstName} enviou-te uma mensagem',
+          title: tr('{} enviou-te uma mensagem', [contact.firstName]),
           body: conversation.lastMessage.text,
           date: conversation.lastMessage.sentAt,
           target: contact,
@@ -78,7 +79,9 @@ class NotificationController extends ChangeNotifier {
         AppNotification(
           id: 'group-message-${group.id}-${last.id}',
           type: NotificationType.groupMessage,
-          title: unread == 1 ? '${group.name}: 1 mensagem nova' : '${group.name}: $unread mensagens novas',
+          title: unread == 1
+              ? tr('{}: 1 mensagem nova', [group.name])
+              : tr('{}: {} mensagens novas', [group.name, unread]),
           body: '${last.author.firstName}: ${last.text}',
           date: last.sentAt,
           target: group,
@@ -93,7 +96,7 @@ class NotificationController extends ChangeNotifier {
           AppNotification(
             id: 'comment-${entry.id}-$index',
             type: NotificationType.comment,
-            title: '${comment.authorName} comentou «${entry.title}»',
+            title: tr('{} comentou «{}»', [comment.authorName, entry.title]),
             body: comment.text,
             date: comment.createdAt,
             target: entry,
@@ -141,7 +144,7 @@ class NotificationController extends ChangeNotifier {
           id: 'reward-${nextReward.days}-$streak',
           type: NotificationType.streak,
           title: '$streak dias seguidos 🔥',
-          body: 'Faltam ${nextReward.days - streak} dias para a recompensa «${nextReward.title}».',
+          body: tr('Faltam {} dias para a recompensa «{}».', [nextReward.days - streak, tr(nextReward.title)]),
           date: today,
         ),
       );

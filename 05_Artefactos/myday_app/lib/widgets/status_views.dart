@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
+import 'app_text.dart';
 
 /// Estado "a carregar": indicador de progresso com uma frase curta.
 class LoadingView extends StatelessWidget {
@@ -17,7 +18,7 @@ class LoadingView extends StatelessWidget {
         children: [
           const CircularProgressIndicator(),
           const SizedBox(height: 14),
-          Text(message, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+          AppText(message, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
         ],
       ),
     );
@@ -41,7 +42,7 @@ class ErrorView extends StatelessWidget {
         children: [
           const Icon(Icons.cloud_off_rounded, size: 36, color: AppColors.error),
           const SizedBox(height: 10),
-          Text(
+          AppText(
             message,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, height: 1.4, color: AppColors.textSecondary),
@@ -50,7 +51,7 @@ class ErrorView extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Tentar novamente'),
+            label: const AppText('Tentar novamente'),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
               side: const BorderSide(color: AppColors.glassBorder),

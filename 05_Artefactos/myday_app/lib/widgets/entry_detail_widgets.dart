@@ -5,6 +5,8 @@ import '../models/entry.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 import 'person_avatar.dart';
 import 'round_icon_button.dart';
 import 'tags.dart';
@@ -82,7 +84,7 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(12)),
-                child: Text(
+                child: AppText(
                   '${_page + 1}/${images.length}',
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
                 ),
@@ -147,7 +149,7 @@ class EntryInfo extends StatelessWidget {
             SubjectChip(subject: entry.subject),
             const SizedBox(width: 8),
             ActionChip(
-              label: Text(entry.project),
+              label: AppText(entry.project),
               onPressed: onProjectTap,
               backgroundColor: AppColors.glass,
               side: BorderSide.none,
@@ -159,12 +161,12 @@ class EntryInfo extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        Text(entry.title, style: textTheme.headlineMedium?.copyWith(fontSize: 26)),
+        AppText(entry.title, style: textTheme.headlineMedium?.copyWith(fontSize: 26)),
         const SizedBox(height: 4),
-        Text(DateFormatter.shortDateTime(entry.createdAt), style: textTheme.bodySmall),
+        AppText(DateFormatter.shortDateTime(entry.createdAt), style: textTheme.bodySmall),
         if (entry.text.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Text(entry.text, style: textTheme.bodyLarge),
+          AppText(entry.text, style: textTheme.bodyLarge),
         ],
         if (entry.location != null) ...[
           const SizedBox(height: 14),
@@ -176,7 +178,7 @@ class EntryInfo extends StatelessWidget {
             spacing: 8,
             children: [
               for (final tag in entry.tags)
-                Text('#$tag', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link)),
+                AppText('#$tag', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link)),
             ],
           ),
         ],
@@ -202,14 +204,14 @@ class EntryMediaRow extends StatelessWidget {
           Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded, size: 20, color: AppColors.gold),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               isVideo ? 'Vídeo' : 'Áudio',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
             ),
           ),
           TextButton(
             onPressed: onOpen,
-            child: Text(isVideo ? 'Ver vídeo' : 'Ouvir', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+            child: AppText(isVideo ? 'Ver vídeo' : 'Ouvir', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
           ),
         ],
       ),
@@ -233,14 +235,14 @@ class EntryLocationRow extends StatelessWidget {
           const Icon(Icons.place_outlined, size: 20, color: AppColors.link),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               location,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
             ),
           ),
           TextButton(
             onPressed: onMapTap,
-            child: const Text('Ver no mapa', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+            child: const AppText('Ver no mapa', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
           ),
         ],
       ),
@@ -270,7 +272,7 @@ class EntryActionsBar extends StatelessWidget {
                 entry.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: entry.isFavorite ? AppColors.favorite : AppColors.textSecondary,
               ),
-              label: Text(entry.isFavorite ? 'Favorito' : 'Favoritar'),
+              label: AppText(entry.isFavorite ? 'Favorito' : 'Favoritar'),
               style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
             ),
           ),
@@ -278,7 +280,7 @@ class EntryActionsBar extends StatelessWidget {
             child: TextButton.icon(
               onPressed: null,
               icon: const Icon(Icons.chat_bubble_outline_rounded),
-              label: Text('${entry.comments.isEmpty ? entry.commentsCount : entry.comments.length}'),
+              label: AppText('${entry.comments.isEmpty ? entry.commentsCount : entry.comments.length}'),
               style: TextButton.styleFrom(disabledForegroundColor: AppColors.textSecondary),
             ),
           ),
@@ -286,7 +288,7 @@ class EntryActionsBar extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onExport,
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('PDF'),
+              label: const AppText('PDF'),
               style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
             ),
           ),
@@ -330,12 +332,12 @@ class CommentTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     '${comment.authorName} · ${DateFormatter.timeAgo(comment.createdAt)}',
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                   const SizedBox(height: 3),
-                  Text(comment.text, style: Theme.of(context).textTheme.bodyMedium),
+                  AppText(comment.text, style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
             ),
@@ -371,7 +373,7 @@ class CommentInput extends StatelessWidget {
                   onSubmitted: (_) => onSend(),
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
-                    hintText: 'Escreve um comentário…',
+                    hintText: tr('Escreve um comentário…'),
                     hintStyle: const TextStyle(color: AppColors.textSubtle),
                     filled: true,
                     fillColor: AppColors.glass,
@@ -391,7 +393,7 @@ class CommentInput extends StatelessWidget {
                   boxShadow: AppColors.primaryGlow,
                 ),
                 child: IconButton(
-                  tooltip: 'Enviar comentário',
+                  tooltip: tr('Enviar comentário'),
                   icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
                   onPressed: onSend,
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
+import 'app_text.dart';
 import 'person_avatar.dart';
 
 /// Partes do ecrã Comunidade: secção Seguem-te e faixa do desafio.
@@ -18,7 +19,7 @@ class FollowersSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Seguem-te', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
+        AppText('Seguem-te', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
         const SizedBox(height: 8),
         for (final person in people)
           Padding(
@@ -31,11 +32,11 @@ class FollowersSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         person.name,
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
-                      const Text(
+                      const AppText(
                         'Segue-te · ainda não a segues',
                         style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                       ),
@@ -44,7 +45,7 @@ class FollowersSection extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => onFollow(person),
-                  child: const Text(
+                  child: const AppText(
                     'Seguir',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.link),
                   ),
@@ -108,13 +109,13 @@ class ChallengeBanner extends StatelessWidget {
                         color: AppColors.gold,
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text(
+                      child: AppText(
                         label,
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    AppText(
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -132,7 +133,7 @@ class ChallengeBanner extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
                         ),
-                        child: Text(isParticipating ? 'A participar' : 'Participar'),
+                        child: AppText(isParticipating ? 'A participar' : 'Participar'),
                       ),
                     ),
                   ],

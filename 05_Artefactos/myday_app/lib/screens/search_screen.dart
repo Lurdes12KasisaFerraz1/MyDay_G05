@@ -8,7 +8,9 @@ import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/text_search.dart';
+import '../utils/translations.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/guest_prompt.dart';
 import '../widgets/person_avatar.dart';
@@ -102,7 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     if (!hasQuery)
                       const _SearchHint(text: 'Escreve para procurar. Por exemplo: derivadas, SQL ou Ana.')
                     else if (!hasResults)
-                      _SearchHint(text: 'Nada encontrado para «${_query.trim()}».'),
+                      _SearchHint(text: tr('Nada encontrado para «{}».', [_query.trim()])),
                     if (entries.isNotEmpty) ...[
                       SectionHeader(title: 'Registos', counter: '${entries.length}'),
                       const SizedBox(height: 10),
@@ -171,7 +173,7 @@ class _SearchHint extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Text(
+      child: AppText(
         text,
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.textMuted),
@@ -215,11 +217,11 @@ class _ResultTile extends StatelessWidget {
           leading: person != null
               ? PersonAvatar.user(person!, radius: 22)
               : CircleAvatar(radius: 22, backgroundImage: image),
-          title: Text(
+          title: AppText(
             title,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
           ),
-          subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+          subtitle: AppText(subtitle, style: Theme.of(context).textTheme.bodySmall),
           trailing: Icon(trailingIcon, color: AppColors.textSubtle),
         ),
       ),

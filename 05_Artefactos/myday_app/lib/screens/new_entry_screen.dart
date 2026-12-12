@@ -14,6 +14,7 @@ import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/audio_recorder_sheet.dart';
 import '../widgets/gradient_button.dart';
@@ -203,12 +204,12 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.videocam_outlined),
-              title: const Text('Gravar vídeo'),
+              title: const AppText('Gravar vídeo'),
               onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.video_library_outlined),
-              title: const Text('Escolher da galeria'),
+              title: const AppText('Escolher da galeria'),
               onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
             ),
           ],

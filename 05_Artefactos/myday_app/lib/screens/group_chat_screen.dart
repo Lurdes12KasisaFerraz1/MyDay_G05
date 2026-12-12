@@ -9,6 +9,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
+import '../widgets/app_text.dart';
 import '../widgets/chat_widgets.dart';
 import '../widgets/round_icon_button.dart';
 
@@ -102,11 +103,11 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           group.name,
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
                         ),
-                        Text('${group.membersCount} membros', style: Theme.of(context).textTheme.bodySmall),
+                        AppText('${group.membersCount} membros', style: Theme.of(context).textTheme.bodySmall),
                       ],
                     ),
                   ),
@@ -120,7 +121,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                   final messages = widget.messageController.groupMessages(group.id);
                   if (messages.isEmpty) {
                     return Center(
-                      child: Text(
+                      child: AppText(
                         _error ?? 'Ainda não há mensagens. Escreve a primeira!',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 15, color: _error != null ? AppColors.error : AppColors.textMuted),

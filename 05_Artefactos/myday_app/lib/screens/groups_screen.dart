@@ -6,6 +6,7 @@ import '../models/study_group.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/project_card.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
@@ -55,7 +56,7 @@ class GroupsScreen extends StatelessWidget {
                   if (mine.isEmpty)
                     const Padding(
                       padding: EdgeInsets.only(bottom: 12),
-                      child: Text('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
+                      child: AppText('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
                     ),
                   for (final group in mine) ...[
                     StudyGroupCard(group: group, currentUser: me, onTap: () => _open(context, group)),

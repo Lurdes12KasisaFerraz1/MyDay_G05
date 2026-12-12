@@ -8,6 +8,8 @@ import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
+import '../widgets/app_text.dart';
 import '../widgets/chat_widgets.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
@@ -79,8 +81,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   final messages = widget.messageController.messagesWith(contact);
                   if (messages.isEmpty) {
                     return Center(
-                      child: Text(
-                        'Diz olá a ${contact.firstName}!',
+                      child: AppText(
+                        tr('Diz olá a {}!', [contact.firstName]),
                         style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
                       ),
                     );
@@ -149,11 +151,11 @@ class _ChatHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   contact.name,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
                 ),
-                Text(contact.course, style: Theme.of(context).textTheme.bodySmall),
+                AppText(contact.course, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),

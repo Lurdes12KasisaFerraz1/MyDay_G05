@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
+import 'app_text.dart';
 import 'round_icon_button.dart';
 
 /// Cabeçalho do ecrã de recuperação da palavra-passe.
@@ -40,9 +41,9 @@ class AuthHeader extends StatelessWidget {
           child: Icon(icon, color: Colors.white, size: 28),
         ),
         const SizedBox(height: 18),
-        Text(title, style: Theme.of(context).textTheme.headlineMedium),
+        AppText(title, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 6),
-        Text(subtitle, style: const TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary)),
+        AppText(subtitle, style: const TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary)),
       ],
     );
   }

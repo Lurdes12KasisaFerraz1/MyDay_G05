@@ -11,7 +11,9 @@ import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/group_widgets.dart';
 import '../widgets/guest_prompt.dart';
@@ -43,7 +45,7 @@ class GroupDetailScreen extends StatelessWidget {
 
     try {
       await projectController.joinGroup(_group, user);
-      if (context.mounted) showMessage(context, 'Entraste no grupo ${group.name}.');
+      if (context.mounted) showMessage(context, tr('Entraste no grupo {}.', [group.name]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -57,7 +59,7 @@ class GroupDetailScreen extends StatelessWidget {
       final person = await showAddMemberSheet(context, people);
       if (person == null) return;
       await projectController.addMember(_group, person);
-      if (context.mounted) showMessage(context, '${person.name} entrou no grupo.');
+      if (context.mounted) showMessage(context, tr('{} entrou no grupo.', [person.name]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -68,13 +70,13 @@ class GroupDetailScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Remover do grupo?'),
-        content: Text('${person.name} deixa de ver a conversa e os registos partilhados do grupo.'),
+        title: const AppText('Remover do grupo?'),
+        content: AppText(tr('{} deixa de ver a conversa e os registos partilhados do grupo.', [person.name])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Remover', style: TextStyle(color: AppColors.error)),
+            child: const AppText('Remover', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -83,7 +85,7 @@ class GroupDetailScreen extends StatelessWidget {
 
     try {
       await projectController.removeMember(_group, person);
-      if (context.mounted) showMessage(context, '${person.name} saiu do grupo.');
+      if (context.mounted) showMessage(context, tr('{} saiu do grupo.', [person.name]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -97,13 +99,13 @@ class GroupDetailScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Sair do grupo?'),
-        content: Text('Deixas de ver os registos partilhados em ${group.name}.'),
+        title: const AppText('Sair do grupo?'),
+        content: AppText(tr('Deixas de ver os registos partilhados em {}.', [group.name])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Sair', style: TextStyle(color: AppColors.error)),
+            child: const AppText('Sair', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -159,7 +161,7 @@ class GroupDetailScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   _GroupHeader(group: group),
                   const SizedBox(height: 16),
-                  Text(group.description, style: Theme.of(context).textTheme.bodyLarge),
+                  AppText(group.description, style: Theme.of(context).textTheme.bodyLarge),
                   const SizedBox(height: 16),
                   _GroupStats(group: group),
                   const SizedBox(height: 18),
@@ -177,7 +179,7 @@ class GroupDetailScreen extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => _addMember(context),
                       icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                      label: const Text('Adicionar membros'),
+                      label: const AppText('Adicionar membros'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.link,
                         side: const BorderSide(color: AppColors.surfaceBorder),
@@ -197,7 +199,7 @@ class GroupDetailScreen extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => _leave(context),
                       icon: const Icon(Icons.logout_rounded, size: 18),
-                      label: const Text('Sair do grupo'),
+                      label: const AppText('Sair do grupo'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.error,
                         side: const BorderSide(color: AppColors.errorBorder),
@@ -273,9 +275,9 @@ class _GroupHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(group.name, style: Theme.of(context).textTheme.headlineMedium),
+              AppText(group.name, style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 2),
-              Text('Criado por ${group.owner.name}', style: Theme.of(context).textTheme.bodySmall),
+              AppText(tr('Criado por {}', [group.owner.name]), style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
         ),
@@ -306,9 +308,9 @@ class _GroupStats extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+                  AppText(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
                   const SizedBox(height: 2),
-                  Text(label, style: Theme.of(context).textTheme.bodySmall),
+                  AppText(label, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),
@@ -347,11 +349,11 @@ class _ReminderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   reminder.title,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                 ),
-                Text(reminder.schedule, style: Theme.of(context).textTheme.bodySmall),
+                AppText(reminder.schedule, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
@@ -382,8 +384,8 @@ class _MemberTile extends StatelessWidget {
 
     return ListTile(
       leading: PersonAvatar.user(member.user),
-      title: Text(
-        isMe ? '${member.user.name} (tu)' : member.user.name,
+      title: AppText(
+        isMe ? tr('{} (tu)', [member.user.name]) : member.user.name,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
       ),
       subtitle: Row(
@@ -394,7 +396,7 @@ class _MemberTile extends StatelessWidget {
               color: isOwner ? AppColors.gold : AppColors.glass,
               borderRadius: BorderRadius.circular(999),
             ),
-            child: Text(
+            child: AppText(
               member.role.label,
               style: TextStyle(
                 fontSize: 11,
@@ -404,7 +406,7 @@ class _MemberTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text('desde ${DateFormatter.shortDate(member.joinedAt)}', style: Theme.of(context).textTheme.bodySmall),
+          AppText(tr('desde {}', [DateFormatter.shortDate(member.joinedAt)]), style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
       trailing: isMe
@@ -413,13 +415,13 @@ class _MemberTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: 'Enviar mensagem',
+                  tooltip: tr('Enviar mensagem'),
                   icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.link),
                   onPressed: onMessage,
                 ),
                 if (onRemove != null)
                   IconButton(
-                    tooltip: 'Remover do grupo',
+                    tooltip: tr('Remover do grupo'),
                     icon: const Icon(Icons.person_remove_alt_1_outlined, color: AppColors.error),
                     onPressed: onRemove,
                   ),

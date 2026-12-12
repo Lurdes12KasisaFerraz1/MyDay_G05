@@ -10,6 +10,8 @@ import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
+import '../widgets/app_text.dart';
 import '../widgets/entry_detail_widgets.dart';
 import '../widgets/guest_prompt.dart';
 
@@ -75,13 +77,13 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Apagar registo?'),
-        content: Text('«${_entry.title}» e os seus comentários deixam de existir. Não é possível desfazer.'),
+        title: const AppText('Apagar registo?'),
+        content: AppText(tr('«{}» e os seus comentários deixam de existir. Não é possível desfazer.', [_entry.title])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Apagar', style: TextStyle(color: AppColors.error)),
+            child: const AppText('Apagar', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -219,7 +221,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                             onExport: _exportPdf,
                           ),
                           const SizedBox(height: 16),
-                          Text('Comentários', style: Theme.of(context).textTheme.titleMedium),
+                          AppText('Comentários', style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 12),
                           if (_loadingComments && entry.comments.isEmpty)
                             const Center(child: CircularProgressIndicator())
@@ -227,13 +229,13 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                             Row(
                               children: [
                                 Expanded(
-                                  child: Text(_commentsError!, style: const TextStyle(color: AppColors.error)),
+                                  child: AppText(_commentsError!, style: const TextStyle(color: AppColors.error)),
                                 ),
-                                TextButton(onPressed: _retryComments, child: const Text('Tentar novamente')),
+                                TextButton(onPressed: _retryComments, child: const AppText('Tentar novamente')),
                               ],
                             )
                           else if (entry.comments.isEmpty)
-                            const Text('Ainda não há comentários.', style: TextStyle(color: AppColors.textMuted)),
+                            const AppText('Ainda não há comentários.', style: TextStyle(color: AppColors.textMuted)),
                           for (final comment in entry.comments) CommentTile(comment: comment),
                         ],
                       ),

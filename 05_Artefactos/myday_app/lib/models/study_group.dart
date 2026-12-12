@@ -1,3 +1,4 @@
+import '../utils/translations.dart';
 import 'user.dart';
 
 /// Membro de um grupo (tabela utilizador_grupo).
@@ -94,7 +95,10 @@ enum GroupRole {
   owner('Dono'),
   member('Membro');
 
-  const GroupRole(this.label);
+  const GroupRole(this.portugueseLabel);
 
-  final String label;
+  /// Nome em português; [label] devolve-o na língua da app.
+  final String portugueseLabel;
+
+  String get label => tr(portugueseLabel);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import 'app_text.dart';
 
 /// Linha de opções em forma de pílula; a opção escolhida fica destacada.
 class ChoiceTabs<T> extends StatelessWidget {
@@ -56,7 +57,7 @@ class _ChoiceTab extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            child: Text(
+            child: AppText(
               label,
               style: TextStyle(
                 fontSize: 14,

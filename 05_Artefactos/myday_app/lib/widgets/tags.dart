@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/entry_visibility.dart';
 import '../models/subject.dart';
 import '../utils/app_colors.dart';
+import 'app_text.dart';
 
 /// Etiqueta colorida com o nome da disciplina.
 class SubjectChip extends StatelessWidget {
@@ -109,7 +110,7 @@ class _Pill extends StatelessWidget {
             Icon(icon, size: 12, color: foreground),
             const SizedBox(width: 4),
           ],
-          Text(
+          AppText(
             label,
             style: TextStyle(fontSize: large ? 13 : 11, fontWeight: FontWeight.w700, color: foreground),
           ),

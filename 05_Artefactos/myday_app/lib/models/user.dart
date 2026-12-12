@@ -1,3 +1,5 @@
+import '../utils/translations.dart';
+
 
 class User {
   User({
@@ -89,7 +91,10 @@ enum UserRole {
   admin('Administrador'),
   guest('Convidado');
 
-  const UserRole(this.label);
+  const UserRole(this.portugueseLabel);
 
-  final String label;
+  /// Nome em português; [label] devolve-o na língua da app.
+  final String portugueseLabel;
+
+  String get label => tr(portugueseLabel);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import '../utils/translations.dart';
 
 /// Botão redondo de ícone (voltar, notificações, mensagens...).
 class RoundIconButton extends StatelessWidget {
@@ -25,7 +26,7 @@ class RoundIconButton extends StatelessWidget {
           color: AppColors.glass,
           shape: const CircleBorder(side: BorderSide(color: AppColors.glassBorder)),
           child: IconButton(
-            tooltip: tooltip,
+            tooltip: tr(tooltip),
             icon: Icon(icon, size: 21, color: AppColors.textPrimary),
             onPressed: onPressed,
           ),

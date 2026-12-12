@@ -8,7 +8,9 @@ import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
@@ -56,7 +58,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text('Nova mensagem', style: Theme.of(sheetContext).textTheme.titleLarge),
+              child: AppText('Nova mensagem', style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
             // Com muitas pessoas, a lista faz scroll dentro da folha.
             Flexible(
@@ -66,8 +68,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   for (final user in messageController.contacts)
                     ListTile(
                       leading: PersonAvatar.user(user),
-                      title: Text(user.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
-                      subtitle: Text(user.course, style: Theme.of(sheetContext).textTheme.bodySmall),
+                      title: AppText(user.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                      subtitle: AppText(user.course, style: Theme.of(sheetContext).textTheme.bodySmall),
                       onTap: () => Navigator.pop(sheetContext, user),
                     ),
                 ],
@@ -84,7 +86,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Nova mensagem',
+        tooltip: tr('Nova mensagem'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         onPressed: () => _newMessage(context),
@@ -165,12 +167,12 @@ class _ConversationTile extends StatelessWidget {
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       leading: PersonAvatar.user(contact, radius: 24),
-      title: Text(
+      title: AppText(
         contact.name,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
       ),
-      subtitle: Text(
-        isMine ? 'Tu: ${lastMessage.text}' : lastMessage.text,
+      subtitle: AppText(
+        isMine ? tr('Tu: {}', [lastMessage.text]) : lastMessage.text,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -183,7 +185,7 @@ class _ConversationTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(
+          AppText(
             _when(lastMessage.sentAt),
             style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.link : AppColors.textSubtle),
           ),
@@ -192,7 +194,7 @@ class _ConversationTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
-              child: Text(
+              child: AppText(
                 '$unread',
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
               ),
@@ -214,7 +216,7 @@ class _EmptyMessages extends StatelessWidget {
         children: [
           Icon(Icons.chat_bubble_outline_rounded, size: 48, color: AppColors.textSubtle),
           SizedBox(height: 12),
-          Text(
+          AppText(
             'Ainda não tens conversas.\nCarrega no lápis para escrever a alguém.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, height: 1.4, color: AppColors.textMuted),

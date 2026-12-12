@@ -11,9 +11,11 @@ import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
 import '../widgets/admin_widgets.dart';
-import '../widgets/follower_stats_card.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
+import '../widgets/follower_stats_card.dart';
 import '../widgets/new_challenge_sheet.dart';
 import '../widgets/search_field.dart';
 import '../widgets/section_header.dart';
@@ -61,13 +63,13 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: Text(title),
-        content: Text(message),
+        title: AppText(title),
+        content: AppText(message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(action, style: const TextStyle(color: AppColors.error)),
+            child: AppText(action, style: const TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -76,21 +78,21 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Future<void> _unlock(User user) =>
-      _run(() => _admin.unlockUser(user), 'A conta de ${user.firstName} foi desbloqueada.');
+      _run(() => _admin.unlockUser(user), tr('A conta de {} foi desbloqueada.', [user.firstName]));
 
   Future<void> _block(User user) async {
     final ok = await _confirm(
-      title: 'Bloquear ${user.firstName}?',
-      message: '${user.name} deixa de conseguir entrar até desbloqueares a conta.',
+      title: tr('Bloquear {}?', [user.firstName]),
+      message: tr('{} deixa de conseguir entrar até desbloqueares a conta.', [user.name]),
       action: 'Bloquear',
     );
-    if (ok) await _run(() => _admin.blockUser(user), 'A conta de ${user.firstName} foi bloqueada.');
+    if (ok) await _run(() => _admin.blockUser(user), tr('A conta de {} foi bloqueada.', [user.firstName]));
   }
 
   Future<void> _removePost(Post post) async {
     final ok = await _confirm(
       title: 'Remover publicação?',
-      message: '«${post.title}» de ${post.author.name} é apagada com os comentários. Não é possível desfazer.',
+      message: tr('«{}» de {} é apagada com os comentários. Não é possível desfazer.', [post.title, post.author.name]),
       action: 'Remover',
     );
     if (ok) await _run(() => _admin.removePost(post), 'Publicação removida.');
@@ -100,19 +102,19 @@ class _AdminScreenState extends State<AdminScreen> {
   Future<void> _changeChallengeStatus(Challenge challenge, ChallengeStatus newStatus) async {
     final (title, message, action, success) = switch ((challenge.status, newStatus)) {
       (ChallengeStatus.scheduled, _) => (
-          'Começar "${challenge.title}" agora?',
-          'O desafio passa a começar hoje e fica ativo até ${DateFormatter.dayMonth(challenge.end)}.',
+          tr('Começar "{}" agora?', [challenge.title]),
+          tr('O desafio passa a começar hoje e fica ativo até {}.', [DateFormatter.dayMonth(challenge.end)]),
           'Começar',
           'O desafio começou.',
         ),
       (ChallengeStatus.active, _) => (
-          'Terminar "${challenge.title}"?',
+          tr('Terminar "{}"?', [challenge.title]),
           'O desafio passa a ter terminado ontem e sai da Comunidade.',
           'Terminar',
           'O desafio terminou.',
         ),
       _ => (
-          'Reabrir "${challenge.title}"?',
+          tr('Reabrir "{}"?', [challenge.title]),
           'O desafio volta a estar ativo durante mais 7 dias.',
           'Reabrir',
           'O desafio foi reaberto.',
@@ -207,7 +209,7 @@ class _AdminScreenState extends State<AdminScreen> {
                           for (final user in locked)
                             AdminUserTile(
                               user: user,
-                              subtitle: '${AuthController.maxLoginAttempts} tentativas falhadas · ${user.course}',
+                              subtitle: '${tr('{} tentativas falhadas', [AuthController.maxLoginAttempts])} · ${user.course}',
                               trailing: AdminActionButton(label: 'Desbloquear', onPressed: () => _unlock(user)),
                             ),
                         ],
@@ -243,7 +245,7 @@ class _AdminScreenState extends State<AdminScreen> {
                               user: user,
                               subtitle: [
                                 user.course,
-                                if (user.createdAt != null) 'desde ${DateFormatter.dayMonth(user.createdAt!)}',
+                                if (user.createdAt != null) tr('desde {}', [DateFormatter.dayMonth(user.createdAt!)]),
                               ].join(' · '),
                               trailing: user.isAdmin
                                   ? const Icon(Icons.admin_panel_settings_outlined, color: AppColors.gold)
@@ -264,7 +266,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       onAction: () => setState(() => _showAllPosts = !_showAllPosts),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    const AppText(
                       'Remove o que não cumpre as regras da comunidade.',
                       style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                     ),
@@ -293,7 +295,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       child: TextButton.icon(
                         onPressed: _logout,
                         icon: const Icon(Icons.logout_rounded, color: AppColors.textMuted, size: 18),
-                        label: const Text(
+                        label: const AppText(
                           'Terminar sessão',
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
                         ),

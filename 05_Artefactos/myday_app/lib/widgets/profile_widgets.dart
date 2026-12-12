@@ -4,6 +4,7 @@ import '../controllers/settings_controller.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
+import 'app_text.dart';
 
 /// Partes do ecrã Perfil: números, conquistas e privacidade e permissões.
 class ProfileStatsCard extends StatelessWidget {
@@ -42,11 +43,11 @@ class ProfileStat extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(
+          AppText(
             '$value',
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
           ),
-          Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+          AppText(label, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
         ],
       ),
     );
@@ -116,7 +117,7 @@ class AchievementTile extends StatelessWidget {
               child: Icon(unlocked ? icon : Icons.lock_outline_rounded, color: unlocked ? color : AppColors.textSubtle),
             ),
             const SizedBox(height: 8),
-            Text(
+            AppText(
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -175,14 +176,14 @@ class SettingsCard extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.language_rounded, color: AppColors.textMuted),
             minLeadingWidth: 24,
-            title: const Text(
+            title: const AppText(
               'Língua',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(settings.language.nativeName, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+                AppText(settings.language.nativeName, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
                 const SizedBox(width: 4),
                 const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
               ],
@@ -191,7 +192,7 @@ class SettingsCard extends StatelessWidget {
           ),
           const Divider(height: 1, color: AppColors.surfaceBorder),
           ListTile(
-            title: const Text(
+            title: const AppText(
               'Exportar os meus dados',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
             ),
@@ -200,7 +201,7 @@ class SettingsCard extends StatelessWidget {
           ),
           const Divider(height: 1, color: AppColors.surfaceBorder),
           ListTile(
-            title: const Text(
+            title: const AppText(
               'Apagar conta',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.error),
             ),
@@ -231,11 +232,11 @@ class SettingSwitch extends StatelessWidget {
     return Column(
       children: [
         SwitchListTile(
-          title: Text(
+          title: AppText(
             title,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
           ),
-          subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+          subtitle: AppText(subtitle, style: Theme.of(context).textTheme.bodySmall),
           value: value,
           // Interruptor do mockup: bola branca, azul ligado e cinzento desligado.
           activeTrackColor: AppColors.primary,

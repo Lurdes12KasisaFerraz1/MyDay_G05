@@ -6,8 +6,10 @@ import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/footer_link.dart';
 import '../widgets/gradient_button.dart';
@@ -156,13 +158,13 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                           Expanded(
                             child: Text.rich(
-                              const TextSpan(
-                                text: 'Aceito os ',
+                              TextSpan(
+                                text: tr('Aceito os '),
                                 children: [
-                                  TextSpan(text: 'Termos', style: _linkStyle),
-                                  TextSpan(text: ' e a '),
-                                  TextSpan(text: 'Política de Privacidade', style: _linkStyle),
-                                  TextSpan(text: '.'),
+                                  TextSpan(text: tr('Termos'), style: _linkStyle),
+                                  TextSpan(text: tr(' e a ')),
+                                  TextSpan(text: tr('Política de Privacidade'), style: _linkStyle),
+                                  const TextSpan(text: '.'),
                                 ],
                               ),
                               style: TextStyle(
@@ -176,7 +178,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       if (_showTermsError)
                         const Padding(
                           padding: EdgeInsets.only(left: 12, bottom: 4),
-                          child: Text(
+                          child: AppText(
                             'Tens de aceitar para criar conta',
                             style: TextStyle(fontSize: 12, color: AppColors.error),
                           ),
@@ -221,9 +223,9 @@ class _HeaderContent extends StatelessWidget {
             ],
           ),
           const Spacer(),
-          Text('Cria a tua conta', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 30)),
+          AppText('Cria a tua conta', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 30)),
           const SizedBox(height: 4),
-          const Text(
+          const AppText(
             'Leva menos de um minuto. Os teus registos começam privados.',
             style: TextStyle(fontSize: 15, color: Color(0xBFFFFFFF)),
           ),
@@ -262,7 +264,7 @@ class _PasswordStrength extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
+        AppText(
           _labels[strength],
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFF2C86B)),
         ),
@@ -283,7 +285,7 @@ class _CourseField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Curso', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE3E4E8))),
+        const AppText('Curso', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE3E4E8))),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: value,
@@ -313,7 +315,7 @@ class _CourseField extends StatelessWidget {
             ),
           ),
           items: [
-            for (final course in courses) DropdownMenuItem(value: course, child: Text(course)),
+            for (final course in courses) DropdownMenuItem(value: course, child: AppText(course)),
           ],
           onChanged: (course) {
             if (course != null) onChanged(course);

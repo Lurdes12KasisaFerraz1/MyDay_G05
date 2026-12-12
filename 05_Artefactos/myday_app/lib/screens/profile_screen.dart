@@ -9,6 +9,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
+import '../widgets/app_text.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/person_avatar.dart';
 import '../widgets/profile_qr_sheet.dart';
@@ -54,18 +55,18 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Apagar conta?'),
-        content: const Text(
+        title: const AppText('Apagar conta?'),
+        content: const AppText(
           'A conta é apagada de vez, com os teus registos, projetos, grupos, mensagens e seguidores.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
+            child: const AppText('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Apagar', style: TextStyle(color: AppColors.error)),
+            child: const AppText('Apagar', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -123,7 +124,7 @@ class ProfileScreen extends StatelessWidget {
         Center(
           child: TextButton(
             onPressed: () => _logout(context),
-            child: const Text(
+            child: const AppText(
               'Terminar sessão',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
             ),
@@ -153,18 +154,18 @@ class _ProfileHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 user.name,
                 style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white),
               ),
               const SizedBox(height: 2),
-              Text(user.course, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+              AppText(user.course, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
               if (user.isAdmin) ...[
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(999)),
-                  child: Text(
+                  child: AppText(
                     user.role.label,
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
                   ),
@@ -205,9 +206,9 @@ class _GuestProfile extends StatelessWidget {
           child: Icon(Icons.person_outline_rounded, size: 40, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
-        Text('Modo convidado', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
+        AppText('Modo convidado', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 8),
-        const Text(
+        const AppText(
           'Podes ver a comunidade e os projetos. Para guardar registos, comentar e ter perfil, cria uma conta.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary),
@@ -222,7 +223,7 @@ class _GuestProfile extends StatelessWidget {
         Center(
           child: TextButton(
             onPressed: onLeave,
-            child: const Text(
+            child: const AppText(
               'Sair do modo convidado',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
             ),

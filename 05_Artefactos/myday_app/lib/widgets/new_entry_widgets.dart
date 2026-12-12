@@ -5,6 +5,8 @@ import '../models/entry_visibility.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_theme.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 import 'round_icon_button.dart';
 
 /// Partes do ecrã Novo registo: anexos, pré-visualização da foto, opções e visibilidade.
@@ -82,7 +84,7 @@ class AttachmentButton extends StatelessWidget {
               else
                 Icon(icon, size: 22, color: color),
               const SizedBox(height: 6),
-              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+              AppText(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
             ],
           ),
         ),
@@ -111,10 +113,10 @@ class MediaPreview extends StatelessWidget {
           Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded, color: AppColors.gold),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+            child: AppText(label, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
           ),
           IconButton(
-            tooltip: isVideo ? 'Remover vídeo' : 'Remover áudio',
+            tooltip: tr(isVideo ? 'Remover vídeo' : 'Remover áudio'),
             icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
             onPressed: onRemove,
           ),
@@ -230,11 +232,11 @@ class EntryOptionsCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(title, style: Theme.of(sheetContext).textTheme.titleLarge),
+              child: AppText(title, style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
             for (final option in options)
               ListTile(
-                title: Text(labelOf(option), style: const TextStyle(color: Colors.white)),
+                title: AppText(labelOf(option), style: const TextStyle(color: Colors.white)),
                 onTap: () => Navigator.pop(sheetContext, option),
               ),
           ],
@@ -266,12 +268,12 @@ class EntryOptionRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: AppText(
                 label,
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
               ),
             ),
-            Text(value, style: const TextStyle(fontSize: 15, color: AppColors.textMuted)),
+            AppText(value, style: const TextStyle(fontSize: 15, color: AppColors.textMuted)),
             if (onTap != null) const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
           ],
         ),
@@ -299,7 +301,7 @@ class VisibilitySelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        const AppText(
           'Quem pode ver',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
         ),
@@ -307,7 +309,7 @@ class VisibilitySelector extends StatelessWidget {
         SegmentedButton<EntryVisibility>(
           segments: [
             for (final visibility in EntryVisibility.values)
-              ButtonSegment(value: visibility, label: Text(visibility.label)),
+              ButtonSegment(value: visibility, label: AppText(visibility.label)),
           ],
           selected: {selected},
           showSelectedIcon: false,
@@ -321,7 +323,7 @@ class VisibilitySelector extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(_hint, style: Theme.of(context).textTheme.bodySmall),
+        AppText(_hint, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

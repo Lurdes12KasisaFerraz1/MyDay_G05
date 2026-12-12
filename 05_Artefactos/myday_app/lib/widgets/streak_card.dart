@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 
 /// Cartão do Diário com os dias seguidos de estudo e a semana atual.
 class StreakCard extends StatelessWidget {
@@ -53,13 +55,15 @@ class StreakCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       '$streakDays dias seguidos',
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
-                    Text(
-                      '${entriesThisMonth == 1 ? '1 registo' : '$entriesThisMonth registos'} '
-                      'em ${DateFormatter.monthName(DateTime.now())}',
+                    AppText(
+                      tr(
+                        entriesThisMonth == 1 ? '1 registo em {}' : '{} registos em {}',
+                        [if (entriesThisMonth != 1) entriesThisMonth, DateFormatter.monthName(DateTime.now())],
+                      ),
                       style: const TextStyle(fontSize: 14, color: Color(0xFFE8E9EC)),
                     ),
                   ],
@@ -72,7 +76,7 @@ class StreakCard extends StatelessWidget {
                     color: const Color(0x33FFFFFF),
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: const Text(
+                  child: const AppText(
                     'Ver',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
@@ -96,7 +100,7 @@ class StreakCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
+                        AppText(
                           _weekdayInitials[day],
                           style: TextStyle(
                             fontSize: 12,

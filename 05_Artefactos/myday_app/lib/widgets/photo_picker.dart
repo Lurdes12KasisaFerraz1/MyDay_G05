@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/photo_choice.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
+import 'app_text.dart';
 import 'choice_tabs.dart';
 
 /// Abre a folha de fotografias e devolve o caminho escolhido (ou null).
@@ -71,7 +72,7 @@ class _PhotoPickerState extends State<_PhotoPicker> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+            AppText(widget.title, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 14),
             if (widget.allowDevice) ...[
               Row(
@@ -80,7 +81,7 @@ class _PhotoPickerState extends State<_PhotoPicker> {
                     child: OutlinedButton.icon(
                       onPressed: () => _pickFromDevice(ImageSource.camera),
                       icon: const Icon(Icons.photo_camera_outlined),
-                      label: const Text('Câmara'),
+                      label: const AppText('Câmara'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -88,7 +89,7 @@ class _PhotoPickerState extends State<_PhotoPicker> {
                     child: OutlinedButton.icon(
                       onPressed: () => _pickFromDevice(ImageSource.gallery),
                       icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text('Galeria'),
+                      label: const AppText('Galeria'),
                     ),
                   ),
                 ],

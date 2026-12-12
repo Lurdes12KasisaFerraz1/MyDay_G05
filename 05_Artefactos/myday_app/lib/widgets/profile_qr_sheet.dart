@@ -8,6 +8,8 @@ import 'package:share_plus/share_plus.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 
 /// Folha com o código QR do perfil e um botão para o partilhar.
 class ProfileQrSheet extends StatefulWidget {
@@ -60,7 +62,7 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
 
       await SharePlus.instance.share(
         ShareParams(
-          text: 'Segue o meu diário no MyDay: $_profileLink',
+          text: tr('Segue o meu diário no MyDay: {}', [_profileLink]),
           files: [XFile.fromData(image.buffer.asUint8List(), mimeType: 'image/png')],
           fileNameOverrides: ['myday_$_handle.png'],
           sharePositionOrigin: origin,
@@ -102,12 +104,12 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            AppText(
               widget.user.name,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
             ),
             const SizedBox(height: 2),
-            Text('@$_handle', style: Theme.of(context).textTheme.bodySmall),
+            AppText('@$_handle', style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
             Builder(
               builder: (buttonContext) => SizedBox(
@@ -124,7 +126,7 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
                   icon: _isSharing
                       ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.ios_share_rounded, size: 18),
-                  label: const Text('Partilhar'),
+                  label: const AppText('Partilhar'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import '../utils/translations.dart';
 
 /// Campo de pesquisa com a lupa, usado na Comunidade, na Pesquisa e na
 /// Administração.
@@ -36,7 +37,7 @@ class SearchField extends StatelessWidget {
       onChanged: onChanged,
       style: const TextStyle(fontSize: 16, color: Colors.white),
       decoration: InputDecoration(
-        hintText: hint,
+        hintText: tr(hint),
         hintStyle: const TextStyle(fontSize: 16, color: AppColors.textSubtle),
         prefixIcon: const Padding(
           padding: EdgeInsets.only(left: 8),
@@ -45,7 +46,7 @@ class SearchField extends StatelessWidget {
         suffixIcon: onClear == null
             ? null
             : IconButton(
-                tooltip: 'Limpar',
+                tooltip: tr('Limpar'),
                 icon: const Icon(Icons.close_rounded, color: AppColors.textSubtle),
                 onPressed: onClear,
               ),

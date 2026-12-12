@@ -11,6 +11,7 @@ import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/photo_picker.dart';
@@ -128,7 +129,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   maxLines: 3,
                 ),
                 const SizedBox(height: 18),
-                Text('Disciplina', style: Theme.of(context).textTheme.labelLarge),
+                AppText('Disciplina', style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -136,7 +137,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   children: [
                     for (final Discipline? discipline in [...widget.projectController.disciplines, null])
                       ChoiceChip(
-                        label: Text(discipline?.name ?? 'Sem disciplina'),
+                        label: AppText(discipline?.name ?? 'Sem disciplina'),
                         selected: discipline?.id == _discipline?.id,
                         showCheckmark: false,
                         onSelected: (_) => setState(() => _discipline = discipline),
@@ -148,12 +149,12 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                Text('Quem pode ver', style: Theme.of(context).textTheme.labelLarge),
+                AppText('Quem pode ver', style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 SegmentedButton<EntryVisibility>(
                   segments: [
                     for (final visibility in EntryVisibility.values)
-                      ButtonSegment(value: visibility, label: Text(visibility.label)),
+                      ButtonSegment(value: visibility, label: AppText(visibility.label)),
                   ],
                   selected: {_visibility},
                   showSelectedIcon: false,
@@ -208,7 +209,7 @@ class _CoverPreview extends StatelessWidget {
                   children: [
                     Icon(Icons.photo_library_outlined, size: 16, color: Colors.white),
                     SizedBox(width: 6),
-                    Text(
+                    AppText(
                       'Mudar capa',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
                     ),

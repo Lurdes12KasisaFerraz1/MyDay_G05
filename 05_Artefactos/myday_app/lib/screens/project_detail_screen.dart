@@ -8,6 +8,7 @@ import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
 import '../utils/messages.dart';
+import '../widgets/app_text.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/guest_prompt.dart';
@@ -60,7 +61,7 @@ class ProjectDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                 sliver: SliverList.list(
                   children: [
-                    Text(project.description, style: Theme.of(context).textTheme.bodyLarge),
+                    AppText(project.description, style: Theme.of(context).textTheme.bodyLarge),
                     const SizedBox(height: 16),
                     _StatsRow(
                       stats: [
@@ -88,7 +89,7 @@ class ProjectDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     if (entries.isEmpty)
-                      const Text('Ainda não há registos neste projeto.', style: TextStyle(color: AppColors.textMuted)),
+                      const AppText('Ainda não há registos neste projeto.', style: TextStyle(color: AppColors.textMuted)),
                     for (final entry in entries) ...[
                       EntryCard(
                         entry: entry,
@@ -144,7 +145,7 @@ class _Cover extends StatelessWidget {
                   const Spacer(),
                   VisibilityBadge(visibility: project.visibility, onImage: true, highlightPublic: true),
                   const SizedBox(height: 8),
-                  Text(project.name, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 28)),
+                  AppText(project.name, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 28)),
                 ],
               ),
             ),
@@ -171,9 +172,9 @@ class _StatsRow extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+                  AppText(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
                   const SizedBox(height: 2),
-                  Text(label, style: Theme.of(context).textTheme.bodySmall),
+                  AppText(label, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 
 /// Campo de texto com etiqueta por cima, usado nos formulários.
 ///
@@ -97,7 +99,7 @@ class _AppTextFieldState extends State<AppTextField> {
     Widget? suffix;
     if (widget.isPassword) {
       suffix = IconButton(
-        tooltip: _obscured ? 'Mostrar palavra-passe' : 'Esconder palavra-passe',
+        tooltip: tr(_obscured ? 'Mostrar palavra-passe' : 'Esconder palavra-passe'),
         icon: Icon(
           _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
           size: 22,
@@ -113,9 +115,9 @@ class _AppTextFieldState extends State<AppTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
-          label: widget.isRequired ? '${widget.label}, obrigatório' : widget.label,
+          label: widget.isRequired ? tr('{}, obrigatório', [tr(widget.label)]) : tr(widget.label),
           excludeSemantics: true,
-          child: Text(widget.label, style: labelStyle),
+          child: AppText(widget.label, style: labelStyle),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -129,7 +131,7 @@ class _AppTextFieldState extends State<AppTextField> {
           style: widget.textStyle ??
               const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
           decoration: InputDecoration(
-            hintText: widget.hint,
+            hintText: widget.hint == null ? null : tr(widget.hint!),
             hintStyle: const TextStyle(color: AppColors.textSubtle),
             counterText: '',
             filled: true,
@@ -158,7 +160,7 @@ class _AppTextFieldState extends State<AppTextField> {
               const Icon(Icons.error_outline_rounded, size: 16, color: AppColors.error),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(_error!, style: const TextStyle(fontSize: 13, color: AppColors.error)),
+                child: AppText(_error!, style: const TextStyle(fontSize: 13, color: AppColors.error)),
               ),
             ],
           ),

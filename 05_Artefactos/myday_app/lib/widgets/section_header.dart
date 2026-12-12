@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import 'app_text.dart';
 
 /// Título de secção com um contador ou uma ação à direita.
 class SectionHeader extends StatelessWidget {
@@ -15,12 +16,12 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+        Expanded(child: AppText(title, style: Theme.of(context).textTheme.titleLarge)),
         if (counter != null)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: AppColors.glass, borderRadius: BorderRadius.circular(999)),
-            child: Text(
+            child: AppText(
               counter!,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
             ),
@@ -28,7 +29,7 @@ class SectionHeader extends StatelessWidget {
         if (actionLabel != null)
           TextButton(
             onPressed: onAction,
-            child: Text(
+            child: AppText(
               actionLabel!,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link),
             ),

@@ -1,3 +1,4 @@
+import '../utils/translations.dart';
 import 'comment.dart';
 import 'entry_visibility.dart';
 import 'subject.dart';
@@ -153,7 +154,10 @@ enum AttachmentType {
   audio('Áudio'),
   location('Local');
 
-  const AttachmentType(this.label);
+  const AttachmentType(this.portugueseLabel);
 
-  final String label;
+  /// Nome em português; [label] devolve-o na língua da app.
+  final String portugueseLabel;
+
+  String get label => tr(portugueseLabel);
 }

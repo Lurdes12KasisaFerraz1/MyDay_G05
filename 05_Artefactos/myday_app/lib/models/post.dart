@@ -1,3 +1,4 @@
+import '../utils/translations.dart';
 import 'entry.dart';
 import 'entry_visibility.dart';
 import 'subject.dart';
@@ -86,7 +87,10 @@ enum CommunityFeed {
   discover('Descobrir'),
   groups('Grupos');
 
-  const CommunityFeed(this.label);
+  const CommunityFeed(this.portugueseLabel);
 
-  final String label;
+  /// Nome em português; [label] devolve-o na língua da app.
+  final String portugueseLabel;
+
+  String get label => tr(portugueseLabel);
 }

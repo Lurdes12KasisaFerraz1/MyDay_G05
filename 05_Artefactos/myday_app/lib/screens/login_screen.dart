@@ -8,6 +8,7 @@ import '../utils/app_routes.dart';
 import '../utils/messages.dart';
 import '../utils/validators.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/footer_link.dart';
 import '../widgets/gradient_button.dart';
@@ -95,9 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Bem-vindo de volta', style: Theme.of(context).textTheme.headlineMedium),
+                      AppText('Bem-vindo de volta', style: Theme.of(context).textTheme.headlineMedium),
                       const SizedBox(height: 4),
-                      const Text(
+                      const AppText(
                         'Entra para continuar o teu diário.',
                         style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                       ),
@@ -130,14 +131,14 @@ class _LoginScreenState extends State<LoginScreen> {
                             onChanged: (value) => setState(() => _keepSession = value ?? false),
                           ),
                           const Expanded(
-                            child: Text(
+                            child: AppText(
                               'Manter sessão iniciada',
                               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                             ),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pushNamed(context, AppRoutes.forgotPassword),
-                            child: const Text(
+                            child: const AppText(
                               'Esqueceste-te?',
                               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link),
                             ),
@@ -218,7 +219,7 @@ class _HeaderContent extends StatelessWidget {
                 children: [
                   Image.asset(AppImages.logoWordmark, height: 19, semanticLabel: 'MyDay'),
                   const SizedBox(height: 4),
-                  const Text(
+                  const AppText(
                     'O teu diário de aprendizagem',
                     style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
@@ -242,7 +243,7 @@ class _Divider extends StatelessWidget {
         Expanded(child: Divider(color: AppColors.glassBorder)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 12),
-          child: Text('ou continua com', style: TextStyle(fontSize: 12, color: AppColors.textSubtle)),
+          child: AppText('ou continua com', style: TextStyle(fontSize: 12, color: AppColors.textSubtle)),
         ),
         Expanded(child: Divider(color: AppColors.glassBorder)),
       ],
@@ -264,7 +265,7 @@ class _SocialButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: icon,
-        label: Text(label),
+        label: AppText(label),
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
           backgroundColor: AppColors.glass,
@@ -283,7 +284,7 @@ class _GoogleMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
+    return const AppText(
       'G',
       style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primaryLight),
     );
@@ -304,7 +305,7 @@ class _ProfilePill extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: const Icon(Icons.person_outline_rounded, size: 18),
-        label: Text(label),
+        label: AppText(label),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textSecondary,
           backgroundColor: AppColors.glass,

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../controllers/message_controller.dart';
 import '../utils/app_colors.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 
 /// Partes dos ecrãs de conversa (privada e do grupo).
 /// Separador com o dia das mensagens (Hoje, Ontem ou a data).
@@ -25,7 +27,7 @@ class DayDivider extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(color: AppColors.glass, borderRadius: BorderRadius.circular(999)),
-        child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+        child: AppText(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
       ),
     );
   }
@@ -66,7 +68,7 @@ class MessageBubble extends StatelessWidget {
             if (author != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8, left: 4),
-                child: Text(
+                child: AppText(
                   author!,
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.link),
                 ),
@@ -85,11 +87,11 @@ class MessageBubble extends StatelessWidget {
                   bottomRight: isMine ? const Radius.circular(4) : radius,
                 ),
               ),
-              child: Text(text, style: const TextStyle(fontSize: 15, height: 1.35, color: Colors.white)),
+              child: AppText(text, style: const TextStyle(fontSize: 15, height: 1.35, color: Colors.white)),
             ),
             const SizedBox(height: 3),
-            Text(
-              status == null ? DateFormatter.time(sentAt) : '${DateFormatter.time(sentAt)} · $status',
+            AppText(
+              status == null ? DateFormatter.time(sentAt) : '${DateFormatter.time(sentAt)} · ${tr(status!)}',
               style: const TextStyle(fontSize: 11, color: AppColors.textSubtle),
             ),
           ],
@@ -126,7 +128,7 @@ class MessageInput extends StatelessWidget {
               maxLength: MessageController.maxLength,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'Escreve uma mensagem…',
+                hintText: tr('Escreve uma mensagem…'),
                 hintStyle: const TextStyle(color: AppColors.textSubtle),
                 counterText: '',
                 filled: true,
@@ -147,7 +149,7 @@ class MessageInput extends StatelessWidget {
               boxShadow: AppColors.primaryGlow,
             ),
             child: IconButton(
-              tooltip: 'Enviar mensagem',
+              tooltip: tr('Enviar mensagem'),
               icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
               onPressed: onSend,
             ),

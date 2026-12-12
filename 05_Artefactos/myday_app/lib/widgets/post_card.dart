@@ -5,6 +5,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
+import 'app_text.dart';
 import 'person_avatar.dart';
 import 'tags.dart';
 
@@ -49,12 +50,12 @@ class PostCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         post.author.name,
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                       // Como no mockup: "Química · FCUL · 2 h".
-                      Text(
+                      AppText(
                         '${post.author.course} · ${DateFormatter.timeAgo(post.createdAt)}',
                         style: textTheme.bodySmall,
                       ),
@@ -80,9 +81,9 @@ class PostCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(post.title, style: textTheme.titleMedium?.copyWith(fontSize: 17)),
+                      AppText(post.title, style: textTheme.titleMedium?.copyWith(fontSize: 17)),
                       const SizedBox(height: 4),
-                      Text(post.text, style: textTheme.bodyMedium?.copyWith(fontSize: 15)),
+                      AppText(post.text, style: textTheme.bodyMedium?.copyWith(fontSize: 15)),
                     ],
                   ),
                 ),
@@ -105,7 +106,7 @@ class PostCard extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onComments,
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 19),
-                  label: Text('${post.commentsCount}'),
+                  label: AppText('${post.commentsCount}'),
                   style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
                 ),
                 TextButton.icon(
@@ -115,7 +116,7 @@ class PostCard extends StatelessWidget {
                     size: 19,
                     color: post.isFavorite ? AppColors.favorite : null,
                   ),
-                  label: Text(post.isFavorite ? 'Favorito' : 'Favoritar'),
+                  label: AppText(post.isFavorite ? 'Favorito' : 'Favoritar'),
                   style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
                 ),
               ],

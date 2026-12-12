@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
 import '../models/admin_summary.dart';
-import '../models/follower_stats.dart';
 import '../models/challenge.dart';
+import '../models/follower_stats.dart';
 import '../models/post.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';

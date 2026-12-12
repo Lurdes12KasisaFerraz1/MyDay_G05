@@ -27,6 +27,8 @@ import 'package:myday_app/models/post.dart';
 import 'package:myday_app/models/project.dart';
 import 'package:myday_app/utils/app_exception.dart';
 import 'package:myday_app/utils/app_images.dart';
+import 'package:myday_app/utils/date_formatter.dart';
+import 'package:myday_app/utils/translations.dart';
 import 'package:myday_app/utils/validators.dart';
 
 const _email = 'rodrigo@iade.pt';
@@ -1052,6 +1054,25 @@ void main() {
     });
   });
 
+  group('Tradução', () {
+    tearDown(() => AppStrings.language = AppLanguage.pt);
+
+    test('em português os textos ficam iguais', () {
+      expect(tr('Guardar'), 'Guardar');
+      expect(tr('Agora segues {}.', ['Ana']), 'Agora segues Ana.');
+    });
+
+    test('em inglês os textos, os números e as datas são traduzidos', () {
+      AppStrings.language = AppLanguage.en;
+      expect(tr('Guardar'), 'Save');
+      expect(tr('3 registos'), '3 entries');
+      expect(tr('Agora segues {}.', ['Ana']), 'You now follow Ana.');
+      // Um texto que não está no dicionário (o título de um registo) fica como está.
+      expect(tr('Modelo ER'), 'Modelo ER');
+      expect(DateFormatter.dayOfMonth(DateTime(2026, 12, 4)), '4 December');
+    });
+  });
+
   group('SettingsController', () {
     test('as definições ficam guardadas quando a app fecha', () async {
       SharedPreferences.setMockInitialValues({});
@@ -1067,8 +1088,8 @@ void main() {
       expect(reopened.microphoneEnabled, isTrue);
       expect(reopened.remindersEnabled, isFalse);
       expect(reopened.locationEnabled, isTrue);
-      // O inglês ainda não está traduzido, por isso a app fica em português.
-      expect(reopened.language, AppLanguage.ptPT);
+      expect(reopened.language, AppLanguage.en);
+      settings.setLanguage(AppLanguage.pt);
     });
   });
 

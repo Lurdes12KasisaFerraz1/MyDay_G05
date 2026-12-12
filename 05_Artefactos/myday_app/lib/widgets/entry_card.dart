@@ -4,6 +4,7 @@ import '../models/entry.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/date_formatter.dart';
+import 'app_text.dart';
 import 'tags.dart';
 
 /// Cartão de um registo na lista do Diário.
@@ -79,14 +80,14 @@ class _EntrySummary extends StatelessWidget {
           children: [
             SubjectChip(subject: entry.subject),
             const SizedBox(width: 8),
-            Text(DateFormatter.time(entry.createdAt), style: textTheme.bodySmall),
+            AppText(DateFormatter.time(entry.createdAt), style: textTheme.bodySmall),
           ],
         ),
         const SizedBox(height: 6),
-        Text(entry.title, style: textTheme.titleMedium),
+        AppText(entry.title, style: textTheme.titleMedium),
         if (entry.text.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(entry.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: textTheme.bodyMedium),
+          AppText(entry.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: textTheme.bodyMedium),
         ],
         const SizedBox(height: 8),
         Row(
@@ -121,7 +122,7 @@ class _EntryDetail extends StatelessWidget {
         Icon(icon, size: 14, color: color),
         const SizedBox(width: 4),
         Flexible(
-          child: Text(
+          child: AppText(
             label,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted),

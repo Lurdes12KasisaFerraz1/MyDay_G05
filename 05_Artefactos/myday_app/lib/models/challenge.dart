@@ -1,3 +1,5 @@
+import '../utils/translations.dart';
+
 /// Desafio criado por um administrador (tabela desafio).
 class Challenge {
   Challenge({
@@ -52,9 +54,12 @@ enum ChallengeStatus {
   active('Ativo'),
   finished('Terminado');
 
-  const ChallengeStatus(this.label);
+  const ChallengeStatus(this.portugueseLabel);
 
-  final String label;
+  /// Nome em português; [label] devolve-o na língua da app.
+  final String portugueseLabel;
+
+  String get label => tr(portugueseLabel);
 
   static ChallengeStatus fromApi(String? value) {
     return switch (value) {

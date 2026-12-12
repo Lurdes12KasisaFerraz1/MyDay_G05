@@ -7,6 +7,8 @@ import '../models/entry.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
+import '../utils/translations.dart';
+import '../widgets/app_text.dart';
 import '../widgets/entry_card.dart';
 
 /// Mapa com os registos que têm localização GPS.
@@ -57,7 +59,7 @@ class _MapScreenState extends State<MapScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: 'Voltar',
+                    tooltip: tr('Voltar'),
                     icon: const Icon(Icons.chevron_left_rounded, size: 30, color: Colors.white),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -65,7 +67,7 @@ class _MapScreenState extends State<MapScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(999)),
-                    child: Text(
+                    child: AppText(
                       entries.length == 1 ? '1 registo no mapa' : '${entries.length} registos no mapa',
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                     ),
@@ -109,7 +111,7 @@ class _MapScreenState extends State<MapScreen> {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text('© OpenStreetMap', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                child: AppText('© OpenStreetMap', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ),
             ),
             Padding(
@@ -119,7 +121,7 @@ class _MapScreenState extends State<MapScreen> {
                       entry: selected,
                       onTap: () => Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: selected),
                     )
-                  : const Text(
+                  : const AppText(
                       'Toca num registo do mapa para o veres aqui.',
                       style: TextStyle(fontSize: 14, color: AppColors.textMuted),
                     ),
@@ -175,7 +177,7 @@ class _EntryMarker extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(999)),
-              child: Text(
+              child: AppText(
                 entry.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

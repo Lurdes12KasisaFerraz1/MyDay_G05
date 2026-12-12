@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import 'app_text.dart';
 
 /// Botão principal da aplicação: gradiente azul com brilho.
 class GradientButton extends StatelessWidget {
@@ -42,7 +43,7 @@ class GradientButton extends StatelessWidget {
           ),
           const SizedBox(width: 10),
         ],
-        Text(
+        AppText(
           label,
           style: const TextStyle(
             color: Colors.white,

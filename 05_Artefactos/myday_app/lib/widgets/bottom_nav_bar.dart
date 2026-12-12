@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 
 class _NavItem {
   const _NavItem(this.label, this.icon);
@@ -81,7 +83,7 @@ class _CreateButton extends StatelessWidget {
         boxShadow: AppColors.primaryGlow,
       ),
       child: IconButton(
-        tooltip: 'Novo registo',
+        tooltip: tr('Novo registo'),
         icon: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
         onPressed: onPressed,
       ),
@@ -103,7 +105,7 @@ class _NavButton extends StatelessWidget {
     return Semantics(
       selected: isActive,
       button: true,
-      label: item.label,
+      label: tr(item.label),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -121,7 +123,7 @@ class _NavButton extends StatelessWidget {
             children: [
               Icon(item.icon, size: 24, color: color),
               const SizedBox(height: 3),
-              Text(
+              AppText(
                 item.label,
                 style: TextStyle(
                   fontSize: 12,

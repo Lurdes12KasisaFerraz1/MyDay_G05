@@ -1,22 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Línguas que se podem escolher. Por agora a app só está traduzida em
-/// português de Portugal ([isTranslated]).
-enum AppLanguage {
-  ptPT('PT', 'Português (Portugal)', 'Português', isTranslated: true),
-  ptBR('BR', 'Português (Brasil)', 'Português'),
-  en('EN', 'English', 'Inglês'),
-  es('ES', 'Español', 'Espanhol'),
-  fr('FR', 'Français', 'Francês');
+import '../models/app_language.dart';
+import '../utils/translations.dart';
 
-  const AppLanguage(this.code, this.nativeName, this.portugueseName, {this.isTranslated = false});
-
-  final String code;
-  final String nativeName;
-  final String portugueseName;
-  final bool isTranslated;
-}
+export '../models/app_language.dart';
 
 /// Definições do perfil (língua, localização, microfone e lembretes).
 /// Ficam guardadas no telemóvel (shared_preferences), por isso mantêm-se
@@ -27,7 +15,7 @@ class SettingsController extends ChangeNotifier {
   static const String _microphoneKey = 'microfone';
   static const String _remindersKey = 'lembretes';
 
-  AppLanguage _language = AppLanguage.ptPT;
+  AppLanguage _language = AppLanguage.pt;
   bool _locationEnabled = true;
   bool _microphoneEnabled = false;
   bool _remindersEnabled = true;
@@ -44,9 +32,10 @@ class SettingsController extends ChangeNotifier {
       final code = prefs.getString(_languageKey);
       // Só as línguas já traduzidas; uma escolha antiga de outra volta ao português.
       _language = AppLanguage.values.firstWhere(
-        (l) => l.code == code && l.isTranslated,
-        orElse: () => AppLanguage.ptPT,
+        (language) => language.code == code && language.isTranslated,
+        orElse: () => AppLanguage.pt,
       );
+      AppStrings.language = _language;
       _locationEnabled = prefs.getBool(_locationKey) ?? true;
       _microphoneEnabled = prefs.getBool(_microphoneKey) ?? false;
       _remindersEnabled = prefs.getBool(_remindersKey) ?? true;
@@ -58,6 +47,7 @@ class SettingsController extends ChangeNotifier {
 
   void setLanguage(AppLanguage language) {
     _language = language;
+    AppStrings.language = language;
     notifyListeners();
     _save((prefs) => prefs.setString(_languageKey, language.code));
   }

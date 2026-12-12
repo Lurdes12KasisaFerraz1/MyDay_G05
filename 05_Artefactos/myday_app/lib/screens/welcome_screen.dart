@@ -5,6 +5,8 @@ import '../controllers/settings_controller.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
+import '../utils/translations.dart';
+import '../widgets/app_text.dart';
 import '../widgets/gradient_button.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -58,7 +60,7 @@ class WelcomeScreen extends StatelessWidget {
                   const Spacer(),
                   const _Headline(),
                   const SizedBox(height: 16),
-                  const Text(
+                  const AppText(
                     'Regista o que aprendes com fotos, áudio e notas, organiza por projeto '
                     'e partilha com a tua turma.',
                     style: TextStyle(fontSize: 16, height: 1.5, color: Color(0xD1FFFFFF)),
@@ -93,7 +95,7 @@ class WelcomeScreen extends StatelessWidget {
                         shape: const StadiumBorder(),
                         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                       ),
-                      child: const Text('Já tenho conta · Entrar'),
+                      child: const AppText('Já tenho conta · Entrar'),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -101,7 +103,7 @@ class WelcomeScreen extends StatelessWidget {
                     child: TextButton.icon(
                       onPressed: () => _continueAsGuest(context),
                       icon: const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.textSecondary),
-                      label: const Text(
+                      label: const AppText(
                         'Explorar como convidado',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
                       ),
@@ -142,7 +144,7 @@ class _LanguageChip extends StatelessWidget {
             children: [
               const Icon(Icons.language_rounded, size: 18, color: Colors.white),
               const SizedBox(width: 8),
-              Text(code, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+              AppText(code, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
               const SizedBox(width: 4),
               const Icon(Icons.expand_more_rounded, size: 18, color: Colors.white),
             ],
@@ -174,11 +176,11 @@ class _Headline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text.rich(
-      const TextSpan(
+      TextSpan(
         children: [
-          TextSpan(text: 'O teu dia de '),
-          TextSpan(text: 'estudo', style: TextStyle(color: AppColors.gold)),
-          TextSpan(text: ', sempre guardado.'),
+          TextSpan(text: tr('O teu dia de ')),
+          TextSpan(text: tr('estudo'), style: const TextStyle(color: AppColors.gold)),
+          TextSpan(text: tr(', sempre guardado.')),
         ],
       ),
       style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 36, height: 1.12, letterSpacing: -1),
@@ -206,7 +208,7 @@ class _FeatureChip extends StatelessWidget {
         children: [
           Icon(icon, size: 17, color: Colors.white),
           const SizedBox(width: 8),
-          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+          AppText(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
         ],
       ),
     );

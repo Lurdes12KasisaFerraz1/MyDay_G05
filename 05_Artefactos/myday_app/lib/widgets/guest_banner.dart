@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_colors.dart';
+import 'app_text.dart';
 
 /// Faixa "Estás como convidado" com o botão Criar conta (ecrã 04b do mockup).
 class GuestBanner extends StatelessWidget {
@@ -25,12 +26,12 @@ class GuestBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   'Estás como convidado',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
                 ),
                 SizedBox(height: 2),
-                Text('Só vês conteúdo público.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                AppText('Só vês conteúdo público.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -41,7 +42,7 @@ class GuestBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
             ),
-            child: const Text('Criar conta', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            child: const AppText('Criar conta', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           ),
         ],
       ),

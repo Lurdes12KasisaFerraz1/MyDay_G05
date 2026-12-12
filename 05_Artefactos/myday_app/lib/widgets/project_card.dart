@@ -5,6 +5,8 @@ import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 import 'person_avatar.dart';
 import 'tags.dart';
 
@@ -68,15 +70,15 @@ class ProjectCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     project.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.2),
                   ),
                   const SizedBox(height: 3),
-                  Text(
-                    '${entriesCount == 1 ? '1 registo' : '$entriesCount registos'} · $lastActivity',
+                  AppText(
+                    '${tr(entriesCount == 1 ? '1 registo' : '$entriesCount registos')} · ${tr(lastActivity)}',
                     style: textTheme.bodySmall,
                   ),
                 ],
@@ -104,7 +106,7 @@ class StudyGroupCard extends StatelessWidget {
     if (me != null && group.owner.isSamePerson(me)) return 'Criado por ti';
     final members = group.membersCount == 1 ? '1 membro' : '${group.membersCount} membros';
     final shared = group.sharedProjects == 1 ? '1 projeto partilhado' : '${group.sharedProjects} projetos partilhados';
-    return '$members · $shared';
+    return '${tr(members)} · ${tr(shared)}';
   }
 
   @override
@@ -146,9 +148,9 @@ class StudyGroupCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(group.name, style: textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.2)),
+                    AppText(group.name, style: textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.2)),
                     const SizedBox(height: 4),
-                    Text(_subtitle, style: textTheme.bodyMedium?.copyWith(color: AppColors.textMuted)),
+                    AppText(_subtitle, style: textTheme.bodyMedium?.copyWith(color: AppColors.textMuted)),
                   ],
                 ),
               ),
@@ -181,7 +183,7 @@ class _MemberAvatar extends StatelessWidget {
       alignment: Alignment.center,
       child: person != null
           ? PersonAvatar.user(person, radius: 18.5)
-          : Text(
+          : AppText(
               label ?? '',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textSecondary),
             ),

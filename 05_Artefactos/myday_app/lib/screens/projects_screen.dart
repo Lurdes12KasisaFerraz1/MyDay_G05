@@ -6,6 +6,8 @@ import '../controllers/project_controller.dart';
 import '../models/entry_visibility.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
+import '../utils/translations.dart';
+import '../widgets/app_text.dart';
 import '../widgets/choice_tabs.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/project_card.dart';
@@ -49,7 +51,7 @@ class ProjectsScreen extends StatelessWidget {
   String _labelWithCount(EntryVisibility? visibility) {
     final label = _filterLabel(visibility);
     if (visibility == null || visibility != projectController.filter) return label;
-    return '$label · ${projectController.projects.length}';
+    return '${tr(label)} · ${projectController.projects.length}';
   }
 
   @override
@@ -93,7 +95,7 @@ class ProjectsScreen extends StatelessWidget {
             else if (projects.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('Não há projetos com este filtro.', style: TextStyle(color: AppColors.textMuted)),
+                child: AppText('Não há projetos com este filtro.', style: TextStyle(color: AppColors.textMuted)),
               )
             else
               GridView.count(

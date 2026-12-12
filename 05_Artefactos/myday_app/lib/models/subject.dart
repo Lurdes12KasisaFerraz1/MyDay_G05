@@ -1,3 +1,5 @@
+import '../utils/translations.dart';
+
 /// Área de uma disciplina. Define a cor e a imagem usadas na interface.
 enum Subject {
   mathematics('Matemática'),
@@ -7,9 +9,12 @@ enum Subject {
   biology('Biologia'),
   design('Design');
 
-  const Subject(this.label);
+  const Subject(this.portugueseLabel);
 
-  final String label;
+  /// Nome em português; [label] devolve-o na língua da app.
+  final String portugueseLabel;
+
+  String get label => tr(portugueseLabel);
 
   /// Área a partir do nome da disciplina que vem da base de dados.
   static Subject fromDiscipline(String? name) {

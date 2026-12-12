@@ -7,6 +7,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/guest_prompt.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
@@ -64,14 +65,14 @@ class NotificationsScreen extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: hasUnread ? notificationController.markAllAsRead : null,
-                      child: const Text('Marcar todas como lidas'),
+                      child: const AppText('Marcar todas como lidas'),
                     ),
                   ),
                   const SizedBox(height: 4),
                   if (notifications.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 60),
-                      child: Text(
+                      child: AppText(
                         'Não tens notificações.',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 15, color: AppColors.textMuted),
@@ -146,7 +147,7 @@ class _NotificationTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       notification.title,
                       style: TextStyle(
                         fontSize: 14,
@@ -155,7 +156,7 @@ class _NotificationTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    AppText(
                       notification.body,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -168,7 +169,7 @@ class _NotificationTile extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(_when(notification.date), style: const TextStyle(fontSize: 12, color: AppColors.textSubtle)),
+                  AppText(_when(notification.date), style: const TextStyle(fontSize: 12, color: AppColors.textSubtle)),
                   if (!isRead) ...[
                     const SizedBox(height: 8),
                     Container(

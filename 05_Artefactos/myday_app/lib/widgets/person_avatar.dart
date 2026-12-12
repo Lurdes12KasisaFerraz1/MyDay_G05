@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/api_config.dart';
 import '../models/user.dart';
+import 'app_text.dart';
 
 /// Foto de uma pessoa: a foto da API, uma imagem da app ou, sem nenhuma das
 /// duas, as iniciais do nome num círculo.
@@ -60,7 +61,7 @@ class PersonAvatar extends StatelessWidget {
         foregroundImage: image,
         // Se a foto não carregar, ficam as iniciais por baixo.
         onForegroundImageError: image == null ? null : (error, stackTrace) {},
-        child: Text(
+        child: AppText(
           initialsOf(name),
           style: TextStyle(
             fontSize: radius * 0.72,

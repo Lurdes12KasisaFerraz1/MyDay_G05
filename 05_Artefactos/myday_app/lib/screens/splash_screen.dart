@@ -6,6 +6,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -78,7 +79,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 const SizedBox(height: 14),
                 const _FadeInUp(
                   delay: Duration(milliseconds: 1200),
-                  child: Text(
+                  child: AppText(
                     'O teu diário de aprendizagem',
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
                   ),

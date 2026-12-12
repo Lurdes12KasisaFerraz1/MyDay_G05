@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/user.dart';
 import '../utils/app_colors.dart';
+import 'app_text.dart';
 import 'app_text_field.dart';
 import 'gradient_button.dart';
 import 'person_avatar.dart';
@@ -56,7 +57,7 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Novo grupo', style: Theme.of(context).textTheme.titleLarge),
+                AppText('Novo grupo', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 16),
                 AppTextField(
                   label: 'Nome',
@@ -100,12 +101,12 @@ Future<User?> showAddMemberSheet(BuildContext context, List<User> people) {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Text('Adicionar membro', style: Theme.of(sheetContext).textTheme.titleLarge),
+              child: AppText('Adicionar membro', style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
             if (people.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Já estão todas as pessoas no grupo.', style: TextStyle(color: AppColors.textMuted)),
+                child: AppText('Já estão todas as pessoas no grupo.', style: TextStyle(color: AppColors.textMuted)),
               )
             else
               Flexible(
@@ -115,11 +116,11 @@ Future<User?> showAddMemberSheet(BuildContext context, List<User> people) {
                     for (final person in people)
                       ListTile(
                         leading: PersonAvatar.user(person),
-                        title: Text(
+                        title: AppText(
                           person.name,
                           style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
                         ),
-                        subtitle: Text(person.course, style: const TextStyle(color: AppColors.textMuted)),
+                        subtitle: AppText(person.course, style: const TextStyle(color: AppColors.textMuted)),
                         trailing: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.link),
                         onTap: () => Navigator.pop(sheetContext, person),
                       ),

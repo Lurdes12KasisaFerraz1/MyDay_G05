@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/entry.dart';
 import '../models/user.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
 import 'api_config.dart';
 
 /// Cria os PDF do MyDay (um registo ou o diário todo) e abre a folha de
@@ -44,7 +45,7 @@ class PdfExport {
           ..._entryBlock(entry),
           if (entry.comments.isNotEmpty) ...[
             pw.SizedBox(height: 18),
-            pw.Text('Comentários', style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+            pw.Text(tr('Comentários'), style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             for (final comment in entry.comments)
               pw.Padding(
@@ -74,11 +75,11 @@ class PdfExport {
           if (user.course.isNotEmpty) pw.Text(user.course),
           pw.SizedBox(height: 6),
           pw.Text(
-            '${entries.length} registos · exportado a ${DateFormatter.shortDate(DateTime.now())}',
+            tr('{} registos · exportado a {}', [entries.length, DateFormatter.shortDate(DateTime.now())]),
             style: const pw.TextStyle(color: _grey),
           ),
           pw.Divider(color: _grey),
-          if (entries.isEmpty) pw.Text('Ainda não há registos.'),
+          if (entries.isEmpty) pw.Text(tr('Ainda não há registos.')),
           for (final entry in entries) ...[
             ..._entryBlock(entry),
             pw.Divider(color: _grey),
@@ -119,7 +120,7 @@ class PdfExport {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text('MyDay', style: const pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _purple)),
-          pw.Text(title, style: const pw.TextStyle(color: _grey)),
+          pw.Text(tr(title), style: const pw.TextStyle(color: _grey)),
         ],
       ),
     );
@@ -140,11 +141,11 @@ class PdfExport {
       ],
       if (entry.location != null) ...[
         pw.SizedBox(height: 6),
-        pw.Text('Local: ${entry.location}'),
+        pw.Text(tr('Local: {}', [entry.location!])),
       ],
       if (entry.mediaLabel != null) ...[
         pw.SizedBox(height: 4),
-        pw.Text('Anexo: ${entry.mediaLabel}'),
+        pw.Text(tr('Anexo: {}', [tr(entry.mediaLabel!)])),
       ],
       if (entry.tags.isNotEmpty) ...[
         pw.SizedBox(height: 4),

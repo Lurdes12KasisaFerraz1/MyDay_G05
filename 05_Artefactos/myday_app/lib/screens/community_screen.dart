@@ -10,6 +10,8 @@ import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
+import '../widgets/app_text.dart';
 import '../widgets/choice_tabs.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/guest_banner.dart';
@@ -66,7 +68,7 @@ class CommunityScreen extends StatelessWidget {
   Future<void> _follow(BuildContext context, User person) async {
     try {
       await communityController.follow(person);
-      if (context.mounted) showMessage(context, 'Agora segues ${person.firstName}.');
+      if (context.mounted) showMessage(context, tr('Agora segues {}.', [person.firstName]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -154,7 +156,7 @@ class CommunityScreen extends StatelessWidget {
       return const [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
-          child: Text('Cria conta para entrares em grupos de estudo.', style: TextStyle(color: AppColors.textMuted)),
+          child: AppText('Cria conta para entrares em grupos de estudo.', style: TextStyle(color: AppColors.textMuted)),
         ),
       ];
     }
@@ -172,7 +174,7 @@ class CommunityScreen extends StatelessWidget {
     final newGroupButton = OutlinedButton.icon(
       onPressed: onCreateGroup,
       icon: const Icon(Icons.add_rounded, size: 20),
-      label: const Text('Novo grupo'),
+      label: const AppText('Novo grupo'),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.link,
         side: const BorderSide(color: AppColors.surfaceBorder),
@@ -185,7 +187,7 @@ class CommunityScreen extends StatelessWidget {
         newGroupButton,
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
-          child: Text('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
+          child: AppText('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
         ),
       ];
     }
@@ -219,7 +221,7 @@ class CommunityScreen extends StatelessWidget {
       else if (posts.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Text(
+          child: AppText(
             communityController.feed == CommunityFeed.following && !isGuest
                 ? 'Ainda não há publicações de quem segues. Experimenta o separador Descobrir.'
                 : 'Não há publicações para mostrar.',

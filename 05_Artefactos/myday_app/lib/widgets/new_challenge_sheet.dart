@@ -4,6 +4,8 @@ import '../controllers/admin_controller.dart';
 import '../utils/app_exception.dart';
 import '../utils/date_formatter.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 import 'gradient_button.dart';
 
 /// Folha para o administrador lançar um desafio novo (título, descrição e datas).
@@ -71,24 +73,24 @@ class _NewChallengeSheetState extends State<NewChallengeSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Novo desafio', style: Theme.of(context).textTheme.titleLarge),
+          AppText('Novo desafio', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 14),
           TextField(
             controller: _titleController,
             maxLength: 150,
             style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(labelText: 'Título *', hintText: 'Ex.: Janeiro de revisões'),
+            decoration: InputDecoration(labelText: tr('Título *'), hintText: tr('Ex.: Janeiro de revisões')),
           ),
           TextField(
             controller: _descriptionController,
             style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(labelText: 'Descrição', hintText: 'Ex.: Registar uma nota por dia'),
+            decoration: InputDecoration(labelText: tr('Descrição'), hintText: tr('Ex.: Registar uma nota por dia')),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _pickDates,
             icon: const Icon(Icons.date_range_rounded),
-            label: Text(DateFormatter.range(_dates.start, _dates.end)),
+            label: AppText(DateFormatter.range(_dates.start, _dates.end)),
           ),
           const SizedBox(height: 16),
           GradientButton(label: 'Lançar desafio', isLoading: _isSaving, onPressed: _save),

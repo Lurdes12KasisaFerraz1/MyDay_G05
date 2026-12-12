@@ -64,11 +64,29 @@ class _MyDayAppState extends State<MyDayApp> {
   );
   final SettingsController _settingsController = SettingsController();
 
+  /// Língua em que os ecrãs estão desenhados neste momento.
+  AppLanguage _shownLanguage = AppLanguage.pt;
+
   @override
   void initState() {
     super.initState();
     _settingsController.load();
     _authController.addListener(_onAuthChanged);
+    _settingsController.addListener(_onSettingsChanged);
+  }
+
+  /// Quando a língua muda, todos os ecrãs abertos (também os que estão por
+  /// baixo do atual) voltam a ser desenhados, já com os textos traduzidos.
+  void _onSettingsChanged() {
+    if (_settingsController.language == _shownLanguage) return;
+    _shownLanguage = _settingsController.language;
+
+    void redraw(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(redraw);
+    }
+
+    (context as Element).visitChildren(redraw);
   }
 
   /// Os projetos e o diário precisam de saber quem entrou (o dono dos projetos).
@@ -84,6 +102,7 @@ class _MyDayAppState extends State<MyDayApp> {
   @override
   void dispose() {
     _authController.removeListener(_onAuthChanged);
+    _settingsController.removeListener(_onSettingsChanged);
     // Primeiro o das notificações, porque está a ouvir os outros controladores.
     _notificationController.dispose();
     _adminController.dispose();

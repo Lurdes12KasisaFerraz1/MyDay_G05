@@ -5,6 +5,8 @@ import '../models/streak_reward.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 
 /// Partes do ecrã Calendário: sequência de dias, mês e recompensas.
 class StreakHero extends StatelessWidget {
@@ -36,11 +38,11 @@ class StreakHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       currentStreak == 1 ? '1 dia seguido' : '$currentStreak dias seguidos',
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
-                    Text(
+                    AppText(
                       'Melhor sequência: $bestStreak dias',
                       style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF)),
                     ),
@@ -51,13 +53,13 @@ class StreakHero extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (reward == null)
-            const Text(
+            const AppText(
               'Desbloqueaste todas as recompensas. És uma lenda!',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
             )
           else ...[
-            Text(
-              'Faltam ${reward.days - currentStreak} dias para «${reward.title}»',
+            AppText(
+              tr('Faltam {} dias para «{}»', [reward.days - currentStreak, tr(reward.title)]),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
             ),
             const SizedBox(height: 8),
@@ -96,6 +98,7 @@ class MonthCalendar extends StatelessWidget {
   final ValueChanged<DateTime> onDaySelected;
 
   static const List<String> _weekdays = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  static const List<String> _englishWeekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   @override
   Widget build(BuildContext context) {
@@ -111,19 +114,19 @@ class MonthCalendar extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                tooltip: 'Mês anterior',
+                tooltip: tr('Mês anterior'),
                 onPressed: onPrevious,
                 icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
               ),
               Expanded(
-                child: Text(
+                child: AppText(
                   DateFormatter.monthYear(month),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               IconButton(
-                tooltip: 'Mês seguinte',
+                tooltip: tr('Mês seguinte'),
                 onPressed: onNext,
                 icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
               ),
@@ -132,9 +135,9 @@ class MonthCalendar extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              for (final weekday in _weekdays)
+              for (final weekday in AppStrings.isEnglish ? _englishWeekdays : _weekdays)
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     weekday,
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSubtle),
@@ -164,7 +167,7 @@ class MonthCalendar extends StatelessWidget {
             children: [
               Icon(Icons.local_fire_department_rounded, size: 14, color: AppColors.gold),
               SizedBox(width: 4),
-              Text('Dia com registo', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              AppText('Dia com registo', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ],
           ),
         ],
@@ -202,7 +205,7 @@ class DayCell extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Text(
+              AppText(
                 '${day.day}',
                 style: TextStyle(
                   fontSize: 14,
@@ -288,7 +291,7 @@ class RewardBadge extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             reward.title,
             textAlign: TextAlign.center,
             maxLines: 1,
@@ -299,7 +302,7 @@ class RewardBadge extends StatelessWidget {
               color: unlocked ? Colors.white : AppColors.textMuted,
             ),
           ),
-          Text(reward.description, style: const TextStyle(fontSize: 11, color: AppColors.textSubtle)),
+          AppText(reward.description, style: const TextStyle(fontSize: 11, color: AppColors.textSubtle)),
         ],
       ),
     );

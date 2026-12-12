@@ -5,7 +5,9 @@ import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
 import '../utils/messages.dart';
+import '../utils/translations.dart';
 import '../widgets/app_background.dart';
+import '../widgets/app_text.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/gradient_button.dart';
 import '../widgets/round_icon_button.dart';
@@ -32,7 +34,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
   void _save() {
     widget.settingsController.setLanguage(_selected);
-    showMessage(context, 'Língua alterada para ${_selected.portugueseName}.');
+    showMessage(context, tr('Língua alterada para {}.', [tr(_selected.portugueseName)]));
     Navigator.pop(context);
   }
 
@@ -69,7 +71,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     const SizedBox(height: 20),
                     const ScreenTitle('Língua'),
                     const SizedBox(height: 12),
-                    const Text(
+                    const AppText(
                       'Escolhe a língua da app. Os teus registos ficam na língua em que os escreveste.',
                       style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary),
                     ),
@@ -93,7 +95,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
+                    const AppText(
                       'Também podes mudar a língua no ecrã de boas-vindas, no botão com o globo.',
                       style: TextStyle(fontSize: 14, height: 1.4, color: AppColors.textMuted),
                     ),
@@ -147,7 +149,7 @@ class _LanguageOption extends StatelessWidget {
                   CircleAvatar(
                     radius: 19,
                     backgroundColor: isSelected ? AppColors.primary : AppColors.glass,
-                    child: Text(
+                    child: AppText(
                       language.code,
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
@@ -157,12 +159,12 @@ class _LanguageOption extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           language.nativeName,
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
                         ),
-                        Text(
-                          language.isTranslated ? language.portugueseName : '${language.portugueseName} · Em breve',
+                        AppText(
+                          language.isTranslated ? tr(language.portugueseName) : tr('{} · Em breve', [tr(language.portugueseName)]),
                           style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
                         ),
                       ],

@@ -10,6 +10,8 @@ import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
 import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
+import '../widgets/app_text.dart';
 import '../widgets/entry_card.dart';
 import '../widgets/guest_banner.dart';
 import '../widgets/round_icon_button.dart';
@@ -150,12 +152,12 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 DateFormatter.longDate(DateTime.now()),
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textMuted),
               ),
-              Text(
-                'Olá, $firstName',
+              AppText(
+                tr('Olá, {}', [firstName]),
                 style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white),
               ),
             ],
@@ -240,7 +242,7 @@ class _ViewOption extends StatelessWidget {
               children: [
                 Icon(icon, size: 18, color: color),
                 const SizedBox(width: 8),
-                Text(
+                AppText(
                   label,
                   style: TextStyle(fontSize: 15, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500, color: color),
                 ),
@@ -260,7 +262,7 @@ class _EmptyDiary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: AppTheme.card(),
-      child: const Text(
+      child: const AppText(
         'Ainda não tens registos. Carrega no + para guardar o que aprendeste.',
         style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
       ),

@@ -6,6 +6,8 @@ import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_theme.dart';
 import '../utils/date_formatter.dart';
+import '../utils/translations.dart';
+import 'app_text.dart';
 import 'person_avatar.dart';
 import 'round_icon_button.dart';
 
@@ -31,7 +33,7 @@ class AdminHeader extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                   decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(999)),
-                  child: const Text(
+                  child: const AppText(
                     'Admin',
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
                   ),
@@ -41,10 +43,10 @@ class AdminHeader extends StatelessWidget {
                   children: [
                     Image.asset(AppImages.logoIcon, height: 30),
                     const SizedBox(width: 10),
-                    Flexible(child: Text('Administração', style: Theme.of(context).textTheme.headlineMedium)),
+                    Flexible(child: AppText('Administração', style: Theme.of(context).textTheme.headlineMedium)),
                   ],
                 ),
-                Text('$adminName · gestão da app', style: Theme.of(context).textTheme.bodySmall),
+                AppText('$adminName · ${tr('gestão da app')}', style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
@@ -75,8 +77,8 @@ class AdminStatTile extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: AppColors.link),
             const SizedBox(height: 6),
-            Text('$value', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
-            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            AppText('$value', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
+            AppText(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ],
         ),
       ),
@@ -96,7 +98,7 @@ class AdminActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton(
       onPressed: onPressed,
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(fontWeight: FontWeight.w700, color: isDanger ? AppColors.error : AppColors.link),
       ),
@@ -132,11 +134,11 @@ class AdminUserTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: PersonAvatar.user(user),
-      title: Text(
+      title: AppText(
         title ?? user.name,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
       ),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+      subtitle: AppText(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
       trailing: trailing,
     );
   }
@@ -172,17 +174,17 @@ class AdminChallengeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   challenge.title,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
                 ),
                 if (challenge.description.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(challenge.description, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  AppText(challenge.description, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                 ],
                 const SizedBox(height: 6),
-                Text(
-                  '${DateFormatter.range(challenge.start, challenge.end)} · $participants',
+                AppText(
+                  '${DateFormatter.range(challenge.start, challenge.end)} · ${tr(participants)}',
                   style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
@@ -201,7 +203,7 @@ class AdminChallengeCard extends StatelessWidget {
               color: isActive ? AppColors.success : AppColors.glass,
               borderRadius: BorderRadius.circular(999),
             ),
-            child: Text(
+            child: AppText(
               challenge.status.label,
               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
             ),
@@ -219,6 +221,6 @@ class AdminEmptyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, style: const TextStyle(fontSize: 14, color: AppColors.textMuted));
+    return AppText(text, style: const TextStyle(fontSize: 14, color: AppColors.textMuted));
   }
 }

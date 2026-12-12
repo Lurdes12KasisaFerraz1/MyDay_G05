@@ -72,17 +72,28 @@ class ProjectController extends ChangeNotifier {
   /// Capas usadas pelos meus projetos (para sugerir uma diferente num projeto novo).
   List<String> get usedCovers => [for (final project in myProjects) project.coverImage];
 
-  /// Quando dois projetos têm a mesma capa, o segundo passa a mostrar outra
-  /// imagem que ainda não esteja a ser usada.
+  /// Quando dois projetos têm a mesma capa, um deles passa a mostrar outra
+  /// imagem que ainda não esteja a ser usada. O projeto mais recente fica
+  /// sempre com a capa que o utilizador escolheu; o mais antigo é que muda.
   List<Project> _withDifferentCovers(List<Project> projects) {
+    final newestFirst = [...projects];
+    newestFirst.sort((first, second) => (second.id ?? 0).compareTo(first.id ?? 0));
+
     final used = <String>[];
-    final result = <Project>[];
-    for (final project in projects) {
+    final coverOfProject = <Project, String>{};
+    for (final project in newestFirst) {
       var cover = project.coverImage;
       if (used.contains(cover)) {
         cover = AppImages.coverNotIn(project.subject, used);
       }
       used.add(cover);
+      coverOfProject[project] = cover;
+    }
+
+    // A lista volta pela ordem original, só com as capas trocadas.
+    final result = <Project>[];
+    for (final project in projects) {
+      final cover = coverOfProject[project] ?? project.coverImage;
       result.add(cover == project.coverImage ? project : project.withCover(cover));
     }
     return result;

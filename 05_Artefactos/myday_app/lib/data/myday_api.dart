@@ -379,6 +379,15 @@ class MyDayApi {
     return data.map((json) => Comment.fromJson(json as Map<String, dynamic>)).toList();
   }
 
+  /// Apaga um comentário e devolve os que ficam (quem o escreveu, o dono do
+  /// registo ou um administrador).
+  Future<List<Comment>> deleteComment(String entryId, int commentId) async {
+    final data = await _send(
+      () => _client.delete(_uri('/notas/$entryId/comentarios/$commentId'), headers: _headers),
+    ) as List<dynamic>;
+    return data.map((json) => Comment.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
   /// Desafio da semana (pode não haver nenhum).
   /// Muda o estado de um desafio ([status] = 'ativo' ou 'terminado'); só para administradores.
   Future<Challenge> changeChallengeStatus(int id, String status) async {
@@ -480,6 +489,12 @@ class MyDayApi {
   }
 
   /// Envia e devolve todas as mensagens do utilizador, já com a nova.
+  /// Apaga uma mensagem privada que enviei; devolve as conversas atualizadas.
+  Future<List<Message>> deleteMessage(int messageId) async {
+    final data = await _send(() => _client.delete(_uri('/mensagens/$messageId'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => Message.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
   Future<List<Message>> sendMessage(int receiverId, String text) async {
     final body = jsonEncode({'destinatarioId': receiverId, 'texto': text});
     final data = await _send(

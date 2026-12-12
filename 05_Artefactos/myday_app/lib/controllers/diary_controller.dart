@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/location_service.dart';
 import '../data/myday_api.dart';
+import '../models/comment.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
 import '../models/media_file.dart';
@@ -404,6 +405,26 @@ class DiaryController extends ChangeNotifier {
       throw const AppException('O comentário tem no máximo 1000 caracteres.', title: 'Comentário demasiado longo');
     }
     final comments = await _api.addComment(entry.id, content);
+    entry.comments
+      ..clear()
+      ..addAll(comments);
+    entry.commentsCount = comments.length;
+    notifyListeners();
+  }
+
+  /// Pode apagar o comentário quem o escreveu ou quem pode alterar o registo
+  /// (o dono do projeto ou um administrador).
+  bool canDeleteComment(Entry entry, Comment comment) {
+    final me = _projectController.currentUser;
+    if (me == null || me.isGuest || comment.id == null) return false;
+    return (me.id != null && comment.authorId == me.id) || canEdit(entry);
+  }
+
+  /// Apaga o comentário na base de dados e atualiza a lista do registo.
+  Future<void> deleteComment(Entry entry, Comment comment) async {
+    final id = comment.id;
+    if (id == null) return;
+    final comments = await _api.deleteComment(entry.id, id);
     entry.comments
       ..clear()
       ..addAll(comments);

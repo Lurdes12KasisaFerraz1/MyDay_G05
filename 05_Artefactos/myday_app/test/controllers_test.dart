@@ -316,6 +316,65 @@ void main() {
     });
   });
 
+  group('Apagar comentários e mensagens privadas', () {
+    test('quem escreveu apaga o seu comentário; os outros (sem serem donos do registo) não', () async {
+      final server = FakeServer();
+      // O Diogo comenta um registo do Rodrigo.
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (_, diogoDiary) = await _loaded(server, diogo);
+      final entry = (await server.api.fetchEntries()).first;
+      await diogoDiary.addComment(entry, 'Bom resumo!');
+      final comment = entry.comments.single;
+      expect(diogoDiary.canDeleteComment(entry, comment), isTrue);
+
+      await diogoDiary.deleteComment(entry, comment);
+      expect(entry.comments, isEmpty);
+      expect(entry.commentsCount, 0);
+    });
+
+    test('o dono do registo apaga o comentário de outra pessoa', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (_, diogoDiary) = await _loaded(server, diogo);
+      final entry = (await server.api.fetchEntries()).first;
+      await diogoDiary.addComment(entry, 'Comentário do Diogo');
+
+      // O Rodrigo (dono do projeto Cálculo I) noutro telemóvel.
+      final rodrigoApi = server.newApi();
+      final rodrigo = AuthController(rodrigoApi);
+      await rodrigo.login(_email, _password);
+      final rodrigoProjects = ProjectController(rodrigoApi)..setUser(rodrigo.currentUser);
+      final rodrigoDiary = DiaryController(rodrigoApi, LocationService(), rodrigoProjects);
+      await rodrigoProjects.load();
+      await rodrigoDiary.load();
+      final mine = rodrigoDiary.entryById(entry.id)!;
+      await rodrigoDiary.loadComments(mine);
+      final comment = mine.comments.single;
+      expect(rodrigoDiary.canDeleteComment(mine, comment), isTrue);
+
+      await rodrigoDiary.deleteComment(mine, comment);
+      expect(mine.comments, isEmpty);
+    });
+
+    test('apagar uma mensagem privada que enviei; a de outra pessoa não', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final messages = MessageController(server.api, diogo);
+      await messages.load();
+      // A Carla (id 1) já tem conversa com o Diogo.
+      final contact = messages.conversations.firstWhere((c) => c.contact.id == 1).contact;
+
+      await messages.send(contact, 'Vou apagar isto');
+      final sent = messages.messagesWith(contact).last;
+      await messages.deleteMessage(sent);
+      expect(messages.messagesWith(contact).any((m) => m.id == sent.id), isFalse);
+
+      // A mensagem 1 foi a Carla que enviou ao Diogo.
+      final received = messages.messagesWith(contact).firstWhere((m) => m.senderId == 1);
+      await expectLater(messages.deleteMessage(received), throwsA(isA<AppException>()));
+    });
+  });
+
   group('Editar e apagar projetos', () {
     test('o dono edita o nome, a descrição, a visibilidade e tira a disciplina', () async {
       final server = FakeServer();

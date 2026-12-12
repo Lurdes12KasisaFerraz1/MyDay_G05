@@ -664,4 +664,10 @@ const Map<String, String> englishTexts = {
   'A palavra-passe atual está errada.': 'The current password is wrong.',
   'Palavra-passe curta': 'Password too short',
   'Palavra-passe igual': 'Same password',
+  // Apagar comentários e mensagens privadas.
+  'Apagar comentário?': 'Delete comment?',
+  'O comentário deixa de aparecer neste registo.': 'The comment will be removed from this entry.',
+  'Comentário apagado.': 'Comment deleted.',
+  'A mensagem deixa de aparecer para as duas pessoas.': 'The message will be removed for both people.',
+  'Só podes apagar as mensagens que enviaste.': 'You can only delete messages you sent.',
 };

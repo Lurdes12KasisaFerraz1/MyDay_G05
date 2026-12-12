@@ -416,6 +416,26 @@ class FakeServer {
       return http.Response('', 204);
     }
 
+    // Apagar um comentário (DELETE /notas/:id/comentarios/:comentarioId): quem o
+    // escreveu ou o dono do projeto da nota, como na API.
+    if (segments.length == 4 && segments.first == 'notas' && segments[2] == 'comentarios') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final nota = [..._notas, ..._publicacoes].where((n) => n['id'] == int.parse(segments[1])).firstOrNull;
+      if (nota == null) return _json({'erro': 'Nota não encontrada.'}, 404);
+      final comentarios = nota.putIfAbsent('comentarios', () => <Map<String, dynamic>>[]) as List;
+      final comentario = comentarios.where((c) => c['id'] == int.parse(segments[3])).firstOrNull;
+      if (comentario == null) return _json({'erro': 'Comentário não encontrado.'}, 404);
+      final projeto = _projetos.where((p) => p['id'] == nota['projetoId']).firstOrNull;
+      final podeApagar = (comentario['autor'] as Map)['id'] == sessao['id'] ||
+          projeto?['donoId'] == sessao['id'] ||
+          sessao['admin'] == true;
+      if (!podeApagar) {
+        return _json({'erro': 'Só quem escreveu o comentário ou o dono do registo o pode apagar.'}, 403);
+      }
+      comentarios.remove(comentario);
+      return _json(comentarios);
+    }
+
     // Tirar uma foto (DELETE /notas/:id/fotos/:fotoId) ou o vídeo ou áudio
     // (DELETE /notas/:id/ficheiros/:tipo) de uma nota.
     if (segments.length == 4 && segments.first == 'notas' && request.method == 'DELETE') {
@@ -466,7 +486,7 @@ class FakeServer {
       if (segments[2] == 'comentarios') {
         final comentarios = nota.putIfAbsent('comentarios', () => <Map<String, dynamic>>[]) as List;
         comentarios.add({
-          'id': comentarios.length + 1,
+          'id': _proximoFicheiro++,
           'texto': body!['texto'],
           'data': _formatDate(DateTime.now()),
           'autor': _pessoa(me),
@@ -573,9 +593,17 @@ class FakeServer {
       if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
       final me = sessao['id'] as int;
       if (request.method == 'GET') return _json(_mensagensDe(me));
+      if (request.method == 'DELETE') {
+        // Como a API: só quem enviou a mensagem a apaga.
+        final mensagem = _mensagens.where((m) => m['id'] == int.parse(segments[1])).firstOrNull;
+        if (mensagem == null) return _json({'erro': 'Mensagem não encontrada.'}, 404);
+        if (mensagem['de'] != me) return _json({'erro': 'Só podes apagar as mensagens que enviaste.'}, 403);
+        _mensagens.remove(mensagem);
+        return _json(_mensagensDe(me));
+      }
       if (request.method == 'POST') {
         _mensagens.add({
-          'id': _mensagens.length + 1,
+          'id': _mensagens.fold<int>(0, (maior, m) => (m['id'] as int) > maior ? m['id'] as int : maior) + 1,
           'de': me,
           'para': body!['destinatarioId'],
           'texto': body['texto'],

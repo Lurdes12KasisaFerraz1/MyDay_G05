@@ -204,6 +204,16 @@ class MessageController extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
+  /// Apaga uma mensagem privada que enviei (sai para as duas pessoas).
+  Future<void> deleteMessage(Message message) async {
+    final me = _me;
+    if (me == null || message.senderId != me.id) {
+      throw const AppException('Só podes apagar as mensagens que enviaste.', title: 'Sem permissão');
+    }
+    _messages = await _api.deleteMessage(message.id);
+    notifyListeners();
+  }
+
   /// Apaga uma mensagem da conversa do grupo (a API confirma que é minha ou
   /// que sou o dono do grupo).
   Future<void> deleteGroupMessage(int groupId, GroupMessage message) async {

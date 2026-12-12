@@ -69,6 +69,10 @@ class _MyDayAppState extends State<MyDayApp> {
   /// Língua em que os ecrãs estão desenhados neste momento.
   AppLanguage _shownLanguage = AppLanguage.pt;
 
+  /// Conta e foto de perfil da sessão, para saber quando a foto muda.
+  int? _sessionUserId;
+  String? _sessionPhotoUrl;
+
   @override
   void initState() {
     super.initState();
@@ -82,7 +86,11 @@ class _MyDayAppState extends State<MyDayApp> {
   void _onSettingsChanged() {
     if (_settingsController.language == _shownLanguage) return;
     _shownLanguage = _settingsController.language;
+    _redrawAllScreens();
+  }
 
+  /// Volta a desenhar todos os ecrãs abertos, também os que estão por baixo do atual.
+  void _redrawAllScreens() {
     void redraw(Element element) {
       element.markNeedsBuild();
       element.visitChildren(redraw);
@@ -91,14 +99,38 @@ class _MyDayAppState extends State<MyDayApp> {
     (context as Element).visitChildren(redraw);
   }
 
+  /// A foto de perfil mudou: volta a pedir à API tudo o que mostra fotos
+  /// (publicações, grupos e membros, conversas, registos e contas do admin),
+  /// para a foto nova aparecer em toda a app, e desenha os ecrãs outra vez.
+  Future<void> _refreshAfterPhotoChange() async {
+    final groupIds = [for (final group in _projectController.myGroups) group.id];
+    await Future.wait([
+      _communityController.load(),
+      _projectController.load(),
+      _diaryController.load(),
+      _messageController.refresh(),
+      _messageController.refreshGroups(groupIds),
+      if (_authController.isAdmin) _adminController.load(),
+    ]);
+    if (mounted) _redrawAllScreens();
+  }
+
   /// Os projetos e o diário precisam de saber quem entrou (o dono dos projetos).
   void _onAuthChanged() {
-    _projectController.setUser(_authController.currentUser);
+    final user = _authController.currentUser;
+    _projectController.setUser(user);
     if (!_authController.isLoggedIn) {
       _adminController.clear();
       _communityController.reset();
       _messageController.clear();
     }
+
+    // A mesma pessoa continua com a sessão, mas a foto é outra.
+    if (user != null && user.id != null && user.id == _sessionUserId && user.photoUrl != _sessionPhotoUrl) {
+      _refreshAfterPhotoChange();
+    }
+    _sessionUserId = user?.id;
+    _sessionPhotoUrl = user?.photoUrl;
   }
 
   @override

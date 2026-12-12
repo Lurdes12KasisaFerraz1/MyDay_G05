@@ -1,0 +1,75 @@
+﻿pergunta;tema;resposta;contagem;percentagem
+1;Nível de ensino atual;Ensino Secundário;3;17,6
+1;Nível de ensino atual;Licenciatura;13;76,5
+1;Nível de ensino atual;Mestrado;0;0,0
+1;Nível de ensino atual;Segundo ano da universidade;1;5,9
+2;Área de estudo/curso;Ciências Sociais;1;5,9
+2;Área de estudo/curso;Construção civil;1;5,9
+2;Área de estudo/curso;Direito;1;5,9
+2;Área de estudo/curso;Economia;1;5,9
+2;Área de estudo/curso;Engenharia Elétrica;1;5,9
+2;Área de estudo/curso;Engenharia Informática;6;35,3
+2;Área de estudo/curso;Engenharia Informática e Telecomunicações;1;5,9
+2;Área de estudo/curso;Engenharia Informática e Informática de Gestão;1;5,9
+2;Área de estudo/curso;Informática;1;5,9
+2;Área de estudo/curso;Informática de Gestão;1;5,9
+2;Área de estudo/curso;Química;1;5,9
+2;Área de estudo/curso;Técnico de comunicação;1;5,9
+3;Frequência de trabalhos práticos, projetos ou laboratório/campo;Diariamente;1;5,9
+3;Frequência de trabalhos práticos, projetos ou laboratório/campo;Várias vezes por semana;8;47,1
+3;Frequência de trabalhos práticos, projetos ou laboratório/campo;Poucas vezes por mês;7;41,2
+3;Frequência de trabalhos práticos, projetos ou laboratório/campo;Raramente;1;5,9
+4;Onde guarda notas, fotos, ideias ou rascunhos;Blocos de notas do telemóvel;1;5,9
+4;Onde guarda notas, fotos, ideias ou rascunhos;Galeria de fotos do telemóvel;6;35,3
+4;Onde guarda notas, fotos, ideias ou rascunhos;Mensagens enviadas para mim próprio(a);1;5,9
+4;Onde guarda notas, fotos, ideias ou rascunhos;Caderno / papel;3;17,6
+4;Onde guarda notas, fotos, ideias ou rascunhos;Aplicações de gestão de tarefas/projetos (Notion, Trello, etc.);3;17,6
+4;Onde guarda notas, fotos, ideias ou rascunhos;Na app de escrever do tablet;1;5,9
+4;Onde guarda notas, fotos, ideias ou rascunhos;Word;1;5,9
+4;Onde guarda notas, fotos, ideias ou rascunhos;"Caderno e notas; as fotos ficam na galeria";1;5,9
+5;Dificuldade em encontrar registos antigos dispersos;Sempre;3;17,6
+5;Dificuldade em encontrar registos antigos dispersos;Frequentemente;4;23,5
+5;Dificuldade em encontrar registos antigos dispersos;Às vezes;7;41,2
+5;Dificuldade em encontrar registos antigos dispersos;Raramente;3;17,6
+6;Já perdeu notas ou fotos por não estarem organizadas num só local;Sim;12;70,6
+6;Já perdeu notas ou fotos por não estarem organizadas num só local;Não;5;29,4
+8;Importância de agrupar registos em projetos;Essencial;8;47,1
+8;Importância de agrupar registos em projetos;Muito importante;9;52,9
+8;Importância de agrupar registos em projetos;Pouco importante;0;0,0
+8;Importância de agrupar registos em projetos;Irrelevante;0;0,0
+9;Preferência de privacidade;Manter tudo privado por defeito;4;23,5
+9;Preferência de privacidade;Partilhar apenas com amigos próximos/colegas do projeto;11;64,7
+9;Preferência de privacidade;Tornar público para toda a comunidade de estudantes;2;11,8
+10;Interesse em acompanhar o trabalho de outros estudantes;Sim;14;82,4
+10;Interesse em acompanhar o trabalho de outros estudantes;Não;1;5,9
+10;Interesse em acompanhar o trabalho de outros estudantes;Talvez;2;11,8
+11;Funcionalidade indispensável;Exportar projetos/registos para PDF;7;41,2
+11;Funcionalidade indispensável;Lembretes de estudo e streaks;2;11,8
+11;Funcionalidade indispensável;Partilha rápida de perfil/projeto por QR Code;1;5,9
+11;Funcionalidade indispensável;Grupos de estudo e mensagens diretas;4;23,5
+11;Funcionalidade indispensável;Pesquisa de conteúdos de apoio/matérias;3;17,6
+7;Utilidade do formato: Texto explicativo;1 - Nada útil;0;0,0
+7;Utilidade do formato: Texto explicativo;2 - Pouco útil;0;0,0
+7;Utilidade do formato: Texto explicativo;3 - Neutro;3;17,6
+7;Utilidade do formato: Texto explicativo;4 - Útil;8;47,1
+7;Utilidade do formato: Texto explicativo;5 - Extremamente útil;6;35,3
+7;Utilidade do formato: Fotografias;1 - Nada útil;0;0,0
+7;Utilidade do formato: Fotografias;2 - Pouco útil;1;5,9
+7;Utilidade do formato: Fotografias;3 - Neutro;2;11,8
+7;Utilidade do formato: Fotografias;4 - Útil;7;41,2
+7;Utilidade do formato: Fotografias;5 - Extremamente útil;7;41,2
+7;Utilidade do formato: Gravações de áudio;1 - Nada útil;0;0,0
+7;Utilidade do formato: Gravações de áudio;2 - Pouco útil;4;23,5
+7;Utilidade do formato: Gravações de áudio;3 - Neutro;6;35,3
+7;Utilidade do formato: Gravações de áudio;4 - Útil;4;23,5
+7;Utilidade do formato: Gravações de áudio;5 - Extremamente útil;3;17,6
+7;Utilidade do formato: Vídeos curtos;1 - Nada útil;0;0,0
+7;Utilidade do formato: Vídeos curtos;2 - Pouco útil;3;17,6
+7;Utilidade do formato: Vídeos curtos;3 - Neutro;5;29,4
+7;Utilidade do formato: Vídeos curtos;4 - Útil;6;35,3
+7;Utilidade do formato: Vídeos curtos;5 - Extremamente útil;3;17,6
+7;Utilidade do formato: Localização geográfica (mapa);1 - Nada útil;3;17,6
+7;Utilidade do formato: Localização geográfica (mapa);2 - Pouco útil;5;29,4
+7;Utilidade do formato: Localização geográfica (mapa);3 - Neutro;4;23,5
+7;Utilidade do formato: Localização geográfica (mapa);4 - Útil;3;17,6
+7;Utilidade do formato: Localização geográfica (mapa);5 - Extremamente útil;2;11,8

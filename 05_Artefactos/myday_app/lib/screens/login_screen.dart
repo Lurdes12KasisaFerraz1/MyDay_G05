@@ -32,7 +32,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
-  bool _keepSession = true;
+  /// Desmarcada por defeito: só com ela marcada a sessão fica guardada no
+  /// telemóvel e a app entra sozinha da próxima vez.
+  bool _keepSession = false;
   bool _isLoading = false;
 
   @override
@@ -54,7 +56,11 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       // A palavra-passe é confirmada pela API na base de dados. O
       // administrador vai para o painel dele; os estudantes para o Diário.
-      final user = await widget.authController.login(_emailController.text, _passwordController.text);
+      final user = await widget.authController.login(
+        _emailController.text,
+        _passwordController.text,
+        keepSession: _keepSession,
+      );
       if (!mounted) return;
       Navigator.pushNamedAndRemoveUntil(context, user.isAdmin ? AppRoutes.admin : AppRoutes.home, (_) => false);
     } on AppException catch (error) {

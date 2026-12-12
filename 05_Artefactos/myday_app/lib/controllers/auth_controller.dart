@@ -11,8 +11,9 @@ import '../utils/app_images.dart';
 /// Sessão do utilizador: entrar, criar conta, convidado, sair e recuperar a
 /// palavra-passe. Tudo é confirmado pela API na base de dados.
 ///
-/// O token da sessão fica guardado no telemóvel (shared_preferences): ao abrir
-/// a app outra vez, [restoreSession] entra sem pedir a palavra-passe.
+/// Com "Manter sessão iniciada", o token da sessão fica guardado no telemóvel
+/// (shared_preferences): ao abrir a app outra vez, [restoreSession] entra sem
+/// pedir a palavra-passe.
 class AuthController extends ChangeNotifier {
   AuthController(this._api) {
     _api.onSessionExpired = _onSessionExpired;
@@ -71,14 +72,16 @@ class AuthController extends ChangeNotifier {
 
   /// A API confirma o email e a palavra-passe na base de dados (e conta as
   /// tentativas falhadas). Se estiverem certos, a sessão começa logo.
-  Future<User> login(String email, String password) async {
+  /// Com [keepSession] (caixa "Manter sessão iniciada") o token fica guardado
+  /// no telemóvel; sem ela, a sessão acaba quando a app fecha.
+  Future<User> login(String email, String password, {bool keepSession = false}) async {
     final AuthSession session;
     try {
       session = await _api.login(email, password);
     } on AppException catch (error) {
       throw AppException(error.message, title: 'Não foi possível entrar');
     }
-    _startSession(session);
+    _startSession(session, keepSession: keepSession);
     return session.user;
   }
 
@@ -175,11 +178,16 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _startSession(AuthSession session) {
+  void _startSession(AuthSession session, {bool keepSession = false}) {
     _api.token = session.token;
     _currentUser = session.user;
     _sessionExpired = false;
-    _saveToken(session.token);
+    if (keepSession) {
+      _saveToken(session.token);
+    } else {
+      // Pode haver um token antigo guardado: deixa de valer.
+      _forgetToken();
+    }
     notifyListeners();
   }
 

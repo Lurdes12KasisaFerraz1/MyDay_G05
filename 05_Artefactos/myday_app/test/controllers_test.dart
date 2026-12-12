@@ -45,9 +45,10 @@ Future<AuthController> _loggedIn(
   FakeServer server, {
   String email = _email,
   String password = _password,
+  bool keepSession = false,
 }) async {
   final auth = _newAuth(server);
-  await auth.login(email, password);
+  await auth.login(email, password, keepSession: keepSession);
   return auth;
 }
 
@@ -132,9 +133,9 @@ void main() {
     // Cada teste começa com o armazenamento vazio.
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('ao entrar guarda o token; ao abrir a app outra vez entra sem palavra-passe', () async {
+    test('com "Manter sessão iniciada" guarda o token; ao abrir a app outra vez entra sem palavra-passe', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server);
+      final auth = await _loggedIn(server, keepSession: true);
       await auth.storageDone;
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(AuthController.tokenKey), 'token-3');
@@ -148,6 +149,16 @@ void main() {
       expect(reopened.currentUser?.firstName, 'Rodrigo');
     });
 
+    test('sem "Manter sessão iniciada" (por defeito) o token não fica guardado', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+      await auth.storageDone;
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AuthController.tokenKey), isNull);
+      expect(await AuthController(server.newApi()).restoreSession(), isFalse);
+    });
+
     test('sem token guardado não entra', () async {
       final auth = _newAuth(FakeServer());
 
@@ -157,7 +168,7 @@ void main() {
 
     test('terminar sessão apaga o token guardado', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server);
+      final auth = await _loggedIn(server, keepSession: true);
 
       auth.logout();
       await auth.storageDone;
@@ -197,7 +208,7 @@ void main() {
 
     test('quando a API responde 401 a sessão termina e a app sabe que expirou', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server);
+      final auth = await _loggedIn(server, keepSession: true);
 
       // O token deixa de valer (por exemplo, passaram as 8 horas).
       server.api.token = 'token-999';

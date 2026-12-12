@@ -240,6 +240,23 @@ class FakeServer {
       u['tentativas'] = 0;
       return _json({'token': 'token-${u['id']}', 'utilizador': _publico(u)});
     }
+    if (path == '/auth/eu' && request.method == 'PUT') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final nome = (body!['nome'] as String? ?? sessao['nome'] as String).trim();
+      if (nome.isEmpty) return _json({'erro': 'O nome é obrigatório.'}, 400);
+      String? textoOuNulo(Object? valor) => (valor as String?)?.trim().isEmpty ?? true ? null : (valor as String).trim();
+      sessao
+        ..['nome'] = nome
+        ..['curso'] = body.containsKey('curso') ? textoOuNulo(body['curso']) : sessao['curso']
+        ..['instituicao'] = body.containsKey('instituicao') ? textoOuNulo(body['instituicao']) : sessao['instituicao'];
+      return _json(_publico(sessao));
+    }
+    if (path == '/auth/eu/password') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      if (body!['atual'] != sessao['password']) return _json({'erro': 'A palavra-passe atual está errada.'}, 400);
+      sessao['password'] = body['nova'];
+      return http.Response('', 204);
+    }
     if (path == '/auth/eu' && request.method == 'GET') {
       if (sessao == null) return _json({'erro': 'A sessão terminou. Entra outra vez.'}, 401);
       return _json(_publico(sessao));

@@ -133,6 +133,51 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Muda o nome, o curso e a instituição. O email não muda (é o que se usa
+  /// para entrar). Os contadores e a foto ficam como estavam.
+  Future<User> updateProfile({required String name, required String course, required String institution}) async {
+    final user = _currentUser;
+    if (user == null || user.isGuest) {
+      throw const AppException('Precisas de uma conta para editar o perfil.', title: 'Sem conta');
+    }
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw const AppException('Escreve o teu nome.', title: 'Falta o nome');
+    }
+    try {
+      final updated = await _api.updateProfile(
+        name: cleanName,
+        course: course.trim(),
+        institution: institution.trim(),
+      );
+      updated
+        ..entriesCount = user.entriesCount
+        ..followers = user.followers
+        ..following = user.following
+        ..photoUrl = user.photoUrl;
+      _currentUser = updated;
+      notifyListeners();
+      return updated;
+    } on AppException catch (error) {
+      throw AppException(error.message, title: 'Não foi possível guardar');
+    }
+  }
+
+  /// Muda a palavra-passe com a sessão iniciada. A API confirma a atual.
+  Future<void> changePassword({required String current, required String newPassword}) async {
+    if (newPassword.length < 8) {
+      throw const AppException('A nova palavra-passe tem de ter pelo menos 8 caracteres.', title: 'Palavra-passe curta');
+    }
+    if (newPassword == current) {
+      throw const AppException('A nova palavra-passe tem de ser diferente da atual.', title: 'Palavra-passe igual');
+    }
+    try {
+      await _api.changePassword(current: current, newPassword: newPassword);
+    } on AppException catch (error) {
+      throw AppException(error.message, title: 'Não foi possível mudar');
+    }
+  }
+
   /// Muda a foto de perfil (tirada com a câmara ou escolhida da galeria).
   Future<void> changePhoto(PhotoChoice photo) async {
     final user = _currentUser;

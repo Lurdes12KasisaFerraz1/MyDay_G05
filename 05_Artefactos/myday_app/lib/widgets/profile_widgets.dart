@@ -140,12 +140,16 @@ class SettingsCard extends StatelessWidget {
     required this.onLanguage,
     required this.onExport,
     required this.onDeleteAccount,
+    this.onChangePassword,
   });
 
   final SettingsController settings;
   final VoidCallback onLanguage;
   final VoidCallback onExport;
   final VoidCallback onDeleteAccount;
+
+  /// Mudar a palavra-passe (só aparece se for dado).
+  final VoidCallback? onChangePassword;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +203,17 @@ class SettingsCard extends StatelessWidget {
             trailing: const Icon(Icons.download_rounded, color: AppColors.textMuted),
             onTap: onExport,
           ),
+          if (onChangePassword != null) ...[
+            const Divider(height: 1, color: AppColors.surfaceBorder),
+            ListTile(
+              title: const AppText(
+                'Mudar palavra-passe',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+              ),
+              trailing: const Icon(Icons.lock_reset_rounded, color: AppColors.textMuted),
+              onTap: onChangePassword,
+            ),
+          ],
           const Divider(height: 1, color: AppColors.surfaceBorder),
           ListTile(
             title: const AppText(

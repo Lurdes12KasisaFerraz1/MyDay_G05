@@ -8,6 +8,8 @@ class User {
     this.password = '',
     this.phone = '',
     required this.course,
+    this.courseName,
+    this.institution,
     this.avatarPath,
     this.photoUrl,
     this.entriesCount = 0,
@@ -28,6 +30,8 @@ class User {
       name: json['nome'] as String? ?? 'Utilizador',
       email: json['email'] as String? ?? '',
       course: course.isEmpty ? 'Sem curso indicado' : course,
+      courseName: json['curso'] as String?,
+      institution: json['instituicao'] as String?,
       photoUrl: json['foto'] as String?,
       role: json['admin'] == true ? UserRole.admin : UserRole.student,
       createdAt: DateTime.tryParse(json['dataCriacao'] as String? ?? ''),
@@ -46,6 +50,11 @@ class User {
   String password;
   final String phone;
   final String course;
+
+  /// Curso (uti_curso) e instituição (uti_instituicao) em separado, para o
+  /// formulário de editar o perfil. [course] junta os dois para mostrar.
+  final String? courseName;
+  final String? institution;
   /// Imagem da app (só o convidado usa o logótipo).
   final String? avatarPath;
 

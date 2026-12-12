@@ -250,6 +250,72 @@ void main() {
     });
   });
 
+  group('Editar o perfil e mudar a palavra-passe', () {
+    test('muda o nome, o curso e a instituição; o email e os contadores ficam', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+      auth.currentUser!.followers = 7;
+
+      final updated = await auth.updateProfile(name: 'Rodrigo R.', course: 'Design', institution: 'IADE');
+
+      expect(updated.name, 'Rodrigo R.');
+      expect(updated.course, 'Design · IADE');
+      expect(updated.courseName, 'Design');
+      expect(updated.institution, 'IADE');
+      expect(updated.email, 'rodrigo@iade.pt');
+      expect(updated.followers, 7);
+      expect(auth.currentUser, same(updated));
+    });
+
+    test('curso vazio fica sem curso', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      final updated = await auth.updateProfile(name: 'Rodrigo Rodrigues', course: '', institution: '');
+      expect(updated.course, 'Sem curso indicado');
+    });
+
+    test('o nome é obrigatório', () async {
+      final auth = await _loggedIn(FakeServer());
+
+      await expectLater(
+        auth.updateProfile(name: '  ', course: '', institution: ''),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Falta o nome')),
+      );
+    });
+
+    test('muda a palavra-passe e depois entra com a nova', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      await auth.changePassword(current: _password, newPassword: 'nova2026x');
+      auth.logout();
+
+      await expectLater(auth.login(_email, _password), throwsA(isA<AppException>()));
+      final user = await auth.login(_email, 'nova2026x');
+      expect(user.id, 3);
+    });
+
+    test('a palavra-passe atual errada não termina a sessão', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      await expectLater(
+        auth.changePassword(current: 'errada123', newPassword: 'nova2026x'),
+        throwsA(isA<AppException>().having((e) => e.message, 'message', 'A palavra-passe atual está errada.')),
+      );
+      expect(auth.currentUser, isNotNull);
+      expect(auth.takeSessionExpired(), isFalse);
+    });
+
+    test('a nova palavra-passe tem de ter 8 caracteres e ser diferente da atual', () async {
+      final auth = await _loggedIn(FakeServer());
+
+      await expectLater(auth.changePassword(current: _password, newPassword: '123'), throwsA(isA<AppException>()));
+      await expectLater(auth.changePassword(current: _password, newPassword: _password), throwsA(isA<AppException>()));
+    });
+  });
+
   group('Editar e apagar projetos', () {
     test('o dono edita o nome, a descrição, a visibilidade e tira a disciplina', () async {
       final server = FakeServer();

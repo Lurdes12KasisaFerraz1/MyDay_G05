@@ -110,6 +110,19 @@ class MyDayApi {
     return User.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Muda o nome, o curso e a instituição de quem tem a sessão (PUT /auth/eu).
+  Future<User> updateProfile({required String name, required String course, required String institution}) async {
+    final body = jsonEncode({'nome': name, 'curso': course, 'instituicao': institution});
+    final data = await _send(() => _client.put(_uri('/auth/eu'), headers: _jsonHeaders, body: body));
+    return User.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Muda a palavra-passe com a sessão iniciada (PUT /auth/eu/password).
+  Future<void> changePassword({required String current, required String newPassword}) async {
+    final body = jsonEncode({'atual': current, 'nova': newPassword});
+    await _send(() => _client.put(_uri('/auth/eu/password'), headers: _jsonHeaders, body: body));
+  }
+
   /// Tira a foto de perfil (a app volta a mostrar as iniciais).
   Future<User> removeProfilePhoto() async {
     final data = await _send(() => _client.delete(_uri('/auth/eu/foto'), headers: _headers));

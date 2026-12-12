@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../controllers/message_controller.dart';
+import '../models/message.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -64,6 +65,22 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  /// Toque longo numa mensagem minha: apaga-a (sai para as duas pessoas).
+  Future<void> _deleteMessage(Message message) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Apagar mensagem?',
+      message: 'A mensagem deixa de aparecer para as duas pessoas.',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await widget.messageController.deleteMessage(message);
+      if (mounted) showMessage(context, 'Mensagem apagada.');
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final contact = widget.contact;
@@ -103,12 +120,16 @@ class _ChatScreenState extends State<ChatScreen> {
                       return Column(
                         children: [
                           if (startsNewDay) DayDivider(date: message.sentAt),
-                          MessageBubble(
-                            text: message.text,
-                            sentAt: message.sentAt,
-                            isMine: isMine,
-                            // Só a última mensagem enviada mostra se já foi lida.
-                            status: isMine && index == 0 ? (message.isRead ? 'Lida' : 'Enviada') : null,
+                          GestureDetector(
+                            // As minhas mensagens apagam-se com um toque longo.
+                            onLongPress: isMine ? () => _deleteMessage(message) : null,
+                            child: MessageBubble(
+                              text: message.text,
+                              sentAt: message.sentAt,
+                              isMine: isMine,
+                              // Só a última mensagem enviada mostra se já foi lida.
+                              status: isMine && index == 0 ? (message.isRead ? 'Lida' : 'Enviada') : null,
+                            ),
                           ),
                         ],
                       );

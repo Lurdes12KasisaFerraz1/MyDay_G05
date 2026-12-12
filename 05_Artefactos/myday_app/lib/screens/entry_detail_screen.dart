@@ -5,6 +5,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
 import '../data/api_config.dart';
 import '../data/pdf_export.dart';
+import '../models/comment.dart';
 import '../models/entry.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -107,6 +108,21 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   void dispose() {
     _commentController.dispose();
     super.dispose();
+  }
+
+  Future<void> _deleteComment(Comment comment) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Apagar comentário?',
+      message: 'O comentário deixa de aparecer neste registo.',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await widget.diaryController.deleteComment(_entry, comment);
+      if (mounted) showMessage(context, 'Comentário apagado.');
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+    }
   }
 
   Future<void> _sendComment() async {
@@ -236,7 +252,13 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                             )
                           else if (entry.comments.isEmpty)
                             const AppText('Ainda não há comentários.', style: TextStyle(color: AppColors.textMuted)),
-                          for (final comment in entry.comments) CommentTile(comment: comment),
+                          for (final comment in entry.comments)
+                            CommentTile(
+                              comment: comment,
+                              onDelete: widget.diaryController.canDeleteComment(entry, comment)
+                                  ? () => _deleteComment(comment)
+                                  : null,
+                            ),
                         ],
                       ),
                     ),

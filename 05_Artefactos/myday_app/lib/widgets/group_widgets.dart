@@ -10,17 +10,25 @@ import 'person_avatar.dart';
 // Folhas dos grupos: criar um grupo e escolher quem juntar.
 
 /// Pede o nome e a descrição do grupo novo (ou null se a pessoa cancelar).
-Future<({String name, String description})?> showNewGroupSheet(BuildContext context) {
+/// Com [name] e [description] serve para editar um grupo que já existe.
+Future<({String name, String description})?> showNewGroupSheet(
+  BuildContext context, {
+  String? name,
+  String? description,
+}) {
   return showModalBottomSheet<({String name, String description})>(
     context: context,
     backgroundColor: AppColors.surface,
     isScrollControlled: true,
-    builder: (_) => const _NewGroupSheet(),
+    builder: (_) => _NewGroupSheet(initialName: name, initialDescription: description),
   );
 }
 
 class _NewGroupSheet extends StatefulWidget {
-  const _NewGroupSheet();
+  const _NewGroupSheet({this.initialName, this.initialDescription});
+
+  final String? initialName;
+  final String? initialDescription;
 
   @override
   State<_NewGroupSheet> createState() => _NewGroupSheetState();
@@ -28,8 +36,10 @@ class _NewGroupSheet extends StatefulWidget {
 
 class _NewGroupSheetState extends State<_NewGroupSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
+  late final _nameController = TextEditingController(text: widget.initialName);
+  late final _descriptionController = TextEditingController(text: widget.initialDescription);
+
+  bool get _isEditing => widget.initialName != null;
 
   @override
   void dispose() {
@@ -57,7 +67,7 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppText('Novo grupo', style: Theme.of(context).textTheme.titleLarge),
+                AppText(_isEditing ? 'Editar grupo' : 'Novo grupo', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 16),
                 AppTextField(
                   label: 'Nome',
@@ -77,7 +87,7 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
                   maxLength: 500,
                 ),
                 const SizedBox(height: 20),
-                GradientButton(label: 'Criar grupo', onPressed: _create),
+                GradientButton(label: _isEditing ? 'Guardar alterações' : 'Criar grupo', onPressed: _create),
               ],
             ),
           ),

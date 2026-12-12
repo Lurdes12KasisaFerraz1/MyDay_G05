@@ -4,6 +4,7 @@ import '../controllers/project_controller.dart';
 import '../models/discipline.dart';
 import '../models/entry_visibility.dart';
 import '../models/photo_choice.dart';
+import '../models/project.dart';
 import '../models/subject.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -19,10 +20,13 @@ import '../widgets/photo_picker.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 
+/// Novo projeto. Com [projectToEdit] o mesmo ecrã serve para editar um
+/// projeto que já existe (nome, descrição, disciplina, visibilidade e capa).
 class NewProjectScreen extends StatefulWidget {
-  const NewProjectScreen({super.key, required this.projectController});
+  const NewProjectScreen({super.key, required this.projectController, this.projectToEdit});
 
   final ProjectController projectController;
+  final Project? projectToEdit;
 
   @override
   State<NewProjectScreen> createState() => _NewProjectScreenState();
@@ -33,13 +37,25 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   static const int _nameMaxLength = 40;
 
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
+  late final _nameController = TextEditingController(text: widget.projectToEdit?.name);
+  late final _descriptionController = TextEditingController(text: widget.projectToEdit?.description);
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   /// Disciplina do projeto (prj_dis_id). Pode ficar sem disciplina.
-  late Discipline? _discipline =
-      widget.projectController.disciplines.isEmpty ? null : widget.projectController.disciplines.first;
-  EntryVisibility _visibility = EntryVisibility.private;
+  late Discipline? _discipline = _initialDiscipline();
+  late EntryVisibility _visibility = widget.projectToEdit?.visibility ?? EntryVisibility.private;
+
+  bool get _isEditing => widget.projectToEdit != null;
+
+  /// Ao editar, a disciplina atual do projeto; num projeto novo, a primeira.
+  Discipline? _initialDiscipline() {
+    final disciplines = widget.projectController.disciplines;
+    final project = widget.projectToEdit;
+    if (project == null) return disciplines.isEmpty ? null : disciplines.first;
+    for (final discipline in disciplines) {
+      if (discipline.id == project.disciplineId || discipline.name == project.disciplineName) return discipline;
+    }
+    return null;
+  }
   bool _isSaving = false;
 
   /// Capa escolhida: uma imagem da app ou uma foto do telemóvel. Sem escolha,
@@ -50,6 +66,8 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   ImageProvider get _coverPreview {
     final bytes = _coverChoice?.bytes;
     if (bytes != null) return MemoryImage(bytes);
+    final editing = widget.projectToEdit;
+    if (editing != null && _coverChoice == null) return AppImages.provider(editing.coverImage);
     final suggested = AppImages.coverNotIn(Subject.fromDiscipline(_discipline?.name), widget.projectController.usedCovers);
     return AssetImage(_coverChoice?.assetPath ?? suggested);
   }
@@ -73,6 +91,8 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       return;
     }
 
+    if (_isEditing) return _saveChanges();
+
     setState(() => _isSaving = true);
     try {
       var project = await widget.projectController.createProject(
@@ -90,6 +110,31 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       if (!mounted) return;
       showMessage(context, 'Projeto criado. Já podes adicionar registos.');
       Navigator.pushReplacementNamed(context, AppRoutes.projectDetail, arguments: project);
+    } on AppException catch (error) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      await showErrorAlert(context, error);
+    }
+  }
+
+  /// Guarda as alterações de um projeto que já existe e volta ao detalhe.
+  Future<void> _saveChanges() async {
+    setState(() => _isSaving = true);
+    try {
+      var project = await widget.projectController.updateProject(
+        widget.projectToEdit!,
+        name: _nameController.text,
+        description: _descriptionController.text,
+        visibility: _visibility,
+        discipline: _discipline,
+      );
+      final cover = _coverChoice;
+      if (cover != null) {
+        project = await widget.projectController.changeCover(project, cover);
+      }
+      if (!mounted) return;
+      showMessage(context, 'Projeto atualizado.');
+      Navigator.pop(context, project);
     } on AppException catch (error) {
       if (!mounted) return;
       setState(() => _isSaving = false);
@@ -116,7 +161,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(child: ScreenTitle('Novo projeto')),
+                    Expanded(child: ScreenTitle(_isEditing ? 'Editar projeto' : 'Novo projeto')),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -178,7 +223,12 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   ),
                 ),
                 const SizedBox(height: 26),
-                GradientButton(label: 'Criar projeto', showArrow: true, isLoading: _isSaving, onPressed: _create),
+                GradientButton(
+                  label: _isEditing ? 'Guardar alterações' : 'Criar projeto',
+                  showArrow: !_isEditing,
+                  isLoading: _isSaving,
+                  onPressed: _create,
+                ),
               ],
             ),
           ),

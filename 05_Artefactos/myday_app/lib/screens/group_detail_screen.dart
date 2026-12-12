@@ -119,6 +119,38 @@ class GroupDetailScreen extends StatelessWidget {
     }
   }
 
+  /// O dono muda o nome e a descrição do grupo.
+  Future<void> _edit(BuildContext context) async {
+    final group = _group;
+    final result = await showNewGroupSheet(context, name: group.name, description: group.description);
+    if (result == null || !context.mounted) return;
+    try {
+      await projectController.updateGroup(group, name: result.name, description: result.description);
+      if (context.mounted) showMessage(context, 'Grupo atualizado.');
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
+  /// O dono apaga o grupo, depois de confirmar.
+  Future<void> _delete(BuildContext context) async {
+    final group = _group;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Apagar grupo?',
+      message: tr('«{}», a conversa e o lembrete deixam de existir para todos os membros. Não é possível desfazer.', [group.name]),
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await projectController.deleteGroup(group);
+      if (!context.mounted) return;
+      showMessage(context, 'Grupo apagado.');
+      Navigator.pop(context);
+    } on AppException catch (error) {
+      if (context.mounted) await showErrorAlert(context, error);
+    }
+  }
+
   Future<void> _toggleReminder(BuildContext context) async {
     try {
       await projectController.toggleReminder(_group);
@@ -150,13 +182,25 @@ class GroupDetailScreen extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: RoundIconButton(
-                      icon: Icons.chevron_left_rounded,
-                      tooltip: 'Voltar',
-                      onPressed: () => Navigator.pop(context),
-                    ),
+                  Row(
+                    children: [
+                      RoundIconButton(
+                        icon: Icons.chevron_left_rounded,
+                        tooltip: 'Voltar',
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      const Spacer(),
+                      // Só o dono edita e apaga o grupo.
+                      if (isOwner) ...[
+                        RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar grupo', onPressed: () => _edit(context)),
+                        const SizedBox(width: 8),
+                        RoundIconButton(
+                          icon: Icons.delete_outline_rounded,
+                          tooltip: 'Apagar grupo',
+                          onPressed: () => _delete(context),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 20),
                   _GroupHeader(group: group),
@@ -213,9 +257,16 @@ class GroupDetailScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     _ReminderCard(
                       reminder: group.reminder!,
-                      canEdit: isMember,
+                      canEdit: isOwner,
                       onToggle: () => _toggleReminder(context),
                     ),
+                    if (isMember && !isOwner) ...[
+                      const SizedBox(height: 8),
+                      const AppText(
+                        'Só o dono liga e desliga o lembrete. Para deixares de o ver, desliga os Lembretes no Perfil.',
+                        style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                      ),
+                    ],
                   ],
                   const SizedBox(height: 22),
                   SectionHeader(
@@ -325,7 +376,7 @@ class _ReminderCard extends StatelessWidget {
 
   final GroupReminder reminder;
 
-  /// Só os membros do grupo ligam e desligam o lembrete.
+  /// Só o dono do grupo liga e desliga o lembrete.
   final bool canEdit;
   final VoidCallback onToggle;
 

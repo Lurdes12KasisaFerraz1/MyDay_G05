@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/message_controller.dart';
+import '../models/group_message.dart';
 import '../models/study_group.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -76,10 +77,27 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     }
   }
 
+  /// Toque longo numa mensagem: quem a escreveu (ou o dono do grupo) apaga-a.
+  Future<void> _deleteMessage(GroupMessage message) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Apagar mensagem?',
+      message: 'A mensagem deixa de aparecer para todos os membros do grupo.',
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await widget.messageController.deleteGroupMessage(widget.group.id, message);
+      if (mounted) showMessage(context, 'Mensagem apagada.');
+    } on AppException catch (error) {
+      if (mounted) await showErrorAlert(context, error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final group = widget.group;
     final me = widget.authController.currentUser;
+    final isOwner = me != null && group.owner.isSamePerson(me);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -147,12 +165,16 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                       return Column(
                         children: [
                           if (startsNewDay) DayDivider(date: message.sentAt),
-                          MessageBubble(
-                            text: message.text,
-                            sentAt: message.sentAt,
-                            isMine: isMine,
-                            sender: isMine ? null : message.author,
-                            showSender: startsRun,
+                          GestureDetector(
+                            // As minhas mensagens (ou todas, se for o dono) apagam-se com um toque longo.
+                            onLongPress: isMine || isOwner ? () => _deleteMessage(message) : null,
+                            child: MessageBubble(
+                              text: message.text,
+                              sentAt: message.sentAt,
+                              isMine: isMine,
+                              sender: isMine ? null : message.author,
+                              showSender: startsRun,
+                            ),
                           ),
                         ],
                       );

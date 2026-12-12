@@ -45,10 +45,23 @@ Future<AuthController> _loggedIn(
   FakeServer server, {
   String email = _email,
   String password = _password,
+  bool keepSession = false,
 }) async {
   final auth = _newAuth(server);
-  await auth.login(email, password);
+  await auth.login(email, password, keepSession: keepSession);
   return auth;
+}
+
+/// A Carla (dona do grupo 2) com sessão noutro telemóvel, já com os projetos e grupos carregados.
+Future<(ProjectController, DiaryController)> _carla(FakeServer server) async {
+  final api = server.newApi();
+  final auth = AuthController(api);
+  await auth.login('carlasebastiao@myday.pt', 'myday123');
+  final projects = ProjectController(api)..setUser(auth.currentUser);
+  final diary = DiaryController(api, LocationService(), projects);
+  await projects.load();
+  await diary.load();
+  return (projects, diary);
 }
 
 /// Controladores ligados ao servidor falso, já com os dados carregados.
@@ -132,9 +145,9 @@ void main() {
     // Cada teste começa com o armazenamento vazio.
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('ao entrar guarda o token; ao abrir a app outra vez entra sem palavra-passe', () async {
+    test('com "Manter sessão iniciada" guarda o token; ao abrir a app outra vez entra sem palavra-passe', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server);
+      final auth = await _loggedIn(server, keepSession: true);
       await auth.storageDone;
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(AuthController.tokenKey), 'token-3');
@@ -148,6 +161,16 @@ void main() {
       expect(reopened.currentUser?.firstName, 'Rodrigo');
     });
 
+    test('sem "Manter sessão iniciada" (por defeito) o token não fica guardado', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+      await auth.storageDone;
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AuthController.tokenKey), isNull);
+      expect(await AuthController(server.newApi()).restoreSession(), isFalse);
+    });
+
     test('sem token guardado não entra', () async {
       final auth = _newAuth(FakeServer());
 
@@ -157,7 +180,7 @@ void main() {
 
     test('terminar sessão apaga o token guardado', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server);
+      final auth = await _loggedIn(server, keepSession: true);
 
       auth.logout();
       await auth.storageDone;
@@ -197,7 +220,7 @@ void main() {
 
     test('quando a API responde 401 a sessão termina e a app sabe que expirou', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server);
+      final auth = await _loggedIn(server, keepSession: true);
 
       // O token deixa de valer (por exemplo, passaram as 8 horas).
       server.api.token = 'token-999';
@@ -224,6 +247,206 @@ void main() {
         throwsA(isA<AppException>().having((e) => e.title, 'title', 'Não foi possível entrar')),
       );
       expect(auth.takeSessionExpired(), isFalse);
+    });
+  });
+
+  group('Editar o perfil e mudar a palavra-passe', () {
+    test('muda o nome, o curso e a instituição; o email e os contadores ficam', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+      auth.currentUser!.followers = 7;
+
+      final updated = await auth.updateProfile(name: 'Rodrigo R.', course: 'Design', institution: 'IADE');
+
+      expect(updated.name, 'Rodrigo R.');
+      expect(updated.course, 'Design · IADE');
+      expect(updated.courseName, 'Design');
+      expect(updated.institution, 'IADE');
+      expect(updated.email, 'rodrigo@iade.pt');
+      expect(updated.followers, 7);
+      expect(auth.currentUser, same(updated));
+    });
+
+    test('curso vazio fica sem curso', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      final updated = await auth.updateProfile(name: 'Rodrigo Rodrigues', course: '', institution: '');
+      expect(updated.course, 'Sem curso indicado');
+    });
+
+    test('o nome é obrigatório', () async {
+      final auth = await _loggedIn(FakeServer());
+
+      await expectLater(
+        auth.updateProfile(name: '  ', course: '', institution: ''),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Falta o nome')),
+      );
+    });
+
+    test('muda a palavra-passe e depois entra com a nova', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      await auth.changePassword(current: _password, newPassword: 'nova2026x');
+      auth.logout();
+
+      await expectLater(auth.login(_email, _password), throwsA(isA<AppException>()));
+      final user = await auth.login(_email, 'nova2026x');
+      expect(user.id, 3);
+    });
+
+    test('a palavra-passe atual errada não termina a sessão', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server);
+
+      await expectLater(
+        auth.changePassword(current: 'errada123', newPassword: 'nova2026x'),
+        throwsA(isA<AppException>().having((e) => e.message, 'message', 'A palavra-passe atual está errada.')),
+      );
+      expect(auth.currentUser, isNotNull);
+      expect(auth.takeSessionExpired(), isFalse);
+    });
+
+    test('a nova palavra-passe tem de ter 8 caracteres e ser diferente da atual', () async {
+      final auth = await _loggedIn(FakeServer());
+
+      await expectLater(auth.changePassword(current: _password, newPassword: '123'), throwsA(isA<AppException>()));
+      await expectLater(auth.changePassword(current: _password, newPassword: _password), throwsA(isA<AppException>()));
+    });
+  });
+
+  group('Apagar comentários e mensagens privadas', () {
+    test('quem escreveu apaga o seu comentário; os outros (sem serem donos do registo) não', () async {
+      final server = FakeServer();
+      // O Diogo comenta um registo do Rodrigo.
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (_, diogoDiary) = await _loaded(server, diogo);
+      final entry = (await server.api.fetchEntries()).first;
+      await diogoDiary.addComment(entry, 'Bom resumo!');
+      final comment = entry.comments.single;
+      expect(diogoDiary.canDeleteComment(entry, comment), isTrue);
+
+      await diogoDiary.deleteComment(entry, comment);
+      expect(entry.comments, isEmpty);
+      expect(entry.commentsCount, 0);
+    });
+
+    test('o dono do registo apaga o comentário de outra pessoa', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (_, diogoDiary) = await _loaded(server, diogo);
+      final entry = (await server.api.fetchEntries()).first;
+      await diogoDiary.addComment(entry, 'Comentário do Diogo');
+
+      // O Rodrigo (dono do projeto Cálculo I) noutro telemóvel.
+      final rodrigoApi = server.newApi();
+      final rodrigo = AuthController(rodrigoApi);
+      await rodrigo.login(_email, _password);
+      final rodrigoProjects = ProjectController(rodrigoApi)..setUser(rodrigo.currentUser);
+      final rodrigoDiary = DiaryController(rodrigoApi, LocationService(), rodrigoProjects);
+      await rodrigoProjects.load();
+      await rodrigoDiary.load();
+      final mine = rodrigoDiary.entryById(entry.id)!;
+      await rodrigoDiary.loadComments(mine);
+      final comment = mine.comments.single;
+      expect(rodrigoDiary.canDeleteComment(mine, comment), isTrue);
+
+      await rodrigoDiary.deleteComment(mine, comment);
+      expect(mine.comments, isEmpty);
+    });
+
+    test('apagar uma mensagem privada que enviei; a de outra pessoa não', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final messages = MessageController(server.api, diogo);
+      await messages.load();
+      // A Carla (id 1) já tem conversa com o Diogo.
+      final contact = messages.conversations.firstWhere((c) => c.contact.id == 1).contact;
+
+      await messages.send(contact, 'Vou apagar isto');
+      final sent = messages.messagesWith(contact).last;
+      await messages.deleteMessage(sent);
+      expect(messages.messagesWith(contact).any((m) => m.id == sent.id), isFalse);
+
+      // A mensagem 1 foi a Carla que enviou ao Diogo.
+      final received = messages.messagesWith(contact).firstWhere((m) => m.senderId == 1);
+      await expectLater(messages.deleteMessage(received), throwsA(isA<AppException>()));
+    });
+  });
+
+  group('Editar e apagar projetos', () {
+    test('o dono edita o nome, a descrição, a visibilidade e tira a disciplina', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+      final project = projects.projectNamed('Cálculo I')!;
+
+      final updated = await projects.updateProject(
+        project,
+        name: 'Cálculo II',
+        description: 'Integrais.',
+        visibility: EntryVisibility.private,
+      );
+
+      expect(updated.name, 'Cálculo II');
+      expect(updated.description, 'Integrais.');
+      expect(updated.visibility, EntryVisibility.private);
+      expect(updated.disciplineId, isNull);
+      expect(projects.projectNamed('Cálculo II'), isNotNull);
+      expect(projects.projectNamed('Cálculo I'), isNull);
+    });
+
+    test('não deixa dar a um projeto o nome de outro', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+
+      await expectLater(
+        projects.updateProject(
+          projects.projectNamed('Cálculo I')!,
+          name: 'bases de dados',
+          description: '',
+          visibility: EntryVisibility.public,
+        ),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Projeto repetido')),
+      );
+    });
+
+    test('manter o mesmo nome não conta como repetido', () async {
+      final server = FakeServer();
+      final (projects, _) = await _loaded(server, await _loggedIn(server));
+      final project = projects.projectNamed('Cálculo I')!;
+
+      final updated = await projects.updateProject(
+        project,
+        name: 'Cálculo I',
+        description: 'Outra descrição.',
+        visibility: EntryVisibility.public,
+      );
+      expect(updated.description, 'Outra descrição.');
+    });
+
+    test('apagar um projeto tira-o da lista e os registos dele saem do diário', () async {
+      final server = FakeServer();
+      final (projects, diary) = await _loaded(server, await _loggedIn(server));
+      expect(diary.entriesForProject('Cálculo I'), isNotEmpty);
+
+      await projects.deleteProject(projects.projectNamed('Cálculo I')!);
+      await diary.load();
+
+      expect(projects.projectNamed('Cálculo I'), isNull);
+      expect(diary.entriesForProject('Cálculo I'), isEmpty);
+    });
+
+    test('o convidado não edita nem apaga projetos', () async {
+      final server = FakeServer();
+      final auth = _newAuth(server)..continueAsGuest();
+      final (projects, _) = await _loaded(server, auth);
+      final project = projects.allProjects.first;
+
+      await expectLater(
+        projects.deleteProject(project),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Projeto de outra pessoa')),
+      );
     });
   });
 
@@ -674,8 +897,60 @@ void main() {
       expect(bd.owner.name, 'Carla Sebastião');
       await expectLater(projects.leaveGroup(bd, bd.owner), throwsA(isA<AppException>()));
 
-      final updated = await projects.toggleReminder(bd);
+      // O lembrete é do grupo inteiro: só o dono (Carla) o liga e desliga.
+      await expectLater(
+        projects.toggleReminder(bd),
+        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Sem permissão')),
+      );
+      final (carlaProjects, _) = await _carla(server);
+      final updated = await carlaProjects.toggleReminder(carlaProjects.groupById(2)!);
       expect(updated.reminder!.isActive, isFalse);
+    });
+
+    test('o dono edita e apaga o grupo; os outros membros não', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final (diogoProjects, _) = await _loaded(server, diogo);
+      await expectLater(
+        diogoProjects.updateGroup(diogoProjects.groupById(2)!, name: 'Outro', description: ''),
+        throwsA(isA<AppException>()),
+      );
+      await expectLater(diogoProjects.deleteGroup(diogoProjects.groupById(2)!), throwsA(isA<AppException>()));
+
+      final (projects, _) = await _carla(server);
+      final updated = await projects.updateGroup(projects.groupById(2)!, name: 'BD · Teste', description: 'Nova.');
+      expect(updated.name, 'BD · Teste');
+      expect(updated.description, 'Nova.');
+
+      await projects.deleteGroup(updated);
+      expect(projects.groupById(2), isNull);
+    });
+
+    test('mensagens do grupo: cada um apaga as suas; o dono apaga qualquer uma', () async {
+      final server = FakeServer();
+      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final diogoMessages = MessageController(server.api, diogo);
+      // A Carla (dona do grupo) noutro telemóvel.
+      final carlaApi = server.newApi();
+      final carla = AuthController(carlaApi);
+      await carla.login('carlasebastiao@myday.pt', 'myday123');
+      final carlaMessages = MessageController(carlaApi, carla);
+
+      await carlaMessages.sendToGroup(2, 'mensagem da Carla');
+      await diogoMessages.sendToGroup(2, 'mensagem do Diogo');
+      final fromCarla = diogoMessages.groupMessages(2).firstWhere((m) => m.text == 'mensagem da Carla');
+      final fromDiogo = diogoMessages.groupMessages(2).firstWhere((m) => m.text == 'mensagem do Diogo');
+
+      // O Diogo não apaga a mensagem da Carla, mas apaga a sua.
+      await expectLater(diogoMessages.deleteGroupMessage(2, fromCarla), throwsA(isA<AppException>()));
+      await diogoMessages.deleteGroupMessage(2, fromDiogo);
+      expect(diogoMessages.groupMessages(2).any((m) => m.id == fromDiogo.id), isFalse);
+
+      // A dona apaga a mensagem que quiser.
+      await carlaMessages.loadGroupMessages(2);
+      await carlaMessages.deleteGroupMessage(2, fromCarla);
+      await diogoMessages.loadGroupMessages(2);
+      expect(diogoMessages.groupMessages(2), isEmpty);
     });
 
     test('o convidado não vê grupos', () async {

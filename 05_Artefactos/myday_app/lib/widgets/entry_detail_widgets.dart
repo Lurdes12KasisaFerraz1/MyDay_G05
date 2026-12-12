@@ -299,9 +299,12 @@ class EntryActionsBar extends StatelessWidget {
 }
 
 class CommentTile extends StatelessWidget {
-  const CommentTile({super.key, required this.comment});
+  const CommentTile({super.key, required this.comment, this.onDelete});
 
   final Comment comment;
+
+  /// Só aparece para quem escreveu o comentário ou para o dono do registo.
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +341,20 @@ class CommentTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   AppText(comment.text, style: Theme.of(context).textTheme.bodyMedium),
+                  if (onDelete != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: onDelete,
+                        icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.textMuted),
+                        label: const AppText('Apagar', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          minimumSize: const Size(0, 28),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

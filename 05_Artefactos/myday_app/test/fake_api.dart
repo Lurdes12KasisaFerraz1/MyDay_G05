@@ -240,6 +240,23 @@ class FakeServer {
       u['tentativas'] = 0;
       return _json({'token': 'token-${u['id']}', 'utilizador': _publico(u)});
     }
+    if (path == '/auth/eu' && request.method == 'PUT') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final nome = (body!['nome'] as String? ?? sessao['nome'] as String).trim();
+      if (nome.isEmpty) return _json({'erro': 'O nome é obrigatório.'}, 400);
+      String? textoOuNulo(Object? valor) => (valor as String?)?.trim().isEmpty ?? true ? null : (valor as String).trim();
+      sessao
+        ..['nome'] = nome
+        ..['curso'] = body.containsKey('curso') ? textoOuNulo(body['curso']) : sessao['curso']
+        ..['instituicao'] = body.containsKey('instituicao') ? textoOuNulo(body['instituicao']) : sessao['instituicao'];
+      return _json(_publico(sessao));
+    }
+    if (path == '/auth/eu/password') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      if (body!['atual'] != sessao['password']) return _json({'erro': 'A palavra-passe atual está errada.'}, 400);
+      sessao['password'] = body['nova'];
+      return http.Response('', 204);
+    }
     if (path == '/auth/eu' && request.method == 'GET') {
       if (sessao == null) return _json({'erro': 'A sessão terminou. Entra outra vez.'}, 401);
       return _json(_publico(sessao));
@@ -399,6 +416,26 @@ class FakeServer {
       return http.Response('', 204);
     }
 
+    // Apagar um comentário (DELETE /notas/:id/comentarios/:comentarioId): quem o
+    // escreveu ou o dono do projeto da nota, como na API.
+    if (segments.length == 4 && segments.first == 'notas' && segments[2] == 'comentarios') {
+      if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
+      final nota = [..._notas, ..._publicacoes].where((n) => n['id'] == int.parse(segments[1])).firstOrNull;
+      if (nota == null) return _json({'erro': 'Nota não encontrada.'}, 404);
+      final comentarios = nota.putIfAbsent('comentarios', () => <Map<String, dynamic>>[]) as List;
+      final comentario = comentarios.where((c) => c['id'] == int.parse(segments[3])).firstOrNull;
+      if (comentario == null) return _json({'erro': 'Comentário não encontrado.'}, 404);
+      final projeto = _projetos.where((p) => p['id'] == nota['projetoId']).firstOrNull;
+      final podeApagar = (comentario['autor'] as Map)['id'] == sessao['id'] ||
+          projeto?['donoId'] == sessao['id'] ||
+          sessao['admin'] == true;
+      if (!podeApagar) {
+        return _json({'erro': 'Só quem escreveu o comentário ou o dono do registo o pode apagar.'}, 403);
+      }
+      comentarios.remove(comentario);
+      return _json(comentarios);
+    }
+
     // Tirar uma foto (DELETE /notas/:id/fotos/:fotoId) ou o vídeo ou áudio
     // (DELETE /notas/:id/ficheiros/:tipo) de uma nota.
     if (segments.length == 4 && segments.first == 'notas' && request.method == 'DELETE') {
@@ -449,7 +486,7 @@ class FakeServer {
       if (segments[2] == 'comentarios') {
         final comentarios = nota.putIfAbsent('comentarios', () => <Map<String, dynamic>>[]) as List;
         comentarios.add({
-          'id': comentarios.length + 1,
+          'id': _proximoFicheiro++,
           'texto': body!['texto'],
           'data': _formatDate(DateTime.now()),
           'autor': _pessoa(me),
@@ -479,8 +516,36 @@ class FakeServer {
         return _json(grupo, 201);
       }
       if (segments.length == 1) return _json(_grupos);
-      final grupo = _grupos.firstWhere((g) => g['id'] == int.parse(segments[1]));
+      final grupo = _grupos.where((g) => g['id'] == int.parse(segments[1])).firstOrNull;
+      if (grupo == null) return _json({'erro': 'Grupo não encontrado.'}, 404);
       final membros = grupo['membros'] as List;
+      final souDono = membros.any((m) => m['id'] == me && m['papel'] == 'dono');
+      // Como a API: só o dono edita ou apaga o grupo e liga o lembrete.
+      if (segments.length == 2) {
+        if (!souDono) return _json({'erro': 'Só o dono pode alterar o grupo.'}, 403);
+        if (request.method == 'DELETE') {
+          _grupos.remove(grupo);
+          _mensagensGrupo.remove(grupo['id']);
+          return http.Response('', 204);
+        }
+        grupo['nome'] = body!['nome'] ?? grupo['nome'];
+        grupo['descricao'] = body['descricao'] ?? grupo['descricao'];
+        return _json(grupo);
+      }
+      if (segments[2] == 'lembrete' && !souDono) {
+        return _json({'erro': 'Só o dono liga e desliga o lembrete do grupo.'}, 403);
+      }
+      if (segments.length == 4 && segments[2] == 'mensagens' && request.method == 'DELETE') {
+        final conversa = _mensagensGrupo[grupo['id']] ?? [];
+        final id = int.parse(segments[3]);
+        final mensagem = conversa.where((m) => m['id'] == id).firstOrNull;
+        if (mensagem == null) return _json({'erro': 'Mensagem não encontrada.'}, 404);
+        if ((mensagem['autor'] as Map)['id'] != me && !souDono) {
+          return _json({'erro': 'Só quem escreveu a mensagem ou o dono do grupo a pode apagar.'}, 403);
+        }
+        conversa.remove(mensagem);
+        return http.Response('', 204);
+      }
       if (segments.length == 4 && segments[2] == 'membros') {
         // Como a API: só o dono junta ou tira outras pessoas.
         final dono = membros.any((m) => m['id'] == me && m['papel'] == 'dono');
@@ -528,9 +593,17 @@ class FakeServer {
       if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
       final me = sessao['id'] as int;
       if (request.method == 'GET') return _json(_mensagensDe(me));
+      if (request.method == 'DELETE') {
+        // Como a API: só quem enviou a mensagem a apaga.
+        final mensagem = _mensagens.where((m) => m['id'] == int.parse(segments[1])).firstOrNull;
+        if (mensagem == null) return _json({'erro': 'Mensagem não encontrada.'}, 404);
+        if (mensagem['de'] != me) return _json({'erro': 'Só podes apagar as mensagens que enviaste.'}, 403);
+        _mensagens.remove(mensagem);
+        return _json(_mensagensDe(me));
+      }
       if (request.method == 'POST') {
         _mensagens.add({
-          'id': _mensagens.length + 1,
+          'id': _mensagens.fold<int>(0, (maior, m) => (m['id'] as int) > maior ? m['id'] as int : maior) + 1,
           'de': me,
           'para': body!['destinatarioId'],
           'texto': body['texto'],
@@ -588,6 +661,27 @@ class FakeServer {
       final projeto = _projetos.firstWhere((p) => p['id'] == int.parse(segments[1]));
       if (projeto['donoId'] != sessao?['id']) return _json({'erro': 'Só o dono pode mudar a capa do projeto.'}, 403);
       projeto['capa'] = body!['caminho'] ?? '/uploads/capas/${projeto['id']}/capa.${body['extensao']}';
+      return _json(projeto);
+    }
+    if (segments.length == 2 && segments.first == 'projetos' && request.method != 'GET') {
+      final id = int.parse(segments[1]);
+      final projeto = _projetos.where((p) => p['id'] == id).firstOrNull;
+      if (projeto == null) return _json({'erro': 'Projeto não encontrado.'}, 404);
+      if (projeto['donoId'] != sessao?['id'] && sessao?['admin'] != true) {
+        return _json({'erro': 'Só o dono pode alterar este projeto.'}, 403);
+      }
+      if (request.method == 'DELETE') {
+        _projetos.remove(projeto);
+        _notas.removeWhere((n) => n['projetoId'] == id);
+        return http.Response('', 204);
+      }
+      final disciplina = _disciplinas.where((d) => d['id'] == body!['disciplinaId']).firstOrNull;
+      projeto
+        ..['nome'] = body!['nome']
+        ..['descricao'] = body['descricao']
+        ..['visibilidade'] = body['visibilidade']
+        ..['disciplinaId'] = disciplina?['id']
+        ..['disciplina'] = disciplina?['nome'];
       return _json(projeto);
     }
     if (path == '/projetos' && request.method == 'POST') {

@@ -50,6 +50,32 @@ Future<void> showAlert(
   );
 }
 
+/// Pergunta antes de uma ação que não se pode desfazer (apagar). Devolve true
+/// se a pessoa confirmar.
+Future<bool> showConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String confirmLabel = 'Apagar',
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: AppColors.surface,
+      title: AppText(title),
+      content: AppText(message),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: AppText(confirmLabel, style: const TextStyle(color: AppColors.error)),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
+}
+
 Future<void> showErrorAlert(BuildContext context, AppException error) {
   return showAlert(context, title: error.title, message: error.message);
 }

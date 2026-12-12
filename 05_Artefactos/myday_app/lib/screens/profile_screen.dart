@@ -9,6 +9,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_routes.dart';
 import '../utils/messages.dart';
+import '../widgets/account_sheets.dart';
 import '../widgets/app_text.dart';
 import '../widgets/editable_avatar.dart';
 import '../widgets/gradient_button.dart';
@@ -91,7 +92,14 @@ class ProfileScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        _ProfileHeader(user: user, authController: authController),
+        // Muda logo quando o perfil é editado.
+        ListenableBuilder(
+          listenable: authController,
+          builder: (context, _) => _ProfileHeader(
+            user: authController.currentUser ?? user,
+            authController: authController,
+          ),
+        ),
         const SizedBox(height: 16),
         // Os números vêm da API (refreshProfile) e podem chegar depois.
         ListenableBuilder(
@@ -117,6 +125,7 @@ class ProfileScreen extends StatelessWidget {
             settings: settingsController,
             onLanguage: () => Navigator.pushNamed(context, AppRoutes.language, arguments: true),
             onExport: () => _exportData(context),
+            onChangePassword: () => showChangePasswordSheet(context, authController),
             onDeleteAccount: () => _confirmDeleteAccount(context),
           ),
         ),
@@ -175,6 +184,12 @@ class _ProfileHeader extends StatelessWidget {
             ],
           ),
         ),
+        RoundIconButton(
+          icon: Icons.edit_outlined,
+          tooltip: 'Editar perfil',
+          onPressed: () => showEditProfileSheet(context, authController),
+        ),
+        const SizedBox(width: 8),
         RoundIconButton(
           icon: Icons.qr_code_2_rounded,
           tooltip: 'Partilhar código QR',

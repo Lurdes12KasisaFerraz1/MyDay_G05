@@ -19,6 +19,7 @@ class AppRoutes {
   static const String groupDetail = '/group';
   static const String groupChat = '/group-chat';
   static const String newProject = '/new-project';
+  static const String editProject = '/edit-project';
   static const String search = '/search';
   static const String notifications = '/notifications';
   static const String language = '/language';

@@ -110,6 +110,19 @@ class MyDayApi {
     return User.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Muda o nome, o curso e a instituição de quem tem a sessão (PUT /auth/eu).
+  Future<User> updateProfile({required String name, required String course, required String institution}) async {
+    final body = jsonEncode({'nome': name, 'curso': course, 'instituicao': institution});
+    final data = await _send(() => _client.put(_uri('/auth/eu'), headers: _jsonHeaders, body: body));
+    return User.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Muda a palavra-passe com a sessão iniciada (PUT /auth/eu/password).
+  Future<void> changePassword({required String current, required String newPassword}) async {
+    final body = jsonEncode({'atual': current, 'nova': newPassword});
+    await _send(() => _client.put(_uri('/auth/eu/password'), headers: _jsonHeaders, body: body));
+  }
+
   /// Tira a foto de perfil (a app volta a mostrar as iniciais).
   Future<User> removeProfilePhoto() async {
     final data = await _send(() => _client.delete(_uri('/auth/eu/foto'), headers: _headers));
@@ -279,6 +292,29 @@ class MyDayApi {
     return Project.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Edita um projeto (PUT /projetos/:id). disciplineId null tira a disciplina.
+  Future<Project> updateProject({
+    required int projectId,
+    required String name,
+    required String description,
+    required EntryVisibility visibility,
+    int? disciplineId,
+  }) async {
+    final body = jsonEncode({
+      'nome': name,
+      'descricao': description,
+      'visibilidade': visibility.apiValue,
+      'disciplinaId': disciplineId,
+    });
+    final data = await _send(() => _client.put(_uri('/projetos/$projectId'), headers: _jsonHeaders, body: body));
+    return Project.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Apaga um projeto com os registos, comentários e ficheiros (DELETE /projetos/:id).
+  Future<void> deleteProject(int projectId) async {
+    await _send(() => _client.delete(_uri('/projetos/$projectId'), headers: _headers));
+  }
+
   /// Muda a capa de um projeto: uma imagem da app ou uma foto (em base64).
   Future<Project> changeProjectCover(int projectId, PhotoChoice cover) async {
     final bytes = cover.bytes;
@@ -343,6 +379,15 @@ class MyDayApi {
     return data.map((json) => Comment.fromJson(json as Map<String, dynamic>)).toList();
   }
 
+  /// Apaga um comentário e devolve os que ficam (quem o escreveu, o dono do
+  /// registo ou um administrador).
+  Future<List<Comment>> deleteComment(String entryId, int commentId) async {
+    final data = await _send(
+      () => _client.delete(_uri('/notas/$entryId/comentarios/$commentId'), headers: _headers),
+    ) as List<dynamic>;
+    return data.map((json) => Comment.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
   /// Desafio da semana (pode não haver nenhum).
   /// Muda o estado de um desafio ([status] = 'ativo' ou 'terminado'); só para administradores.
   Future<Challenge> changeChallengeStatus(int id, String status) async {
@@ -372,6 +417,23 @@ class MyDayApi {
     final body = jsonEncode({'nome': name, 'descricao': description});
     final data = await _send(() => _client.post(_uri('/grupos'), headers: _jsonHeaders, body: body));
     return StudyGroup.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// O dono muda o nome e a descrição do grupo (PUT /grupos/:id).
+  Future<StudyGroup> updateGroup(int groupId, {required String name, required String description}) async {
+    final body = jsonEncode({'nome': name, 'descricao': description});
+    final data = await _send(() => _client.put(_uri('/grupos/$groupId'), headers: _jsonHeaders, body: body));
+    return StudyGroup.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// O dono apaga o grupo, com a conversa e os membros (DELETE /grupos/:id).
+  Future<void> deleteGroup(int groupId) async {
+    await _send(() => _client.delete(_uri('/grupos/$groupId'), headers: _headers));
+  }
+
+  /// Apaga uma mensagem da conversa do grupo (quem a escreveu ou o dono).
+  Future<void> deleteGroupMessage(int groupId, int messageId) async {
+    await _send(() => _client.delete(_uri('/grupos/$groupId/mensagens/$messageId'), headers: _headers));
   }
 
   /// O dono junta uma pessoa ao grupo.
@@ -427,6 +489,12 @@ class MyDayApi {
   }
 
   /// Envia e devolve todas as mensagens do utilizador, já com a nova.
+  /// Apaga uma mensagem privada que enviei; devolve as conversas atualizadas.
+  Future<List<Message>> deleteMessage(int messageId) async {
+    final data = await _send(() => _client.delete(_uri('/mensagens/$messageId'), headers: _headers)) as List<dynamic>;
+    return data.map((json) => Message.fromJson(json as Map<String, dynamic>)).toList();
+  }
+
   Future<List<Message>> sendMessage(int receiverId, String text) async {
     final body = jsonEncode({'destinatarioId': receiverId, 'texto': text});
     final data = await _send(

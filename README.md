@@ -12,16 +12,17 @@ Projeto do grupo **G05** — IADE · Universidade Europeia.
 ## Índice
 
 1. [Estrutura do repositório](#estrutura-do-repositório)
-2. [Ecrãs](#ecrãs)
-3. [Como correr](#como-correr)
-4. [Contas de exemplo](#contas-de-exemplo)
-5. [Funcionalidades](#funcionalidades)
-6. [Segurança e validação](#segurança-e-validação)
-7. [Arquitetura (MVC)](#arquitetura-mvc)
-8. [API](#api)
-9. [Testes](#testes)
-10. [Dependências](#dependências)
-11. [Créditos](#créditos)
+2. [Mockups (Figma)](#mockups-figma)
+3. [Ecrãs](#ecrãs)
+4. [Como correr](#como-correr)
+5. [Contas de exemplo](#contas-de-exemplo)
+6. [Funcionalidades](#funcionalidades)
+7. [Segurança e validação](#segurança-e-validação)
+8. [Arquitetura (MVC)](#arquitetura-mvc)
+9. [API](#api)
+10. [Testes](#testes)
+11. [Dependências](#dependências)
+12. [Créditos](#créditos)
 
 ## Estrutura do repositório
 
@@ -35,6 +36,35 @@ Projeto do grupo **G05** — IADE · Universidade Europeia.
 | `05_Artefactos/` | `myday_app/` (aplicação Flutter), `myday_api/` (API REST em Node.js + Express, ligada ao MySQL `myday`) e `Apresentacoes/` (`apresentacao-01.pptx` da proposta e `apresentacao-02.pptx` do protótipo e versão alfa) |
 | `06_Dados_Investigacao/` | Dados recolhidos junto dos utilizadores: questionários, entrevistas e testes de usabilidade (anonimizados) |
 | `07_Autorizacoes/` | Consentimentos dos participantes e autorizações de uso de imagens |
+
+## Mockups (Figma)
+
+Ecrãs do [Figma — G05_MyDay_D01](https://www.figma.com/design/Z10SqibLprkXmmXoTZuEwg/G05_MyDay_D01?node-id=154-808), na versão com a **Lurdes Ferraz** como estudante. Estão em `02_Imagens/`, numerados pela ordem do percurso.
+
+<table>
+<tr>
+<td align="center"><img src="02_Imagens/img_01.jpg" width="190" alt="Abertura"><br><sub>01 · Abertura</sub></td>
+<td align="center"><img src="02_Imagens/img_02.jpg" width="190" alt="Boas-vindas"><br><sub>02 · Boas-vindas</sub></td>
+<td align="center"><img src="02_Imagens/img_03.jpg" width="190" alt="Entrar"><br><sub>03 · Entrar</sub></td>
+<td align="center"><img src="02_Imagens/img_04.jpg" width="190" alt="Criar conta"><br><sub>04 · Criar conta</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="02_Imagens/img_05.jpg" width="190" alt="Explorar (convidado)"><br><sub>05 · Explorar (convidado)</sub></td>
+<td align="center"><img src="02_Imagens/img_06.jpg" width="190" alt="Diário"><br><sub>06 · Diário</sub></td>
+<td align="center"><img src="02_Imagens/img_07.jpg" width="190" alt="Mapa"><br><sub>07 · Mapa</sub></td>
+<td align="center"><img src="02_Imagens/img_08.jpg" width="190" alt="Projetos"><br><sub>08 · Projetos</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="02_Imagens/img_09.jpg" width="190" alt="Projetos depois dos testes"><br><sub>09 · Projetos depois dos testes</sub></td>
+<td align="center"><img src="02_Imagens/img_10.jpg" width="190" alt="Comunidade · A seguir"><br><sub>10 · Comunidade · A seguir</sub></td>
+<td align="center"><img src="02_Imagens/img_11.jpg" width="190" alt="Comunidade · Descobrir"><br><sub>11 · Comunidade · Descobrir</sub></td>
+<td align="center"><img src="02_Imagens/img_12.jpg" width="190" alt="Comunidade · Grupos"><br><sub>12 · Comunidade · Grupos</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="02_Imagens/img_13.jpg" width="190" alt="Perfil"><br><sub>13 · Perfil</sub></td>
+<td align="center"><img src="02_Imagens/img_14.jpg" width="190" alt="Língua"><br><sub>14 · Língua</sub></td>
+</tr>
+</table>
 
 ## Ecrãs
 

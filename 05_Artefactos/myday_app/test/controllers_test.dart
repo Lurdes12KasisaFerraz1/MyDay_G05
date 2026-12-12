@@ -15,6 +15,7 @@ import 'package:myday_app/controllers/project_controller.dart';
 import 'package:myday_app/controllers/settings_controller.dart';
 import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/data/pdf_export.dart';
+import 'package:myday_app/widgets/admin_widgets.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/entry.dart';
@@ -157,6 +158,28 @@ void main() {
       expect(admin.summary?.blocked, 0);
       await student.login(_email, _password);
       expect(student.currentUser?.id, 3);
+    });
+
+    test('o administrador vê a estatística dos seguidores', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final admin = AdminController(server.api, auth);
+      await admin.load();
+
+      final stats = admin.followerStats!;
+      expect(stats.total, 13);
+      expect(stats.rows.length, 6);
+      expect(stats.rows.first.absolute, 3);
+      expect(stats.rows.last.cumulative, 13);
+      expect(stats.mode, 1);
+      expect(stats.quartiles, [1, 1, 2]);
+      expect(stats.outliers, ['Lurdes Ferraz', 'Catarina Lopes']);
+
+      // Os números aparecem como na tabela: com vírgula e duas casas decimais.
+      expect(AdminFollowerStatsCard.formatNumber(stats.mean), '1,69');
+      expect(AdminFollowerStatsCard.formatNumber(stats.median), '1');
+      expect(AdminFollowerStatsCard.formatNumber(stats.standardDeviation), '1,81');
+      expect(AdminFollowerStatsCard.formatPercent(stats.rows.first.relative), '23,1 %');
     });
 
     test('o administrador bloqueia uma conta e pesquisa contas', () async {

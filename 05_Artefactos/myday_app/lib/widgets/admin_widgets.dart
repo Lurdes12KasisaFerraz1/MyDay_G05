@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/challenge.dart';
+import '../models/follower_stats.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
@@ -79,6 +80,125 @@ class AdminStatTile extends StatelessWidget {
             Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Estatística dos seguidores: tabela de frequências e medidas (média,
+/// mediana, moda, variância, desvio-padrão, quartis e valores atípicos).
+class AdminFollowerStatsCard extends StatelessWidget {
+  const AdminFollowerStatsCard({super.key, required this.stats});
+
+  final FollowerStats stats;
+
+  /// Número com duas casas decimais e vírgula (1,69); os inteiros ficam sem casas (1).
+  static String formatNumber(double number) {
+    if (number == number.roundToDouble()) return number.toStringAsFixed(0);
+    return number.toStringAsFixed(2).replaceAll('.', ',');
+  }
+
+  static String formatPercent(double fraction) {
+    return '${(fraction * 100).toStringAsFixed(1).replaceAll('.', ',')} %';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const headerStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white);
+    const cellStyle = TextStyle(fontSize: 13, color: AppColors.textMuted);
+
+    Widget cell(String text, TextStyle style) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Text(text, style: style),
+      );
+    }
+
+    final quartiles = stats.quartiles.map(formatNumber).toList();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: AppTheme.card(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Número de seguidores por estudante (x)',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+          ),
+          const SizedBox(height: 12),
+          Table(
+            border: TableBorder.all(color: AppColors.surfaceBorder),
+            children: [
+              TableRow(
+                children: [
+                  cell('x', headerStyle),
+                  cell('nᵢ', headerStyle),
+                  cell('fᵢ', headerStyle),
+                  cell('Nᵢ', headerStyle),
+                ],
+              ),
+              for (final row in stats.rows)
+                TableRow(
+                  children: [
+                    cell('${row.value}', cellStyle),
+                    cell('${row.absolute}', cellStyle),
+                    cell(formatPercent(row.relative), cellStyle),
+                    cell('${row.cumulative}', cellStyle),
+                  ],
+                ),
+              TableRow(
+                children: [
+                  cell('Total', headerStyle),
+                  cell('${stats.total}', headerStyle),
+                  cell('100 %', headerStyle),
+                  cell('', headerStyle),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _Measure(label: 'Média', value: formatNumber(stats.mean)),
+          _Measure(label: 'Mediana', value: formatNumber(stats.median)),
+          _Measure(label: 'Moda', value: '${stats.mode}'),
+          _Measure(label: 'Variância', value: formatNumber(stats.variance)),
+          _Measure(label: 'Desvio-padrão', value: formatNumber(stats.standardDeviation)),
+          _Measure(label: 'Quartis', value: 'Q1 = ${quartiles[0]} · Q2 = ${quartiles[1]} · Q3 = ${quartiles[2]}'),
+          _Measure(
+            label: 'Valores atípicos',
+            value: stats.outliers.isEmpty ? 'nenhum' : stats.outliers.join(', '),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Uma medida estatística: o nome à esquerda e o valor à direita.
+class _Measure extends StatelessWidget {
+  const _Measure({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+            ),
+          ),
+        ],
       ),
     );
   }

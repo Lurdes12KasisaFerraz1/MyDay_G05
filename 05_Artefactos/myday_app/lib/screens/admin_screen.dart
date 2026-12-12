@@ -162,6 +162,12 @@ class _AdminScreenState extends State<AdminScreen> {
                           AdminStatTile(value: summary.entries, label: 'notas', icon: Icons.description_outlined),
                         ],
                       ),
+                    if (_admin.followerStats != null) ...[
+                      const SizedBox(height: 22),
+                      const SectionHeader(title: 'Estatística dos seguidores'),
+                      const SizedBox(height: 10),
+                      AdminFollowerStatsCard(stats: _admin.followerStats!),
+                    ],
                     const SizedBox(height: 22),
                     SectionHeader(title: 'Contas bloqueadas', counter: '${locked.length}'),
                     const SizedBox(height: 10),

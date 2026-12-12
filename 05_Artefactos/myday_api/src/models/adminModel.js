@@ -85,4 +85,27 @@ async function publicacoesRecentes() {
   return rows;
 }
 
-module.exports = { publicacoesRecentes, resumo, desafios, adminIdDe, criarDesafio, desafioAtual, desafioExiste, participar };
+// Número de seguidores de cada estudante (os administradores ficam de fora).
+// A subconsulta dá 0 a quem não tem seguidores.
+async function seguidoresPorEstudante() {
+  const [rows] = await db.query(
+    `select uti_id, uti_name,
+            (select count(*) from seguidor where seg_seguido_id = uti_id) as seguidores
+       from utilizador
+      where uti_id not in (select adm_uti_id from admin)
+      order by seguidores desc`,
+  );
+  return rows;
+}
+
+module.exports = {
+  publicacoesRecentes,
+  resumo,
+  desafios,
+  adminIdDe,
+  criarDesafio,
+  desafioAtual,
+  desafioExiste,
+  participar,
+  seguidoresPorEstudante,
+};

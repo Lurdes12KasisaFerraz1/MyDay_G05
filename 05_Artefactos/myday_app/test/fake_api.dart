@@ -274,6 +274,32 @@ class FakeServer {
         'desafiosAtivos': 1,
       });
     }
+    if (path == '/admin/estatisticas/seguidores') {
+      if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode fazer isto.'}, 403);
+      // A mesma resposta que a API real dá com os dados oficiais (02_inserts.sql).
+      return _json({
+        'total': 13,
+        'tabela': [
+          {'valor': 0, 'absoluta': 3, 'relativa': 3 / 13, 'acumulada': 3},
+          {'valor': 1, 'absoluta': 6, 'relativa': 6 / 13, 'acumulada': 9},
+          {'valor': 2, 'absoluta': 1, 'relativa': 1 / 13, 'acumulada': 10},
+          {'valor': 3, 'absoluta': 1, 'relativa': 1 / 13, 'acumulada': 11},
+          {'valor': 5, 'absoluta': 1, 'relativa': 1 / 13, 'acumulada': 12},
+          {'valor': 6, 'absoluta': 1, 'relativa': 1 / 13, 'acumulada': 13},
+        ],
+        'media': 22 / 13,
+        'mediana': 1,
+        'moda': 1,
+        'variancia': 3.2899408284023672,
+        'desvioPadrao': 1.8138194034694763,
+        'quartis': [1, 1, 2],
+        'limiteAtipicos': 3.5,
+        'atipicos': [
+          {'nome': 'Lurdes Ferraz', 'seguidores': 6},
+          {'nome': 'Catarina Lopes', 'seguidores': 5},
+        ],
+      });
+    }
     if (path == '/admin/publicacoes') {
       if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode fazer isto.'}, 403);
       return _json(_publicacoes);

@@ -66,6 +66,7 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | GET | `/utilizadores` 🔒 | Lista das contas com `bloqueado` (só administradores) | 200, 401, 403 |
 | PATCH | `/utilizadores/:id/desbloquear` 🔒 | Põe `uti_tentativas` a 0 (só administradores) | 204, 403, 404 |
 | PATCH | `/utilizadores/:id/bloquear` 🔒 | Bloqueia a conta (`uti_tentativas` = 3); um administrador não pode ser bloqueado | 204, 400, 403, 404 |
+| GET | `/admin/estatisticas/seguidores` 🔒 | Estatística do número de seguidores por estudante: tabela de frequências, média, mediana, moda, variância, desvio-padrão, quartis e valores atípicos (só administradores) | 200, 403 |
 | GET | `/admin/publicacoes` 🔒 | As 20 publicações mais recentes (públicas e "só amigos") para moderar; remover com `DELETE /notas/:id` | 200, 403 |
 | GET | `/admin/resumo` 🔒 | Totais de utilizadores, projetos, notas, contas bloqueadas e desafios a decorrer (só administradores) | 200, 401, 403 |
 | GET | `/desafios` | Lista os desafios, com o criador, o estado (`agendado`, `ativo`, `terminado`) e o número de participantes | 200 |
@@ -124,7 +125,7 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 
 ## Testar no Postman
 
-A coleção `postman/MyDay_API.postman_collection.json` tem 65 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+A coleção `postman/MyDay_API.postman_collection.json` tem 66 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
 
 1. No Postman: **Import** → escolher o ficheiro.
 2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.

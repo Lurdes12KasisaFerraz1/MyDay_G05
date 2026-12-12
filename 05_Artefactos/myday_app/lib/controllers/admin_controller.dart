@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
 import '../models/admin_summary.dart';
+import '../models/follower_stats.dart';
 import '../models/challenge.dart';
 import '../models/post.dart';
 import '../models/user.dart';
@@ -18,6 +19,7 @@ class AdminController extends ChangeNotifier {
   final AuthController _authController;
 
   AdminSummary? _summary;
+  FollowerStats? _followerStats;
   List<User> _users = [];
   List<Challenge> _challenges = [];
   List<Post> _posts = [];
@@ -28,6 +30,9 @@ class AdminController extends ChangeNotifier {
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
   AdminSummary? get summary => _summary;
+
+  /// Estatística dos seguidores (tabela de frequências e medidas).
+  FollowerStats? get followerStats => _followerStats;
   List<Challenge> get challenges => List.unmodifiable(_challenges);
 
   /// Publicações recentes (públicas e "só amigos") para moderar.
@@ -81,6 +86,7 @@ class AdminController extends ChangeNotifier {
       _users = await _api.fetchUsers();
       _challenges = await _api.fetchChallenges();
       _posts = await _api.fetchAdminPosts();
+      _followerStats = await _api.fetchFollowerStats();
       _status = LoadStatus.success;
     } on AppException catch (error) {
       _errorMessage = error.message;
@@ -155,6 +161,7 @@ class AdminController extends ChangeNotifier {
   /// Ao terminar a sessão, nada do administrador fica em memória.
   void clear() {
     _summary = null;
+    _followerStats = null;
     _users = [];
     _challenges = [];
     _posts = [];

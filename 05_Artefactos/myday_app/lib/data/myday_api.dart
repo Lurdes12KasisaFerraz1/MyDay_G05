@@ -10,6 +10,7 @@ import '../models/comment.dart';
 import '../models/discipline.dart';
 import '../models/entry.dart';
 import '../models/entry_visibility.dart';
+import '../models/follower_stats.dart';
 import '../models/group_message.dart';
 import '../models/message.dart';
 import '../models/post.dart';
@@ -118,6 +119,12 @@ class MyDayApi {
   Future<AdminSummary> fetchAdminSummary() async {
     final data = await _send(() => _client.get(_uri('/admin/resumo'), headers: _headers));
     return AdminSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Estatística do número de seguidores por estudante (só para administradores).
+  Future<FollowerStats> fetchFollowerStats() async {
+    final data = await _send(() => _client.get(_uri('/admin/estatisticas/seguidores'), headers: _headers));
+    return FollowerStats.fromJson(data as Map<String, dynamic>);
   }
 
   /// Publicações recentes de toda a app, para o administrador moderar.

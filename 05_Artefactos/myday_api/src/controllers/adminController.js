@@ -1,6 +1,7 @@
 const adminModel = require('../models/adminModel');
 const { ErroApi } = require('../middleware/erros');
 const { pessoaJson } = require('../utils/pessoas');
+const estatistica = require('../utils/estatistica');
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -115,4 +116,48 @@ async function publicacoes(req, res, next) {
   }
 }
 
-module.exports = { publicacoes, resumo, listarDesafios, criarDesafio, desafioAtual, participar };
+// Estatística do número de seguidores por estudante: tabela de frequências,
+// média, mediana, moda, variância, desvio-padrão, quartis e valores atípicos.
+async function estatisticaSeguidores(req, res, next) {
+  try {
+    exigirAdmin(req);
+    const estudantes = await adminModel.seguidoresPorEstudante();
+    const seguidores = estudantes.map((estudante) => Number(estudante.seguidores));
+    const total = seguidores.length;
+    if (total === 0) throw new ErroApi(404, 'Ainda não há estudantes.');
+
+    const tabela = estatistica.tabelaDeFrequencias(seguidores);
+    const variancia = estatistica.variancia(tabela, total);
+    const primeiroQuartil = estatistica.quartil(seguidores, 1);
+    const segundoQuartil = estatistica.quartil(seguidores, 2);
+    const terceiroQuartil = estatistica.quartil(seguidores, 3);
+    const limite = estatistica.limiteDeValoresAtipicos(primeiroQuartil, terceiroQuartil);
+
+    res.json({
+      total,
+      tabela,
+      media: estatistica.media(seguidores),
+      mediana: estatistica.mediana(seguidores),
+      moda: estatistica.moda(tabela),
+      variancia,
+      desvioPadrao: estatistica.desvioPadrao(variancia),
+      quartis: [primeiroQuartil, segundoQuartil, terceiroQuartil],
+      limiteAtipicos: limite,
+      atipicos: estudantes
+        .filter((estudante) => Number(estudante.seguidores) > limite)
+        .map((estudante) => ({ nome: estudante.uti_name, seguidores: Number(estudante.seguidores) })),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  publicacoes,
+  resumo,
+  listarDesafios,
+  criarDesafio,
+  desafioAtual,
+  participar,
+  estatisticaSeguidores,
+};

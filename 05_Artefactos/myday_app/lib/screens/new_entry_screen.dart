@@ -7,6 +7,7 @@ import '../models/entry.dart';
 import '../models/entry_visibility.dart';
 import '../models/media_file.dart';
 import '../models/photo_choice.dart';
+import '../models/project.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
 import '../utils/app_images.dart';
@@ -115,7 +116,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       case AttachmentType.photo:
         await _choosePhoto();
       case AttachmentType.location:
-        await _toggleLocation();
+        await _chooseLocation();
       case AttachmentType.video:
       case AttachmentType.audio:
         await _chooseMedia(type);
@@ -237,14 +238,48 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     if (photo != null) setState(() => _photos.add(photo));
   }
 
-  Future<void> _toggleLocation() async {
-    if (_location != null || _placeName != null) {
-      setState(() {
-        _location = null;
-        _placeName = null;
-      });
-      return;
+  /// Botão Local ou linha Local: GPS, escrever o local à mão ou tirá-lo.
+  Future<void> _chooseLocation() async {
+    final hasLocation = _location != null || _placeName != null;
+    final choice = await showLocationChoiceSheet(context, hasLocation: hasLocation);
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case LocationChoice.gps:
+        await _useGps();
+      case LocationChoice.manual:
+        final name = await showPlaceNameDialog(context, initial: _placeName);
+        // Um local escrito à mão não tem coordenadas (não aparece no mapa).
+        if (name != null && mounted) {
+          setState(() {
+            _placeName = name;
+            _location = null;
+          });
+        }
+      case LocationChoice.remove:
+        setState(() {
+          _location = null;
+          _placeName = null;
+        });
     }
+  }
+
+  /// A disciplina vem do projeto: explica isso e deixa abrir o Editar projeto.
+  Future<void> _showDiscipline() async {
+    final project = widget.diaryController.projectNamed(_project);
+    if (project == null) return;
+    final change = await showDisciplineInfoSheet(
+      context,
+      discipline: _disciplineLabel,
+      project: project.name,
+      canChange: widget.diaryController.canEditProject(project),
+    );
+    if (!change || !mounted) return;
+    final updated = await Navigator.pushNamed(context, AppRoutes.editProject, arguments: project);
+    // O nome do projeto também pode ter mudado no Editar projeto.
+    if (updated is Project && mounted) setState(() => _project = updated.name);
+  }
+
+  Future<void> _useGps() async {
     if (!widget.settingsController.locationEnabled) {
       await showAlert(
         context,
@@ -257,7 +292,13 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     setState(() => _isLocating = true);
     try {
       final location = await widget.diaryController.currentLocation();
-      if (mounted) setState(() => _location = location);
+      // As coordenadas novas substituem um local escrito à mão.
+      if (mounted) {
+        setState(() {
+          _location = location;
+          _placeName = null;
+        });
+      }
       // Em vez das coordenadas, mostra-se e guarda-se o nome do sítio.
       final name = await widget.diaryController.placeNameFor(location.latitude, location.longitude);
       if (mounted && name != null) setState(() => _placeName = name);
@@ -415,6 +456,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         project: _project.isEmpty ? 'Sem projetos' : _project,
                         projects: widget.diaryController.projectNames,
                         onProjectChanged: (project) => setState(() => _project = project),
+                        onLocationTap: _isLocating ? null : _chooseLocation,
+                        onDisciplineTap: _project.isEmpty ? null : _showDiscipline,
                       ),
                       const SizedBox(height: 14),
                       AppTextField(

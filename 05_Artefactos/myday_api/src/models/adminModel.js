@@ -57,6 +57,35 @@ async function desafioAtual(utilizadorId) {
   return rows[0] ?? null;
 }
 
+// O estado de um desafio é calculado pelas datas, por isso mudar o estado é
+// mudar as datas:
+// - 'ativo': começa hoje (se ainda não tinha começado) e, se já tinha
+//   terminado, fica aberto mais 7 dias (até daqui a 6 dias);
+// - 'terminado': acaba ontem.
+async function mudarEstado(desafioId, estado) {
+  if (estado === 'ativo') {
+    await db.query(
+      `update desafio
+          set des_dt_inicio = least(des_dt_inicio, curdate()),
+              des_dt_fim = case when des_dt_fim < curdate()
+                                then date_add(curdate(), interval 6 day)
+                                else des_dt_fim end
+        where des_id = ?`,
+      [desafioId],
+    );
+  } else {
+    await db.query(
+      `update desafio
+          set des_dt_fim = date_sub(curdate(), interval 1 day),
+              des_dt_inicio = least(des_dt_inicio, date_sub(curdate(), interval 1 day))
+        where des_id = ?`,
+      [desafioId],
+    );
+  }
+  const lista = await desafios();
+  return lista.find((desafio) => desafio.des_id === desafioId);
+}
+
 async function desafioExiste(id) {
   const [rows] = await db.query('select des_id from desafio where des_id = ?', [id]);
   return rows.length > 0;
@@ -107,5 +136,6 @@ module.exports = {
   desafioAtual,
   desafioExiste,
   participar,
+  mudarEstado,
   seguidoresPorEstudante,
 };

@@ -372,6 +372,17 @@ class FakeServer {
         'participo': sessao != null && participacoes.contains((sessao['id'] as int, 3)),
       });
     }
+    if (segments.length == 3 && segments.first == 'desafios' && segments[2] == 'estado') {
+      // Como a API: só o administrador muda o estado (ativo ou terminado).
+      if (sessao?['admin'] != true) return _json({'erro': 'Só um administrador pode fazer isto.'}, 403);
+      final estado = body!['estado'];
+      if (estado != 'ativo' && estado != 'terminado') {
+        return _json({'erro': 'O estado tem de ser: ativo ou terminado.'}, 400);
+      }
+      final desafio = _desafios.firstWhere((d) => d['id'] == int.parse(segments[1]));
+      desafio['estado'] = estado;
+      return _json(desafio);
+    }
     if (segments.length == 3 && segments.first == 'desafios' && segments[2] == 'participar') {
       if (sessao == null) return _json({'erro': 'Tens de entrar na tua conta.'}, 401);
       participacoes.add((sessao['id'] as int, int.parse(segments[1])));

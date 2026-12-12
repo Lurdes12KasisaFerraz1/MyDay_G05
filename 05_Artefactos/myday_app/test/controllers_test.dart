@@ -161,6 +161,28 @@ void main() {
       expect(student.currentUser?.id, 3);
     });
 
+    test('o administrador termina e reabre um desafio', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final admin = AdminController(server.api, auth);
+      await admin.load();
+      final challenge = admin.challenges.first;
+      expect(challenge.status, ChallengeStatus.active);
+
+      final finished = await admin.changeChallengeStatus(challenge, ChallengeStatus.finished);
+      expect(finished.status, ChallengeStatus.finished);
+      expect(admin.challenges.first.status, ChallengeStatus.finished);
+
+      final reopened = await admin.changeChallengeStatus(finished, ChallengeStatus.active);
+      expect(reopened.status, ChallengeStatus.active);
+
+      // Não se volta a "agendado".
+      await expectLater(
+        admin.changeChallengeStatus(reopened, ChallengeStatus.scheduled),
+        throwsA(isA<AppException>()),
+      );
+    });
+
     test('o administrador vê a estatística dos seguidores', () async {
       final server = FakeServer();
       final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');

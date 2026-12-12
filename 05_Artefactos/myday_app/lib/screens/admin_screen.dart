@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/admin_controller.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/load_status.dart';
+import '../models/challenge.dart';
 import '../models/post.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
@@ -92,6 +93,32 @@ class _AdminScreenState extends State<AdminScreen> {
       action: 'Remover',
     );
     if (ok) await _run(() => _admin.removePost(post), 'Publicação removida.');
+  }
+
+  /// Muda o estado de um desafio, depois de o administrador confirmar.
+  Future<void> _changeChallengeStatus(Challenge challenge, ChallengeStatus newStatus) async {
+    final (title, message, action, success) = switch ((challenge.status, newStatus)) {
+      (ChallengeStatus.scheduled, _) => (
+          'Começar "${challenge.title}" agora?',
+          'O desafio passa a começar hoje e fica ativo até ${DateFormatter.dayMonth(challenge.end)}.',
+          'Começar',
+          'O desafio começou.',
+        ),
+      (ChallengeStatus.active, _) => (
+          'Terminar "${challenge.title}"?',
+          'O desafio passa a ter terminado ontem e sai da Comunidade.',
+          'Terminar',
+          'O desafio terminou.',
+        ),
+      _ => (
+          'Reabrir "${challenge.title}"?',
+          'O desafio volta a estar ativo durante mais 7 dias.',
+          'Reabrir',
+          'O desafio foi reaberto.',
+        ),
+    };
+    final ok = await _confirm(title: title, message: message, action: action);
+    if (ok) await _run(() => _admin.changeChallengeStatus(challenge, newStatus), success);
   }
 
   Future<void> _newChallenge() async {
@@ -189,7 +216,10 @@ class _AdminScreenState extends State<AdminScreen> {
                     const SizedBox(height: 10),
                     if (_admin.challenges.isEmpty) const AdminEmptyNote('Ainda não há desafios.'),
                     for (final challenge in _admin.challenges) ...[
-                      AdminChallengeCard(challenge: challenge),
+                      AdminChallengeCard(
+                        challenge: challenge,
+                        onChangeStatus: (newStatus) => _changeChallengeStatus(challenge, newStatus),
+                      ),
                       const SizedBox(height: 10),
                     ],
                     const SizedBox(height: 12),

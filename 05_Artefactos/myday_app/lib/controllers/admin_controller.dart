@@ -158,6 +158,23 @@ class AdminController extends ChangeNotifier {
     return challenge;
   }
 
+  /// Começa um desafio agendado, termina um ativo ou reabre um terminado.
+  /// A API muda as datas, porque o estado é calculado a partir delas.
+  Future<Challenge> changeChallengeStatus(Challenge challenge, ChallengeStatus newStatus) async {
+    _requireAdmin();
+    if (newStatus == ChallengeStatus.scheduled) {
+      throw const AppException('Um desafio só pode passar a ativo ou a terminado.', title: 'Estado inválido');
+    }
+    final apiStatus = newStatus == ChallengeStatus.active ? 'ativo' : 'terminado';
+    final updated = await _api.changeChallengeStatus(challenge.id, apiStatus);
+    _challenges = [
+      for (final item in _challenges) item.id == updated.id ? updated : item,
+    ];
+    notifyListeners();
+    await _refreshSummary();
+    return updated;
+  }
+
   /// Ao terminar a sessão, nada do administrador fica em memória.
   void clear() {
     _summary = null;

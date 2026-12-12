@@ -294,6 +294,13 @@ class MyDayApi {
   }
 
   /// Desafio da semana (pode não haver nenhum).
+  /// Muda o estado de um desafio ([status] = 'ativo' ou 'terminado'); só para administradores.
+  Future<Challenge> changeChallengeStatus(int id, String status) async {
+    final body = jsonEncode({'estado': status});
+    final data = await _send(() => _client.patch(_uri('/desafios/$id/estado'), headers: _jsonHeaders, body: body));
+    return Challenge.fromJson(data as Map<String, dynamic>);
+  }
+
   Future<Challenge?> fetchCurrentChallenge() async {
     final data = await _send(() => _client.get(_uri('/desafios/atual'), headers: _headers));
     return data == null ? null : Challenge.fromJson(data as Map<String, dynamic>);

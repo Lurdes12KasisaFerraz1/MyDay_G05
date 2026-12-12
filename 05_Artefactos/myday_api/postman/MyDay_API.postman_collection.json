@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "0cb5f0af-4925-4046-8018-3d7a8d625c19",
+    "_postman_id": "62c45ded-598d-4f4f-ac44-36d5750a60cb",
     "name": "MyDay API",
     "description": "Pedidos da API do MyDay (05_Artefactos/myday_api), Grupo G05, IADE.\n\nAntes de começar: MySQL ligado, os dois scripts SQL executados (01_create e 02_inserts) e a API a correr com `npm start`. Se a porta no .env não for 3000, muda a variável `baseUrl` da coleção.\n\nCorre primeiro **1. Contas › Entrar como estudante** e **Entrar como administradora**: os tokens ficam guardados nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos. Também podes correr a coleção toda, por ordem, no Collection Runner: cada pedido tem testes que confirmam o código de resposta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -2477,6 +2477,104 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminar o desafio 1 (Semana do laboratório)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/desafios/1/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "desafios",
+                "1",
+                "estado"
+              ]
+            },
+            "description": "O estado é calculado pelas datas: 'terminado' acaba o desafio ontem; 'ativo' começa-o hoje (ou reabre-o por 7 dias).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"terminado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"Ficou terminado\", () => pm.expect(pm.response.json().estado).to.eql(\"terminado\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mudar o estado como estudante (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/desafios/1/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "desafios",
+                "1",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ativo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.expect(pm.response.code).to.be.oneOf([403]));"
                 ]
               }
             }

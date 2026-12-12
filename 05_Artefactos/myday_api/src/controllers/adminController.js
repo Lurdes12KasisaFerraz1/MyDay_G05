@@ -116,6 +116,27 @@ async function publicacoes(req, res, next) {
   }
 }
 
+// Estados para que o administrador pode mudar um desafio.
+const ESTADOS_DE_DESAFIO = ['ativo', 'terminado'];
+
+// PATCH /desafios/:id/estado com { estado: 'ativo' | 'terminado' }.
+async function mudarEstadoDesafio(req, res, next) {
+  try {
+    exigirAdmin(req);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new ErroApi(400, 'O id tem de ser um número inteiro positivo.');
+    if (!(await adminModel.desafioExiste(id))) throw new ErroApi(404, 'Desafio não encontrado.');
+    const estado = req.body.estado;
+    if (!ESTADOS_DE_DESAFIO.includes(estado)) {
+      throw new ErroApi(400, 'O estado tem de ser: ativo ou terminado.');
+    }
+    const desafio = await adminModel.mudarEstado(id, estado);
+    res.json(desafioJson(desafio));
+  } catch (error) {
+    next(error);
+  }
+}
+
 // Estatística do número de seguidores por estudante: tabela de frequências,
 // média, mediana, moda, variância, desvio-padrão, quartis e valores atípicos.
 async function estatisticaSeguidores(req, res, next) {
@@ -159,5 +180,6 @@ module.exports = {
   criarDesafio,
   desafioAtual,
   participar,
+  mudarEstadoDesafio,
   estatisticaSeguidores,
 };

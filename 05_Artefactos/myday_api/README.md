@@ -76,6 +76,7 @@ Todas as contas de exemplo entram com a palavra-passe `myday123`, por exemplo `l
 | PUT / DELETE | `/notas/:id/favorito` 🔒 | Marca / tira dos favoritos; devolve a nota com `favoritos` e `favorito` | 200, 401, 404 |
 | GET | `/desafios/atual` | Desafio da semana (o mais curto dos que estão a decorrer), com `participo` | 200 |
 | POST | `/desafios/:id/participar` 🔒 | Inscreve no desafio (`utilizador_desafio`) | 204, 401, 404 |
+| PATCH | `/desafios/:id/estado` 🔒 | O administrador muda o estado (`ativo` ou `terminado`). Como o estado é calculado pelas datas, `ativo` começa o desafio hoje (e reabre-o por 7 dias se já tinha terminado) e `terminado` acaba-o ontem | 200, 400, 403, 404 |
 | GET | `/grupos` 🔒 | Grupos com membros, lembrete e número de projetos partilhados entre membros | 200, 401 |
 | POST / DELETE | `/grupos/:id/membros` 🔒 | Entrar / sair do grupo (o dono não sai) | 200, 400, 401, 404 |
 | PATCH | `/grupos/:id/lembrete` 🔒 | Liga ou desliga o lembrete (`ativo`), só membros | 200, 403 |
@@ -125,7 +126,7 @@ O ficheiro `testes.http` tem todos os pedidos prontos a correr no VS Code com a 
 
 ## Testar no Postman
 
-A coleção `postman/MyDay_API.postman_collection.json` tem 66 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
+A coleção `postman/MyDay_API.postman_collection.json` tem 68 pedidos, organizados em pastas: Estado, Contas, Projetos, Notas (CRUD), Comunidade, Desafios, Pessoas, Grupos, Mensagens e Administração.
 
 1. No Postman: **Import** → escolher o ficheiro.
 2. Com a API a correr, abrir **1. Contas** e enviar **Entrar como estudante** e **Entrar como administradora**. Os tokens ficam nas variáveis `token` e `tokenAdmin` e os outros pedidos usam-nos sozinhos.

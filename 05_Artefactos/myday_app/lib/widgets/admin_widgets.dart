@@ -263,13 +263,23 @@ class AdminUserTile extends StatelessWidget {
 }
 
 class AdminChallengeCard extends StatelessWidget {
-  const AdminChallengeCard({super.key, required this.challenge});
+  const AdminChallengeCard({super.key, required this.challenge, required this.onChangeStatus});
 
   final Challenge challenge;
+
+  /// Recebe o estado novo: ativo (começar ou reabrir) ou terminado.
+  final ValueChanged<ChallengeStatus> onChangeStatus;
 
   @override
   Widget build(BuildContext context) {
     final isActive = challenge.status == ChallengeStatus.active;
+
+    // A ação que faz sentido para cada estado.
+    final (actionLabel, newStatus) = switch (challenge.status) {
+      ChallengeStatus.scheduled => ('Começar agora', ChallengeStatus.active),
+      ChallengeStatus.active => ('Terminar agora', ChallengeStatus.finished),
+      ChallengeStatus.finished => ('Reabrir', ChallengeStatus.active),
+    };
     final participants = challenge.participants == 1 ? '1 participante' : '${challenge.participants} participantes';
 
     return Container(
@@ -294,6 +304,12 @@ class AdminChallengeCard extends StatelessWidget {
                 Text(
                   '${DateFormatter.range(challenge.start, challenge.end)} · $participants',
                   style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 4),
+                AdminActionButton(
+                  label: actionLabel,
+                  isDanger: newStatus == ChallengeStatus.finished,
+                  onPressed: () => onChangeStatus(newStatus),
                 ),
               ],
             ),

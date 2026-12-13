@@ -126,9 +126,8 @@ class DiaryScreen extends StatelessWidget {
   }
 
   String _dayTitle(DateTime date) {
-    final now = DateTime.now();
-    if (DateFormatter.isSameDay(date, now)) return 'Hoje';
-    if (DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) return 'Ontem';
+    if (DateFormatter.isToday(date)) return 'Hoje';
+    if (DateFormatter.isYesterday(date)) return 'Ontem';
     return DateFormatter.dayOfMonth(date);
   }
 

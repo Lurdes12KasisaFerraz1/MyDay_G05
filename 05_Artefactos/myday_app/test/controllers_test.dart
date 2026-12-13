@@ -1567,6 +1567,18 @@ void main() {
     });
   });
 
+  group('DateFormatter', () {
+    test('mostra a hora se foi hoje, "Ontem" se foi ontem e a data nos outros dias', () {
+      final now = DateTime.now();
+      final yesterday = DateTime(now.year, now.month, now.day - 1, 20, 30);
+      expect(DateFormatter.isToday(now), isTrue);
+      expect(DateFormatter.isYesterday(yesterday), isTrue);
+      expect(DateFormatter.when(DateTime(now.year, now.month, now.day, 9, 5)), '09:05');
+      expect(DateFormatter.when(yesterday), 'Ontem');
+      expect(DateFormatter.when(DateTime(2025, 1, 5, 10)), DateFormatter.shortDate(DateTime(2025, 1, 5)));
+    });
+  });
+
   group('SettingsController', () {
     test('as definições ficam guardadas quando a app fecha', () async {
       SharedPreferences.setMockInitialValues({});

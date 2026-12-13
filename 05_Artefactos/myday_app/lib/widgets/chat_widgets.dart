@@ -17,12 +17,9 @@ class DayDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final label = DateFormatter.isSameDay(date, now)
-        ? 'Hoje'
-        : DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))
-            ? 'Ontem'
-            : DateFormatter.longDate(date);
+    var label = DateFormatter.longDate(date);
+    if (DateFormatter.isToday(date)) label = 'Hoje';
+    if (DateFormatter.isYesterday(date)) label = 'Ontem';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

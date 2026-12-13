@@ -132,4 +132,19 @@ class DateFormatter {
   static bool isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
+
+  static bool isToday(DateTime date) => isSameDay(date, DateTime.now());
+
+  static bool isYesterday(DateTime date) {
+    final now = DateTime.now();
+    return isSameDay(date, DateTime(now.year, now.month, now.day - 1));
+  }
+
+  /// Quando foi uma mensagem ou notificação: a hora se foi hoje, "Ontem", ou a data.
+  /// O texto "Ontem" é traduzido pelo AppText que o mostra.
+  static String when(DateTime date) {
+    if (isToday(date)) return time(date);
+    if (isYesterday(date)) return 'Ontem';
+    return shortDate(date);
+  }
 }

@@ -199,14 +199,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 }
 
-/// Hora da última mensagem: só a hora se for hoje, "Ontem", ou a data.
-String _when(DateTime date) {
-  final now = DateTime.now();
-  if (DateFormatter.isSameDay(date, now)) return DateFormatter.time(date);
-  if (DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) return 'Ontem';
-  return DateFormatter.shortDate(date);
-}
-
 class _ConversationTile extends StatelessWidget {
   const _ConversationTile({required this.conversation, required this.onTap});
 
@@ -242,7 +234,7 @@ class _ConversationTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           AppText(
-            _when(lastMessage.sentAt),
+            DateFormatter.when(lastMessage.sentAt),
             style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.link : AppColors.textSubtle),
           ),
           const SizedBox(height: 6),
@@ -319,7 +311,7 @@ class _GroupConversationTile extends StatelessWidget {
         children: [
           if (message != null)
             AppText(
-              _when(message.sentAt),
+              DateFormatter.when(message.sentAt),
               style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.link : AppColors.textSubtle),
             ),
           const SizedBox(height: 6),

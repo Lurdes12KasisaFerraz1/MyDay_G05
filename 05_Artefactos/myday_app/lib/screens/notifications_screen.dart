@@ -114,13 +114,10 @@ class _NotificationTile extends StatelessWidget {
     };
   }
 
+  /// As notificações sem hora (lembretes do dia) ficam às 00:00: mostram "Hoje".
   String _when(DateTime date) {
-    final now = DateTime.now();
-    if (DateFormatter.isSameDay(date, now)) {
-      return date.hour == 0 && date.minute == 0 ? 'Hoje' : DateFormatter.time(date);
-    }
-    if (DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) return 'Ontem';
-    return DateFormatter.shortDate(date);
+    if (DateFormatter.isToday(date) && date.hour == 0 && date.minute == 0) return 'Hoje';
+    return DateFormatter.when(date);
   }
 
   @override

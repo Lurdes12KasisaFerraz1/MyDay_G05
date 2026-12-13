@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../controllers/auth_controller.dart';
 import '../controllers/message_controller.dart';
+import '../controllers/project_controller.dart';
+import '../models/group_message.dart';
+import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_routes.dart';
@@ -15,11 +19,20 @@ import '../widgets/person_avatar.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 
-/// Lista das conversas do utilizador.
+/// Lista das conversas do utilizador: as privadas e as dos grupos de que é
+/// membro, todas juntas e da mais recente para a mais antiga (como no WhatsApp).
+/// Os grupos continuam também em Projetos, com os membros e os projetos partilhados.
 class MessagesScreen extends StatefulWidget {
-  const MessagesScreen({super.key, required this.messageController});
+  const MessagesScreen({
+    super.key,
+    required this.messageController,
+    required this.projectController,
+    required this.authController,
+  });
 
   final MessageController messageController;
+  final ProjectController projectController;
+  final AuthController authController;
 
   @override
   State<MessagesScreen> createState() => _MessagesScreenState();
@@ -34,8 +47,17 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   void initState() {
     super.initState();
-    messageController.refresh();
-    _timer = Timer.periodic(const Duration(seconds: 10), (_) => messageController.refresh());
+    _refresh();
+    _timer = Timer.periodic(const Duration(seconds: 10), (_) => _refresh());
+  }
+
+  /// Procura mensagens novas nas conversas privadas e nos grupos.
+  Future<void> _refresh() async {
+    final groupIds = [for (final group in widget.projectController.myGroups) group.id];
+    await Future.wait([
+      messageController.refresh(),
+      messageController.refreshGroups(groupIds),
+    ]);
   }
 
   @override
@@ -46,6 +68,43 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   void _openChat(BuildContext context, User contact) {
     Navigator.pushNamed(context, AppRoutes.chat, arguments: contact);
+  }
+
+  void _openGroupChat(BuildContext context, StudyGroup group) {
+    Navigator.pushNamed(context, AppRoutes.groupChat, arguments: group);
+  }
+
+  /// Junta as conversas privadas e as dos grupos numa só lista, ordenada pela
+  /// última mensagem. Um grupo ainda sem mensagens conta pela data de criação.
+  List<({DateTime when, Widget tile})> _chatTiles(BuildContext context) {
+    final tiles = <({DateTime when, Widget tile})>[];
+
+    for (final conversation in messageController.conversations) {
+      tiles.add((
+        when: conversation.lastMessage.sentAt,
+        tile: _ConversationTile(
+          conversation: conversation,
+          onTap: () => _openChat(context, conversation.contact),
+        ),
+      ));
+    }
+
+    for (final group in widget.projectController.myGroups) {
+      final lastMessage = messageController.lastGroupMessage(group.id);
+      tiles.add((
+        when: lastMessage?.sentAt ?? group.createdAt,
+        tile: _GroupConversationTile(
+          group: group,
+          lastMessage: lastMessage,
+          unread: messageController.groupUnread(group.id),
+          currentUser: widget.authController.currentUser,
+          onTap: () => _openGroupChat(context, group),
+        ),
+      ));
+    }
+
+    tiles.sort((a, b) => b.when.compareTo(a.when));
+    return tiles;
   }
 
   Future<void> _newMessage(BuildContext context) async {
@@ -95,12 +154,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
       body: AppBackground(
         child: SafeArea(
           child: ListenableBuilder(
-            listenable: messageController,
+            listenable: Listenable.merge([messageController, widget.projectController]),
             builder: (context, _) {
-              final conversations = messageController.conversations;
+              final tiles = _chatTiles(context);
 
               return RefreshIndicator(
-                onRefresh: messageController.refresh,
+                onRefresh: _refresh,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
@@ -117,7 +176,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       ],
                     ),
                     const SizedBox(height: 18),
-                    if (conversations.isEmpty)
+                    if (tiles.isEmpty)
                       const _EmptyMessages()
                     else
                       Container(
@@ -125,11 +184,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         clipBehavior: Clip.antiAlias,
                         child: Column(
                           children: [
-                            for (final conversation in conversations)
-                              _ConversationTile(
-                                conversation: conversation,
-                                onTap: () => _openChat(context, conversation.contact),
-                              ),
+                            for (final item in tiles) item.tile,
                           ],
                         ),
                       ),
@@ -144,18 +199,19 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 }
 
+/// Hora da última mensagem: só a hora se for hoje, "Ontem", ou a data.
+String _when(DateTime date) {
+  final now = DateTime.now();
+  if (DateFormatter.isSameDay(date, now)) return DateFormatter.time(date);
+  if (DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) return 'Ontem';
+  return DateFormatter.shortDate(date);
+}
+
 class _ConversationTile extends StatelessWidget {
   const _ConversationTile({required this.conversation, required this.onTap});
 
   final Conversation conversation;
   final VoidCallback onTap;
-
-  String _when(DateTime date) {
-    final now = DateTime.now();
-    if (DateFormatter.isSameDay(date, now)) return DateFormatter.time(date);
-    if (DateFormatter.isSameDay(date, DateTime(now.year, now.month, now.day - 1))) return 'Ontem';
-    return DateFormatter.shortDate(date);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +245,83 @@ class _ConversationTile extends StatelessWidget {
             _when(lastMessage.sentAt),
             style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.link : AppColors.textSubtle),
           ),
+          const SizedBox(height: 6),
+          if (hasUnread)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
+              child: AppText(
+                '$unread',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Conversa de um grupo na lista: o nome do grupo, quem escreveu por último
+/// e o número de mensagens por ler.
+class _GroupConversationTile extends StatelessWidget {
+  const _GroupConversationTile({
+    required this.group,
+    required this.lastMessage,
+    required this.unread,
+    required this.currentUser,
+    required this.onTap,
+  });
+
+  final StudyGroup group;
+  final GroupMessage? lastMessage;
+  final int unread;
+  final User? currentUser;
+  final VoidCallback onTap;
+
+  String get _preview {
+    final message = lastMessage;
+    if (message == null) return tr('Ainda não há mensagens. Escreve a primeira!');
+    final me = currentUser;
+    if (me != null && message.author.isSamePerson(me)) return tr('Tu: {}', [message.text]);
+    return '${message.author.firstName}: ${message.text}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final message = lastMessage;
+    final hasUnread = unread > 0;
+
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      leading: const CircleAvatar(
+        radius: 24,
+        backgroundColor: AppColors.primary,
+        child: Icon(Icons.groups_rounded, color: Colors.white),
+      ),
+      title: AppText(
+        group.name,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+      ),
+      subtitle: AppText(
+        _preview,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w500,
+          color: hasUnread ? Colors.white : AppColors.textMuted,
+        ),
+      ),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (message != null)
+            AppText(
+              _when(message.sentAt),
+              style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.link : AppColors.textSubtle),
+            ),
           const SizedBox(height: 6),
           if (hasUnread)
             Container(

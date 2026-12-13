@@ -91,7 +91,12 @@ class MessageController extends ChangeNotifier {
     return result;
   }
 
-  int get unreadCount => conversations.fold(0, (total, conversation) => total + conversation.unread);
+  /// Mensagens por ler: das conversas privadas e dos grupos (o ponto vermelho).
+  int get unreadCount {
+    final private = conversations.fold(0, (total, conversation) => total + conversation.unread);
+    final groups = _groupMessages.keys.fold(0, (total, groupId) => total + groupUnread(groupId));
+    return private + groups;
+  }
 
   /// Pessoas a quem se pode escrever: todas as contas exceto a própria.
   List<User> get contacts {
@@ -151,6 +156,12 @@ class MessageController extends ChangeNotifier {
   final Map<int, int> _groupLastSeen = {};
 
   List<GroupMessage> groupMessages(int groupId) => _groupMessages[groupId] ?? const [];
+
+  /// Última mensagem do grupo, para a lista das Mensagens (null se não houver).
+  GroupMessage? lastGroupMessage(int groupId) {
+    final messages = groupMessages(groupId);
+    return messages.isEmpty ? null : messages.last;
+  }
 
   // Chave no telemóvel, por conta: "grupo_visto_<utilizador>_<grupo>".
   String _seenKey(int groupId) => 'grupo_visto_${_me?.id}_$groupId';

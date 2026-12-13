@@ -255,7 +255,11 @@ class _MyDayAppState extends State<MyDayApp> {
           notificationController: _notificationController,
           authController: _authController,
         ),
-      AppRoutes.messages => MessagesScreen(messageController: _messageController),
+      AppRoutes.messages => MessagesScreen(
+          messageController: _messageController,
+          projectController: _projectController,
+          authController: _authController,
+        ),
       AppRoutes.scanQr => const ScanQrScreen(),
       AppRoutes.person => PersonScreen(
           userId: settings.arguments! as int,

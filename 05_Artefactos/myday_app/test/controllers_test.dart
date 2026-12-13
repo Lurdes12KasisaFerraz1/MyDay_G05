@@ -844,6 +844,24 @@ void main() {
       expect(rodrigo.groupUnread(2), 0);
     });
 
+    test('as conversas dos grupos contam no ponto vermelho das Mensagens', () async {
+      final (diogoMessages, server) = await diogo();
+      final rodrigoApi = server.newApi();
+      final rodrigoAuth = AuthController(rodrigoApi);
+      await rodrigoAuth.login(_email, _password);
+      final rodrigo = MessageController(rodrigoApi, rodrigoAuth);
+      await rodrigo.refreshGroups([2]);
+      final before = rodrigo.unreadCount;
+
+      await diogoMessages.sendToGroup(2, 'Levem o portátil amanhã.');
+      await rodrigo.refreshGroups([2]);
+      expect(rodrigo.unreadCount, before + 1);
+      expect(rodrigo.lastGroupMessage(2)?.text, 'Levem o portátil amanhã.');
+
+      await rodrigo.markGroupAsRead(2);
+      expect(rodrigo.unreadCount, before);
+    });
+
     test('as mensagens novas aparecem sem sair da app', () async {
       final (messages, server) = await diogo();
       final before = messages.unreadCount;

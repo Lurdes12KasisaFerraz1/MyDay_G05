@@ -21,7 +21,7 @@ class CommunityController extends ChangeNotifier {
   CommunityFeed _feed = CommunityFeed.following;
   String _search = '';
   List<Post> _posts = [];
-  List<User> _followersToFollowBack = [];
+  List<User> _people = [];
   List<StudyGroup> _groups = [];
   Challenge? _challenge;
   LoadStatus _status = LoadStatus.idle;
@@ -35,7 +35,17 @@ class CommunityController extends ChangeNotifier {
   List<Post> get posts => List.unmodifiable(_posts);
 
   /// Pessoas que te seguem e que ainda não segues (secção "Seguem-te").
-  List<User> get followersToFollowBack => List.unmodifiable(_followersToFollowBack);
+  List<User> get followersToFollowBack => [
+        for (final person in _people)
+          if (person.followsMe && !person.iFollow) person,
+      ];
+
+  /// Pessoas que ainda não segues, de todos os cursos e instituições
+  /// (secção "Pessoas no MyDay" do Descobrir).
+  List<User> get peopleToDiscover => [
+        for (final person in _people)
+          if (!person.iFollow && !person.followsMe) person,
+      ];
 
   /// Grupos de que fazes parte (separador Grupos).
   List<StudyGroup> get groups => List.unmodifiable(_groups);
@@ -65,8 +75,7 @@ class CommunityController extends ChangeNotifier {
       if (request != _request) return;
       _posts = results[0] as List<Post>;
       _challenge = results[1] as Challenge?;
-      final people = results[2] as List<User>;
-      _followersToFollowBack = [for (final person in people) if (person.followsMe && !person.iFollow) person];
+      _people = results[2] as List<User>;
       _groups = _filterGroups(results[3] as List<StudyGroup>);
       _status = LoadStatus.success;
     } on AppException catch (error) {
@@ -114,17 +123,14 @@ class CommunityController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Segue de volta alguém da secção "Seguem-te" (tabela seguidor).
+  /// Segue alguém do Descobrir ("Seguem-te" ou "Pessoas no MyDay").
   Future<void> follow(User person) async {
-    final id = person.id;
-    if (id == null) return;
-    await _api.setFollowing(id, true);
-    _followersToFollowBack = [
-      for (final other in _followersToFollowBack)
-        if (!other.isSamePerson(person)) other,
-    ];
-    notifyListeners();
+    await changeFollowing(person, true);
   }
+
+  /// Todas as pessoas do MyDay (de todas as instituições), com "sigo" e
+  /// "segue-me". Usado nas listas de seguidores e de quem sigo.
+  Future<List<User>> loadPeople() => _api.fetchPeople();
 
   /// Perfil de uma pessoa, por exemplo depois de ler o código QR dela.
   Future<User> loadPerson(int userId) => _api.fetchPerson(userId);
@@ -134,13 +140,11 @@ class CommunityController extends ChangeNotifier {
     final id = person.id;
     if (id == null) throw const AppException('Esta pessoa não existe na base de dados.');
     final updated = await _api.setFollowing(id, follow);
-    if (follow) {
-      _followersToFollowBack = [
-        for (final other in _followersToFollowBack)
-          if (!other.isSamePerson(person)) other,
-      ];
-      notifyListeners();
+    // A mesma pessoa na lista do Descobrir passa a mostrar o novo estado.
+    for (final other in _people) {
+      if (other.isSamePerson(person)) other.iFollow = follow;
     }
+    notifyListeners();
     return updated;
   }
 
@@ -150,7 +154,7 @@ class CommunityController extends ChangeNotifier {
     _feed = CommunityFeed.following;
     _search = '';
     _posts = [];
-    _followersToFollowBack = [];
+    _people = [];
     _groups = [];
     _status = LoadStatus.idle;
     notifyListeners();

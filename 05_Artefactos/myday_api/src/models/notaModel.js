@@ -47,9 +47,9 @@ async function obter(id, quem) {
   return rows[0] ?? null;
 }
 
-// Feed da Comunidade. "seguir": de quem sigo; "descobrir": públicas de quem
-// ainda não sigo; "grupos": de quem está nos meus grupos. O convidado vê
-// todas as notas públicas.
+// Feed da Comunidade. "seguir": de quem sigo; "descobrir": todas as notas
+// públicas das outras pessoas, de qualquer curso ou instituição (IADE, FCUL…);
+// "grupos": de quem está nos meus grupos. O convidado vê todas as públicas.
 async function comunidade({ quem, feed, pesquisa }) {
   const v = idDe(quem);
   let sql = `select ${campos(quem)} ${ORIGEM} and ${podeVerNota({ id: v })}`;
@@ -60,7 +60,7 @@ async function comunidade({ quem, feed, pesquisa }) {
   } else {
     sql += ` and prj_uti_id <> ${v}`;
     if (feed === 'descobrir') {
-      sql += ` and nta_visibilidade = 'publico' and not ${segue(v, 'prj_uti_id')}`;
+      sql += " and nta_visibilidade = 'publico'";
     } else if (feed === 'grupos') {
       sql += ` and prj_uti_id in (select b.ugr_uti_id
                                     from utilizador_grupo a, utilizador_grupo b

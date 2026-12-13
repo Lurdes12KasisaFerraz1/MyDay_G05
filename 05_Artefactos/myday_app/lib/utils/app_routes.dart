@@ -26,4 +26,5 @@ class AppRoutes {
   static const String admin = '/admin';
   static const String scanQr = '/scan-qr';
   static const String person = '/person';
+  static const String people = '/people';
 }

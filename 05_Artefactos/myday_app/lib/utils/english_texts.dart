@@ -678,4 +678,11 @@ const Map<String, String> englishTexts = {
   'Tirar o local': 'Remove the place',
   'Mudar a disciplina do projeto': 'Change the project\'s subject',
   'A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.': 'The entry\'s subject is the one of the project “{}”: {}. Every entry in the project has the same subject.',
+  // Seguidores e pessoas.
+  'Pessoas no MyDay': 'People on MyDay',
+  'Ainda ninguém te segue.': 'Nobody follows you yet.',
+  'Ainda não segues ninguém.': 'You don\'t follow anyone yet.',
+  'Não há pessoas para mostrar.': 'There are no people to show.',
+  'Nome, curso ou instituição': 'Name, course or institution',
+  'ver o perfil de outras pessoas': 'see other people\'s profiles',
 };

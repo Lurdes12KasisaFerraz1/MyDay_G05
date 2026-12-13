@@ -381,7 +381,8 @@ class FakeServer {
         final autor = (p['autor'] as Map)['id'] as int;
         if (me == null) return p['visibilidade'] == 'publico';
         final segue = sigo[me]?.contains(autor) ?? false;
-        if (feed == 'descobrir') return !segue && p['visibilidade'] == 'publico';
+        // Como a API: o Descobrir mostra todas as públicas, de quem sigo ou não.
+        if (feed == 'descobrir') return p['visibilidade'] == 'publico';
         if (feed == 'grupos') return false;
         return segue;
       }).where((p) => q.isEmpty || (p['titulo'] as String).toLowerCase().contains(q));

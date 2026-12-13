@@ -259,6 +259,7 @@ Tudo o que se faz na app fica na base de dados: registos, projetos, comentários
 - **Definições do Perfil:** ficam guardadas no telemóvel. Com a *Localização* desligada o registo não pede a posição; com o *Microfone* desligado não se junta vídeo nem áudio; com os *Lembretes* desligados saem das notificações os lembretes dos grupos e da sequência de dias.
 - **Apagar comentários e mensagens:** no detalhe de um registo, *Apagar* por baixo de um comentário (quem o escreveu ou o dono do registo). Num chat privado, um toque longo numa mensagem que enviaste apaga-a para as duas pessoas. Tudo com confirmação.
 - **Mensagens:** botão de mensagens na Comunidade (com um ponto azul quando há mensagens por ler). Mostra as conversas da mais recente para a mais antiga, com o número de mensagens por ler; o lápis inicia uma conversa nova. No chat as mensagens ficam agrupadas por dia e a última enviada mostra se já foi *Lida*. O convidado é convidado a criar conta. As mensagens novas aparecem sem sair da app: com a conversa aberta a app procura-as de 5 em 5 segundos, na lista de 10 em 10 (ou ao puxar a lista para baixo) e no resto da app de 30 em 30.
+- **Seguidores e pessoas:** no Perfil, tocar em *Seguidores* ou *A seguir* abre a lista dessas pessoas, com pesquisa por nome, curso ou instituição e o botão *Seguir* / *A seguir*. Na Comunidade, o *Descobrir* mostra os registos públicos de toda a gente (IADE, FCUL e qualquer outra instituição) e a secção *Pessoas no MyDay*, com quem ainda não segues e *Ver todas*. Tocar numa pessoa (também na Pesquisa) abre o perfil dela, com *Seguir* e *Enviar mensagem*.
 - **Código QR do perfil:** o botão pequeno de QR no Perfil mostra o código (`myday://perfil/<id>`) e permite partilhá-lo (imagem + link). *Ler o código QR de um colega* abre a câmara; ao ler o QR de outra pessoa abre o perfil dela, com *Seguir* / *Deixar de seguir* e *Enviar mensagem*.
 - **Editar o perfil e mudar a palavra-passe:** no Perfil, o lápis ao lado do nome abre *Editar perfil* (nome, curso e instituição; o email não muda) e, em *Privacidade e permissões*, *Mudar palavra-passe* pede a atual, a nova (8+ caracteres) e a confirmação.
 - **Foto de perfil:** no Perfil (e no painel de Administração) toca-se na foto para tirar outra, escolher da galeria ou tirar a foto. A foto nova aparece logo em toda a app: publicações, grupos, conversas e contas do admin.
@@ -341,7 +342,8 @@ Todos os dados vêm da base de dados `myday` através da API Node.js em `05_Arte
 | Entrar / criar conta | `POST /auth/login`, `POST /auth/registo` |
 | Administração | `GET /admin/resumo`, `GET /utilizadores`, `PATCH /utilizadores/:id/bloquear` e `/desbloquear`, `GET` e `POST /desafios`, `PATCH /desafios/:id/estado`, `GET /admin/estatisticas/seguidores`, `GET /admin/publicacoes`, `DELETE /notas/:id` |
 | Comunidade (A seguir, Descobrir, pesquisa) | `GET /comunidade?feed=…&q=…` |
-| Descobrir: *Seguem-te* e *Seguir* | `GET /pessoas` (campos `sigo` e `segueMe`), `PUT /pessoas/:id/seguir` |
+| Descobrir: *Seguem-te*, *Pessoas no MyDay* e *Seguir* | `GET /pessoas` (campos `sigo` e `segueMe`), `PUT` e `DELETE /pessoas/:id/seguir` |
+| Perfil: listas de *Seguidores* e *A seguir* | `GET /pessoas` (filtradas por `segueMe` e `sigo`) |
 | Comunidade › Grupos | `GET /grupos` |
 | Desafio (do mês ou da semana), *Participar* / *A participar* | `GET /desafios/atual` (campo `participo`), `POST /desafios/:id/participar` |
 | Comentar / favoritar um registo | `POST /notas/:id/comentarios`, `PUT` e `DELETE /notas/:id/favorito` |
@@ -386,7 +388,7 @@ A fotografia, o vídeo e o áudio de cada registo são guardados na tabela `fich
 | GET | `/admin/resumo` 🔒 | Totais de utilizadores, projetos, notas, contas bloqueadas e desafios a decorrer (só administradores) | 200, 401, 403 |
 | GET | `/desafios` | Lista os desafios, com o criador, o estado (`agendado`, `ativo`, `terminado`) e o número de participantes | 200 |
 | POST | `/desafios` 🔒 | Cria um desafio (`titulo`, `descricao`, `inicio` e `fim` em AAAA-MM-DD; só administradores) | 201, 400, 401, 403 |
-| GET | `/comunidade` | Feed: `?feed=seguir` (quem sigo), `descobrir` (públicas de quem não sigo) ou `grupos`, e `&q=` para pesquisar. Sem sessão, só públicas | 200 |
+| GET | `/comunidade` | Feed: `?feed=seguir` (quem sigo), `descobrir` (todas as públicas das outras pessoas, de qualquer curso ou instituição) ou `grupos`, e `&q=` para pesquisar. Sem sessão, só públicas | 200 |
 | POST | `/notas/:id/comentarios` 🔒 | Comenta (`texto`); devolve os comentários da nota | 201, 400, 401, 404 |
 | DELETE | `/notas/:id/comentarios/:comentarioId` 🔒 | Apaga um comentário (quem o escreveu, o dono do registo ou um administrador); devolve os comentários que ficam | 200, 400, 401, 403, 404 |
 | PUT / DELETE | `/notas/:id/favorito` 🔒 | Marca / tira dos favoritos; devolve a nota com `favoritos` e `favorito` | 200, 401, 404 |

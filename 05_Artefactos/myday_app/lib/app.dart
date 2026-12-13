@@ -30,6 +30,7 @@ import 'screens/messages_screen.dart';
 import 'screens/new_entry_screen.dart';
 import 'screens/new_project_screen.dart';
 import 'screens/notifications_screen.dart';
+import 'screens/people_screen.dart';
 import 'screens/person_screen.dart';
 import 'screens/project_detail_screen.dart';
 import 'screens/scan_qr_screen.dart';
@@ -258,6 +259,11 @@ class _MyDayAppState extends State<MyDayApp> {
       AppRoutes.scanQr => const ScanQrScreen(),
       AppRoutes.person => PersonScreen(
           userId: settings.arguments! as int,
+          communityController: _communityController,
+          authController: _authController,
+        ),
+      AppRoutes.people => PeopleScreen(
+          list: settings.arguments! as PeopleList,
           communityController: _communityController,
           authController: _authController,
         ),

@@ -17,6 +17,7 @@ import '../widgets/profile_qr_sheet.dart';
 import '../widgets/profile_widgets.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
+import 'people_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
@@ -104,7 +105,11 @@ class ProfileScreen extends StatelessWidget {
         // Os números vêm da API (refreshProfile) e podem chegar depois.
         ListenableBuilder(
           listenable: authController,
-          builder: (context, _) => ProfileStatsCard(user: user),
+          builder: (context, _) => ProfileStatsCard(
+            user: user,
+            onFollowers: () => Navigator.pushNamed(context, AppRoutes.people, arguments: PeopleList.followers),
+            onFollowing: () => Navigator.pushNamed(context, AppRoutes.people, arguments: PeopleList.following),
+          ),
         ),
         const SizedBox(height: 22),
         const SectionHeader(title: 'Conquistas'),

@@ -87,8 +87,9 @@ class ProjectDetailScreen extends StatelessWidget {
   }
 
   Future<void> _newEntry(BuildContext context) async {
-    if (!await ensureAccount(context, authController, 'guardar registos'))
+    if (!await ensureAccount(context, authController, 'guardar registos')) {
       return;
+    }
     if (!context.mounted) return;
     if (!diaryController.canEditProject(project)) {
       await showAlert(

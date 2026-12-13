@@ -101,8 +101,10 @@ class _MainScreenState extends State<MainScreen> {
   /// novo para a resposta. Quem já participa ("A participar") vai direto ao registo.
   /// Cria um grupo novo e abre-o, para o dono juntar os membros.
   Future<void> _createGroup() async {
-    if (!await ensureAccount(context, widget.authController, 'criar um grupo'))
+    if (!await ensureAccount(
+        context, widget.authController, 'criar um grupo')) {
       return;
+    }
     if (!mounted) return;
     final data = await showNewGroupSheet(context);
     if (data == null || !mounted) return;

@@ -111,7 +111,9 @@ class DiaryController extends ChangeNotifier {
       if (location == null ||
           !coordinates.hasMatch(location) ||
           !entry.hasCoordinates ||
-          !canEdit(entry)) continue;
+          !canEdit(entry)) {
+        continue;
+      }
 
       final name =
           await _locationService.placeName(entry.latitude!, entry.longitude!);

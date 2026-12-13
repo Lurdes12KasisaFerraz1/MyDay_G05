@@ -297,11 +297,13 @@ class _GroupConversationTile extends StatelessWidget {
 
   String get _preview {
     final message = lastMessage;
-    if (message == null)
+    if (message == null) {
       return tr('Ainda não há mensagens. Escreve a primeira!');
+    }
     final me = currentUser;
-    if (me != null && message.author.isSamePerson(me))
+    if (me != null && message.author.isSamePerson(me)) {
       return tr('Tu: {}', [message.text]);
+    }
     return '${message.author.firstName}: ${message.text}';
   }
 

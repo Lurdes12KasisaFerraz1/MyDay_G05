@@ -44,8 +44,9 @@ class NotificationsScreen extends StatelessWidget {
             context, authController, 'participar no desafio')) {
       return;
     }
-    if (context.mounted)
+    if (context.mounted) {
       Navigator.pushNamed(context, route, arguments: arguments);
+    }
   }
 
   @override
@@ -159,8 +160,9 @@ class _NotificationTile extends StatelessWidget {
 
   /// As notificações sem hora (lembretes do dia) ficam às 00:00: mostram "Hoje".
   String _when(DateTime date) {
-    if (DateFormatter.isToday(date) && date.hour == 0 && date.minute == 0)
+    if (DateFormatter.isToday(date) && date.hour == 0 && date.minute == 0) {
       return 'Hoje';
+    }
     return DateFormatter.when(date);
   }
 

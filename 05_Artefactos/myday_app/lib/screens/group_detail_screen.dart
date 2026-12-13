@@ -41,14 +41,16 @@ class GroupDetailScreen extends StatelessWidget {
   Future<void> _join(BuildContext context) async {
     final user = authController.currentUser;
     if (user == null ||
-        !await ensureAccount(context, authController, 'entrar num grupo'))
+        !await ensureAccount(context, authController, 'entrar num grupo')) {
       return;
+    }
     if (!context.mounted) return;
 
     try {
       await projectController.joinGroup(_group, user);
-      if (context.mounted)
+      if (context.mounted) {
         showMessage(context, tr('Entraste no grupo {}.', [group.name]));
+      }
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -62,8 +64,9 @@ class GroupDetailScreen extends StatelessWidget {
       final person = await showAddMemberSheet(context, people);
       if (person == null) return;
       await projectController.addMember(_group, person);
-      if (context.mounted)
+      if (context.mounted) {
         showMessage(context, tr('{} entrou no grupo.', [person.name]));
+      }
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -94,8 +97,9 @@ class GroupDetailScreen extends StatelessWidget {
 
     try {
       await projectController.removeMember(_group, person);
-      if (context.mounted)
+      if (context.mounted) {
         showMessage(context, tr('{} saiu do grupo.', [person.name]));
+      }
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }

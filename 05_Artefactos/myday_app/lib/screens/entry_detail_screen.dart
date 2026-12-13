@@ -66,15 +66,19 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   Future<void> _edit() async {
-    if (!await ensureAccount(context, widget.authController, 'editar registos'))
+    if (!await ensureAccount(
+        context, widget.authController, 'editar registos')) {
       return;
+    }
     if (!mounted) return;
     Navigator.pushNamed(context, AppRoutes.editEntry, arguments: _entry);
   }
 
   Future<void> _delete() async {
-    if (!await ensureAccount(context, widget.authController, 'apagar registos'))
+    if (!await ensureAccount(
+        context, widget.authController, 'apagar registos')) {
       return;
+    }
     if (!mounted) return;
 
     final confirmed = await showDialog<bool>(
@@ -135,8 +139,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
 
   Future<void> _sendComment() async {
     if (_commentController.text.trim().isEmpty) return;
-    if (!await ensureAccount(context, widget.authController, 'comentar'))
+    if (!await ensureAccount(context, widget.authController, 'comentar')) {
       return;
+    }
     if (!mounted) return;
 
     try {
@@ -151,7 +156,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
 
   Future<void> _toggleFavorite() async {
     if (!await ensureAccount(
-        context, widget.authController, 'guardar favoritos')) return;
+        context, widget.authController, 'guardar favoritos')) {
+      return;
+    }
     try {
       await widget.diaryController.toggleFavorite(_entry);
     } on AppException catch (error) {

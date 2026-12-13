@@ -75,9 +75,10 @@ class _SignupScreenState extends State<SignupScreen> {
         password: _passwordController.text,
         course: _course,
       );
-      if (mounted)
+      if (mounted) {
         Navigator.pushNamedAndRemoveUntil(
             context, AppRoutes.home, (_) => false);
+      }
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
     } finally {

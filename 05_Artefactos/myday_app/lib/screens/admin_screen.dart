@@ -97,9 +97,10 @@ class _AdminScreenState extends State<AdminScreen> {
           [user.name]),
       action: 'Bloquear',
     );
-    if (ok)
+    if (ok) {
       await _run(() => _admin.blockUser(user),
           tr('A conta de {} foi bloqueada.', [user.firstName]));
+    }
   }
 
   Future<void> _removePost(Post post) async {
@@ -139,9 +140,10 @@ class _AdminScreenState extends State<AdminScreen> {
         ),
     };
     final ok = await _confirm(title: title, message: message, action: action);
-    if (ok)
+    if (ok) {
       await _run(
           () => _admin.changeChallengeStatus(challenge, newStatus), success);
+    }
   }
 
   Future<void> _newDiscipline() async {
@@ -163,9 +165,10 @@ class _AdminScreenState extends State<AdminScreen> {
           'A disciplina deixa de aparecer na lista quando se cria um projeto.',
       action: 'Apagar',
     );
-    if (ok)
+    if (ok) {
       await _run(
           () => _admin.deleteDiscipline(discipline), 'Disciplina apagada.');
+    }
   }
 
   Future<void> _newChallenge() async {

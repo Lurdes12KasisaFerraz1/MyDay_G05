@@ -106,8 +106,9 @@ class AdminController extends ChangeNotifier {
   Future<void> unlockUser(User user) async {
     _requireAdmin();
     final id = user.id;
-    if (id == null)
+    if (id == null) {
       throw const AppException('Esta conta não existe na base de dados.');
+    }
     await _api.unlockUser(id);
     user.failedLoginAttempts = 0;
     await _refreshSummary();
@@ -117,8 +118,9 @@ class AdminController extends ChangeNotifier {
   Future<void> blockUser(User user) async {
     _requireAdmin();
     final id = user.id;
-    if (id == null)
+    if (id == null) {
       throw const AppException('Esta conta não existe na base de dados.');
+    }
     if (user.isAdmin) {
       throw const AppException('Não é possível bloquear um administrador.',
           title: 'Sem permissão');

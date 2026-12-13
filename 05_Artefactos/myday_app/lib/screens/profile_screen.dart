@@ -93,8 +93,9 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = authController.currentUser;
     if (user == null) return const SizedBox.shrink();
-    if (user.isGuest)
+    if (user.isGuest) {
       return _GuestProfile(onBack: onBack, onLeave: () => _logout(context));
+    }
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),

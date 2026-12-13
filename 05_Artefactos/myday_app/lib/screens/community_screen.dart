@@ -69,8 +69,9 @@ class CommunityScreen extends StatelessWidget {
   Future<void> _follow(BuildContext context, User person) async {
     try {
       await communityController.follow(person);
-      if (context.mounted)
+      if (context.mounted) {
         showMessage(context, tr('Agora segues {}.', [person.firstName]));
+      }
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -79,8 +80,9 @@ class CommunityScreen extends StatelessWidget {
   /// Abre o perfil de uma pessoa (com Seguir e Enviar mensagem).
   void _openPerson(BuildContext context, User person) {
     final id = person.id;
-    if (id != null)
+    if (id != null) {
       Navigator.pushNamed(context, AppRoutes.person, arguments: id);
+    }
   }
 
   /// Abre a publicação no ecrã do registo, onde se veem e escrevem comentários.

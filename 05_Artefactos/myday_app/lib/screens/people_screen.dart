@@ -82,8 +82,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
 
   void _openPerson(User person) {
     final id = person.id;
-    if (id != null)
+    if (id != null) {
       Navigator.pushNamed(context, AppRoutes.person, arguments: id);
+    }
   }
 
   @override

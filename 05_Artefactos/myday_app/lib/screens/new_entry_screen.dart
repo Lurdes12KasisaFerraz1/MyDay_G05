@@ -90,8 +90,9 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       _textController.text = entry.text;
       _tagsController.text = entry.tags.map((tag) => '#$tag').join(' ');
       _placeName = entry.location;
-      if (entry.hasCoordinates)
+      if (entry.hasCoordinates) {
         _location = (latitude: entry.latitude!, longitude: entry.longitude!);
+      }
     }
   }
 

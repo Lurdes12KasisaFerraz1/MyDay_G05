@@ -161,8 +161,9 @@ class MessageController extends ChangeNotifier {
           title: 'Mensagem demasiado longa');
     }
     final contactId = contact.id;
-    if (contactId == null)
+    if (contactId == null) {
       throw const AppException('Esta pessoa não existe na base de dados.');
+    }
 
     _messages = await _api.sendMessage(contactId, content);
     notifyListeners();

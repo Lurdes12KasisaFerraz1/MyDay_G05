@@ -53,8 +53,9 @@ class ProjectsScreen extends StatelessWidget {
   /// O filtro escolhido mostra quantos projetos tem, por exemplo "Só amigos · 2".
   String _labelWithCount(EntryVisibility? visibility) {
     final label = _filterLabel(visibility);
-    if (visibility == null || visibility != projectController.filter)
+    if (visibility == null || visibility != projectController.filter) {
       return label;
+    }
     return '${tr(label)} · ${projectController.projects.length}';
   }
 

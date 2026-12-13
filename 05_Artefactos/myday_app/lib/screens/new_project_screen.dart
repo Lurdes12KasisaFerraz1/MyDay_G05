@@ -58,7 +58,9 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     if (project == null) return disciplines.isEmpty ? null : disciplines.first;
     for (final discipline in disciplines) {
       if (discipline.id == project.disciplineId ||
-          discipline.name == project.disciplineName) return discipline;
+          discipline.name == project.disciplineName) {
+        return discipline;
+      }
     }
     return null;
   }
@@ -74,8 +76,9 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     final bytes = _coverChoice?.bytes;
     if (bytes != null) return MemoryImage(bytes);
     final editing = widget.projectToEdit;
-    if (editing != null && _coverChoice == null)
+    if (editing != null && _coverChoice == null) {
       return AppImages.provider(editing.coverImage);
+    }
     final suggested = AppImages.coverNotIn(
         Subject.fromDiscipline(_discipline?.name),
         widget.projectController.usedCovers);

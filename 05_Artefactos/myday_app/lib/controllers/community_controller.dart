@@ -164,8 +164,9 @@ class CommunityController extends ChangeNotifier {
   /// Segue ou deixa de seguir uma pessoa e devolve o perfil atualizado.
   Future<User> changeFollowing(User person, bool follow) async {
     final id = person.id;
-    if (id == null)
+    if (id == null) {
       throw const AppException('Esta pessoa não existe na base de dados.');
+    }
     final updated = await _api.setFollowing(id, follow);
     // A mesma pessoa na lista do Descobrir passa a mostrar o novo estado.
     for (final other in _people) {

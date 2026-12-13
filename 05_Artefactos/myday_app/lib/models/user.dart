@@ -5,8 +5,6 @@ class User {
     this.id,
     required this.name,
     required this.email,
-    this.password = '',
-    this.phone = '',
     required this.course,
     this.courseName,
     this.institution,
@@ -47,8 +45,6 @@ class User {
   int? id;
   final String name;
   final String email;
-  String password;
-  final String phone;
   final String course;
 
   /// Curso (uti_curso) e instituição (uti_instituicao) em separado, para o

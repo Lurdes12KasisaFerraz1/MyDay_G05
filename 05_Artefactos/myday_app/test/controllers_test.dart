@@ -67,7 +67,8 @@ Future<(ProjectController, DiaryController)> _carla(FakeServer server) async {
 }
 
 /// Controladores ligados ao servidor falso, já com os dados carregados.
-Future<(ProjectController, DiaryController)> _loaded(FakeServer server, [AuthController? auth]) async {
+Future<(ProjectController, DiaryController)> _loaded(FakeServer server,
+    [AuthController? auth]) async {
   final api = server.api;
   final projects = ProjectController(api)..setUser(auth?.currentUser);
   final diary = DiaryController(api, LocationService(), projects);
@@ -109,7 +110,8 @@ void main() {
     });
 
     test('entra com uma conta que só existe na base de dados', () async {
-      final auth = await _loggedIn(FakeServer(), email: _diogo, password: _diogoPassword);
+      final auth = await _loggedIn(FakeServer(),
+          email: _diogo, password: _diogoPassword);
 
       expect(auth.currentUser?.name, 'Diogo Martins');
       expect(auth.currentUser?.course, 'Engenharia Informática · IADE');
@@ -123,11 +125,13 @@ void main() {
       for (var attempt = 1; attempt <= 3; attempt++) {
         await expectLater(
           auth.login(_email, 'errada'),
-          throwsA(isA<AppException>().having((e) => e.title, 'title', 'Não foi possível entrar')),
+          throwsA(isA<AppException>()
+              .having((e) => e.title, 'title', 'Não foi possível entrar')),
         );
       }
       // Mesmo com a palavra-passe certa continua bloqueada.
-      await expectLater(auth.login(_email, _password), throwsA(isA<AppException>()));
+      await expectLater(
+          auth.login(_email, _password), throwsA(isA<AppException>()));
       expect(auth.currentUser, isNull);
       expect(server.utilizadores.first['tentativas'], 3);
     });
@@ -147,7 +151,9 @@ void main() {
     // Cada teste começa com o armazenamento vazio.
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('com "Manter sessão iniciada" guarda o token; ao abrir a app outra vez entra sem palavra-passe', () async {
+    test(
+        'com "Manter sessão iniciada" guarda o token; ao abrir a app outra vez entra sem palavra-passe',
+        () async {
       final server = FakeServer();
       final auth = await _loggedIn(server, keepSession: true);
       await auth.storageDone;
@@ -163,7 +169,8 @@ void main() {
       expect(reopened.currentUser?.firstName, 'Rodrigo');
     });
 
-    test('sem "Manter sessão iniciada" (por defeito) o token não fica guardado', () async {
+    test('sem "Manter sessão iniciada" (por defeito) o token não fica guardado',
+        () async {
       final server = FakeServer();
       final auth = await _loggedIn(server);
       await auth.storageDone;
@@ -193,7 +200,8 @@ void main() {
     });
 
     test('um token guardado que a API já não aceita é apagado', () async {
-      SharedPreferences.setMockInitialValues({AuthController.tokenKey: 'token-999'});
+      SharedPreferences.setMockInitialValues(
+          {AuthController.tokenKey: 'token-999'});
       final server = FakeServer();
       final auth = _newAuth(server);
 
@@ -208,8 +216,11 @@ void main() {
       expect(prefs.getString(AuthController.tokenKey), isNull);
     });
 
-    test('sem ligação ao servidor não entra, mas o token fica para a próxima vez', () async {
-      SharedPreferences.setMockInitialValues({AuthController.tokenKey: 'token-3'});
+    test(
+        'sem ligação ao servidor não entra, mas o token fica para a próxima vez',
+        () async {
+      SharedPreferences.setMockInitialValues(
+          {AuthController.tokenKey: 'token-3'});
       final server = FakeServer()..offline = true;
       final auth = _newAuth(server);
 
@@ -220,7 +231,8 @@ void main() {
       expect(prefs.getString(AuthController.tokenKey), 'token-3');
     });
 
-    test('quando a API responde 401 a sessão termina e a app sabe que expirou', () async {
+    test('quando a API responde 401 a sessão termina e a app sabe que expirou',
+        () async {
       final server = FakeServer();
       final auth = await _loggedIn(server, keepSession: true);
 
@@ -228,7 +240,8 @@ void main() {
       server.api.token = 'token-999';
       await expectLater(
         server.api.fetchCurrentUser(),
-        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Sessão terminada')),
+        throwsA(isA<AppException>()
+            .having((e) => e.title, 'title', 'Sessão terminada')),
       );
       await auth.storageDone;
 
@@ -241,24 +254,28 @@ void main() {
       expect(prefs.getString(AuthController.tokenKey), isNull);
     });
 
-    test('a palavra-passe errada no Entrar não conta como sessão terminada', () async {
+    test('a palavra-passe errada no Entrar não conta como sessão terminada',
+        () async {
       final auth = _newAuth(FakeServer());
 
       await expectLater(
         auth.login(_email, 'errada'),
-        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Não foi possível entrar')),
+        throwsA(isA<AppException>()
+            .having((e) => e.title, 'title', 'Não foi possível entrar')),
       );
       expect(auth.takeSessionExpired(), isFalse);
     });
   });
 
   group('Editar o perfil e mudar a palavra-passe', () {
-    test('muda o nome, o curso e a instituição; o email e os contadores ficam', () async {
+    test('muda o nome, o curso e a instituição; o email e os contadores ficam',
+        () async {
       final server = FakeServer();
       final auth = await _loggedIn(server);
       auth.currentUser!.followers = 7;
 
-      final updated = await auth.updateProfile(name: 'Rodrigo R.', course: 'Design', institution: 'IADE');
+      final updated = await auth.updateProfile(
+          name: 'Rodrigo R.', course: 'Design', institution: 'IADE');
 
       expect(updated.name, 'Rodrigo R.');
       expect(updated.course, 'Design · IADE');
@@ -273,7 +290,8 @@ void main() {
       final server = FakeServer();
       final auth = await _loggedIn(server);
 
-      final updated = await auth.updateProfile(name: 'Rodrigo Rodrigues', course: '', institution: '');
+      final updated = await auth.updateProfile(
+          name: 'Rodrigo Rodrigues', course: '', institution: '');
       expect(updated.course, 'Sem curso indicado');
     });
 
@@ -282,7 +300,8 @@ void main() {
 
       await expectLater(
         auth.updateProfile(name: '  ', course: '', institution: ''),
-        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Falta o nome')),
+        throwsA(isA<AppException>()
+            .having((e) => e.title, 'title', 'Falta o nome')),
       );
     });
 
@@ -293,7 +312,8 @@ void main() {
       await auth.changePassword(current: _password, newPassword: 'nova2026x');
       auth.logout();
 
-      await expectLater(auth.login(_email, _password), throwsA(isA<AppException>()));
+      await expectLater(
+          auth.login(_email, _password), throwsA(isA<AppException>()));
       final user = await auth.login(_email, 'nova2026x');
       expect(user.id, 3);
     });
@@ -304,25 +324,35 @@ void main() {
 
       await expectLater(
         auth.changePassword(current: 'errada123', newPassword: 'nova2026x'),
-        throwsA(isA<AppException>().having((e) => e.message, 'message', 'A palavra-passe atual está errada.')),
+        throwsA(isA<AppException>().having(
+            (e) => e.message, 'message', 'A palavra-passe atual está errada.')),
       );
       expect(auth.currentUser, isNotNull);
       expect(auth.takeSessionExpired(), isFalse);
     });
 
-    test('a nova palavra-passe tem de ter 8 caracteres e ser diferente da atual', () async {
+    test(
+        'a nova palavra-passe tem de ter 8 caracteres e ser diferente da atual',
+        () async {
       final auth = await _loggedIn(FakeServer());
 
-      await expectLater(auth.changePassword(current: _password, newPassword: '123'), throwsA(isA<AppException>()));
-      await expectLater(auth.changePassword(current: _password, newPassword: _password), throwsA(isA<AppException>()));
+      await expectLater(
+          auth.changePassword(current: _password, newPassword: '123'),
+          throwsA(isA<AppException>()));
+      await expectLater(
+          auth.changePassword(current: _password, newPassword: _password),
+          throwsA(isA<AppException>()));
     });
   });
 
   group('Apagar comentários e mensagens privadas', () {
-    test('quem escreveu apaga o seu comentário; os outros (sem serem donos do registo) não', () async {
+    test(
+        'quem escreveu apaga o seu comentário; os outros (sem serem donos do registo) não',
+        () async {
       final server = FakeServer();
       // O Diogo comenta um registo do Rodrigo.
-      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final diogo =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final (_, diogoDiary) = await _loaded(server, diogo);
       final entry = (await server.api.fetchEntries()).first;
       await diogoDiary.addComment(entry, 'Bom resumo!');
@@ -336,7 +366,8 @@ void main() {
 
     test('o dono do registo apaga o comentário de outra pessoa', () async {
       final server = FakeServer();
-      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final diogo =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final (_, diogoDiary) = await _loaded(server, diogo);
       final entry = (await server.api.fetchEntries()).first;
       await diogoDiary.addComment(entry, 'Comentário do Diogo');
@@ -345,8 +376,10 @@ void main() {
       final rodrigoApi = server.newApi();
       final rodrigo = AuthController(rodrigoApi);
       await rodrigo.login(_email, _password);
-      final rodrigoProjects = ProjectController(rodrigoApi)..setUser(rodrigo.currentUser);
-      final rodrigoDiary = DiaryController(rodrigoApi, LocationService(), rodrigoProjects);
+      final rodrigoProjects = ProjectController(rodrigoApi)
+        ..setUser(rodrigo.currentUser);
+      final rodrigoDiary =
+          DiaryController(rodrigoApi, LocationService(), rodrigoProjects);
       await rodrigoProjects.load();
       await rodrigoDiary.load();
       final mine = rodrigoDiary.entryById(entry.id)!;
@@ -358,27 +391,34 @@ void main() {
       expect(mine.comments, isEmpty);
     });
 
-    test('apagar uma mensagem privada que enviei; a de outra pessoa não', () async {
+    test('apagar uma mensagem privada que enviei; a de outra pessoa não',
+        () async {
       final server = FakeServer();
-      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final diogo =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final messages = MessageController(server.api, diogo);
       await messages.load();
       // A Carla (id 1) já tem conversa com o Diogo.
-      final contact = messages.conversations.firstWhere((c) => c.contact.id == 1).contact;
+      final contact =
+          messages.conversations.firstWhere((c) => c.contact.id == 1).contact;
 
       await messages.send(contact, 'Vou apagar isto');
       final sent = messages.messagesWith(contact).last;
       await messages.deleteMessage(sent);
-      expect(messages.messagesWith(contact).any((m) => m.id == sent.id), isFalse);
+      expect(
+          messages.messagesWith(contact).any((m) => m.id == sent.id), isFalse);
 
       // A mensagem 1 foi a Carla que enviou ao Diogo.
-      final received = messages.messagesWith(contact).firstWhere((m) => m.senderId == 1);
-      await expectLater(messages.deleteMessage(received), throwsA(isA<AppException>()));
+      final received =
+          messages.messagesWith(contact).firstWhere((m) => m.senderId == 1);
+      await expectLater(
+          messages.deleteMessage(received), throwsA(isA<AppException>()));
     });
   });
 
   group('Editar e apagar projetos', () {
-    test('o dono edita o nome, a descrição, a visibilidade e tira a disciplina', () async {
+    test('o dono edita o nome, a descrição, a visibilidade e tira a disciplina',
+        () async {
       final server = FakeServer();
       final (projects, _) = await _loaded(server, await _loggedIn(server));
       final project = projects.projectNamed('Cálculo I')!;
@@ -409,7 +449,8 @@ void main() {
           description: '',
           visibility: EntryVisibility.public,
         ),
-        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Projeto repetido')),
+        throwsA(isA<AppException>()
+            .having((e) => e.title, 'title', 'Projeto repetido')),
       );
     });
 
@@ -427,7 +468,8 @@ void main() {
       expect(updated.description, 'Outra descrição.');
     });
 
-    test('apagar um projeto tira-o da lista e os registos dele saem do diário', () async {
+    test('apagar um projeto tira-o da lista e os registos dele saem do diário',
+        () async {
       final server = FakeServer();
       final (projects, diary) = await _loaded(server, await _loggedIn(server));
       expect(diary.entriesForProject('Cálculo I'), isNotEmpty);
@@ -447,7 +489,8 @@ void main() {
 
       await expectLater(
         projects.deleteProject(project),
-        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Projeto de outra pessoa')),
+        throwsA(isA<AppException>()
+            .having((e) => e.title, 'title', 'Projeto de outra pessoa')),
       );
     });
   });
@@ -462,14 +505,19 @@ void main() {
       expect(auth.currentUser?.id, isNull);
     });
 
-    test('o administrador vê os totais e desbloqueia uma conta bloqueada', () async {
+    test('o administrador vê os totais e desbloqueia uma conta bloqueada',
+        () async {
       final server = FakeServer();
       final student = _newAuth(server);
-      for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
-        await expectLater(student.login(_email, 'errada'), throwsA(isA<AppException>()));
+      for (var attempt = 0;
+          attempt < AuthController.maxLoginAttempts;
+          attempt++) {
+        await expectLater(
+            student.login(_email, 'errada'), throwsA(isA<AppException>()));
       }
 
-      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final auth = await _loggedIn(server,
+          email: 'admin@iade.pt', password: 'admin2026');
       expect(auth.isAdmin, isTrue);
       final admin = AdminController(server.api, auth);
       await admin.load();
@@ -477,7 +525,8 @@ void main() {
       expect(admin.status, LoadStatus.success);
       expect(admin.summary?.users, server.utilizadores.length);
       expect(admin.summary?.blocked, 1);
-      expect(admin.users.any((user) => user.isAdmin), isFalse, reason: 'a própria conta não aparece');
+      expect(admin.users.any((user) => user.isAdmin), isFalse,
+          reason: 'a própria conta não aparece');
       final rodrigo = admin.lockedUsers.single;
       expect(rodrigo.email, _email);
 
@@ -490,17 +539,20 @@ void main() {
 
     test('o administrador termina e reabre um desafio', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final auth = await _loggedIn(server,
+          email: 'admin@iade.pt', password: 'admin2026');
       final admin = AdminController(server.api, auth);
       await admin.load();
       final challenge = admin.challenges.first;
       expect(challenge.status, ChallengeStatus.active);
 
-      final finished = await admin.changeChallengeStatus(challenge, ChallengeStatus.finished);
+      final finished = await admin.changeChallengeStatus(
+          challenge, ChallengeStatus.finished);
       expect(finished.status, ChallengeStatus.finished);
       expect(admin.challenges.first.status, ChallengeStatus.finished);
 
-      final reopened = await admin.changeChallengeStatus(finished, ChallengeStatus.active);
+      final reopened =
+          await admin.changeChallengeStatus(finished, ChallengeStatus.active);
       expect(reopened.status, ChallengeStatus.active);
 
       // Não se volta a "agendado".
@@ -512,17 +564,21 @@ void main() {
 
     test('o administrador cria e apaga disciplinas', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final auth = await _loggedIn(server,
+          email: 'admin@iade.pt', password: 'admin2026');
       final admin = AdminController(server.api, auth);
       await admin.load();
       expect(admin.disciplines.length, 2);
 
-      final physics = await admin.createDiscipline(name: 'Física I', area: 'Ciências');
+      final physics =
+          await admin.createDiscipline(name: 'Física I', area: 'Ciências');
       expect(admin.disciplines.map((d) => d.name), contains('Física I'));
 
       // Uma disciplina com projetos não se apaga.
-      final databases = admin.disciplines.firstWhere((d) => d.name == 'Bases de Dados');
-      await expectLater(admin.deleteDiscipline(databases), throwsA(isA<AppException>()));
+      final databases =
+          admin.disciplines.firstWhere((d) => d.name == 'Bases de Dados');
+      await expectLater(
+          admin.deleteDiscipline(databases), throwsA(isA<AppException>()));
 
       await admin.deleteDiscipline(physics);
       expect(admin.disciplines.map((d) => d.name), isNot(contains('Física I')));
@@ -530,7 +586,8 @@ void main() {
 
     test('o administrador vê a estatística dos seguidores', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final auth = await _loggedIn(server,
+          email: 'admin@iade.pt', password: 'admin2026');
       final admin = AdminController(server.api, auth);
       await admin.load();
 
@@ -541,7 +598,8 @@ void main() {
       expect(stats.rows.last.cumulative, 13);
       expect(stats.mode, 1);
       expect(stats.quartiles, [1, 1, 2]);
-      expect(stats.outliers.map((outlier) => outlier.name), ['Lurdes Ferraz', 'Catarina Lopes']);
+      expect(stats.outliers.map((outlier) => outlier.name),
+          ['Lurdes Ferraz', 'Catarina Lopes']);
       expect(stats.outliers.first.followers, 6);
       expect(stats.outlierLimit, 3.5);
       expect(stats.maxValue, 6);
@@ -549,13 +607,16 @@ void main() {
       // Os números aparecem como na tabela: com vírgula e duas casas decimais.
       expect(AdminFollowerStatsCard.formatNumber(stats.mean), '1,69');
       expect(AdminFollowerStatsCard.formatNumber(stats.median), '1');
-      expect(AdminFollowerStatsCard.formatNumber(stats.standardDeviation), '1,81');
-      expect(AdminFollowerStatsCard.formatPercent(stats.rows.first.relative), '23,1 %');
+      expect(
+          AdminFollowerStatsCard.formatNumber(stats.standardDeviation), '1,81');
+      expect(AdminFollowerStatsCard.formatPercent(stats.rows.first.relative),
+          '23,1 %');
     });
 
     test('o administrador bloqueia uma conta e pesquisa contas', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final auth = await _loggedIn(server,
+          email: 'admin@iade.pt', password: 'admin2026');
       final admin = AdminController(server.api, auth);
       await admin.load();
 
@@ -564,12 +625,14 @@ void main() {
       await admin.blockUser(diogo);
 
       expect(admin.isLocked(diogo), isTrue);
-      await expectLater(_newAuth(server).login(_diogo, _diogoPassword), throwsA(isA<AppException>()));
+      await expectLater(_newAuth(server).login(_diogo, _diogoPassword),
+          throwsA(isA<AppException>()));
     });
 
     test('o administrador remove uma publicação', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final auth = await _loggedIn(server,
+          email: 'admin@iade.pt', password: 'admin2026');
       final admin = AdminController(server.api, auth);
       await admin.load();
       final before = admin.posts.length;
@@ -583,7 +646,8 @@ void main() {
 
     test('o administrador lança desafios; um estudante não', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: 'admin@iade.pt', password: 'admin2026');
+      final auth = await _loggedIn(server,
+          email: 'admin@iade.pt', password: 'admin2026');
       final admin = AdminController(server.api, auth);
       await admin.load();
       expect(admin.challenges.first.status, ChallengeStatus.active);
@@ -603,7 +667,11 @@ void main() {
       await notAdmin.load();
       expect(notAdmin.status, LoadStatus.error);
       await expectLater(
-        notAdmin.createChallenge(title: 'x', description: '', start: DateTime(2027), end: DateTime(2027)),
+        notAdmin.createChallenge(
+            title: 'x',
+            description: '',
+            start: DateTime(2027),
+            end: DateTime(2027)),
         throwsA(isA<AppException>()),
       );
     });
@@ -621,7 +689,8 @@ void main() {
         course: 'Design · IADE',
       );
 
-      final marta = server.utilizadores.firstWhere((u) => u['email'] == 'marta@iade.pt');
+      final marta =
+          server.utilizadores.firstWhere((u) => u['email'] == 'marta@iade.pt');
       expect(marta['curso'], 'Design');
       expect(marta['instituicao'], 'IADE');
       expect(auth.currentUser?.firstName, 'Marta');
@@ -632,8 +701,13 @@ void main() {
       final auth = _newAuth(FakeServer());
 
       await expectLater(
-        auth.register(name: 'Outro Rodrigo', email: _email, password: 'segredo123', course: 'Design · IADE'),
-        throwsA(isA<AppException>().having((e) => e.message, 'message', 'Já existe uma conta com este email.')),
+        auth.register(
+            name: 'Outro Rodrigo',
+            email: _email,
+            password: 'segredo123',
+            course: 'Design · IADE'),
+        throwsA(isA<AppException>().having((e) => e.message, 'message',
+            'Já existe uma conta com este email.')),
       );
       expect(auth.currentUser, isNull);
     });
@@ -657,16 +731,22 @@ void main() {
       expect(diary.errorMessage, contains('npm run dev'));
     });
 
-    test('o Diário agrupa os registos por dia, do mais recente para o mais antigo', () async {
+    test(
+        'o Diário agrupa os registos por dia, do mais recente para o mais antigo',
+        () async {
       final (_, diary) = await _loaded(FakeServer());
 
       final days = diary.entriesByDay;
       expect(days.expand((day) => day), hasLength(diary.entries.length));
       for (final day in days) {
-        expect(day.every((entry) => DateFormatter.isSameDay(entry.createdAt, day.first.createdAt)), isTrue);
+        expect(
+            day.every((entry) =>
+                DateFormatter.isSameDay(entry.createdAt, day.first.createdAt)),
+            isTrue);
       }
       for (var i = 1; i < days.length; i++) {
-        expect(days[i].first.createdAt.isBefore(days[i - 1].first.createdAt), isTrue);
+        expect(days[i].first.createdAt.isBefore(days[i - 1].first.createdAt),
+            isTrue);
       }
     });
 
@@ -728,7 +808,9 @@ void main() {
   });
 
   group('Dias seguidos', () {
-    test('12 dias com registos dão 12 dias seguidos e a próxima recompensa é aos 14', () async {
+    test(
+        '12 dias com registos dão 12 dias seguidos e a próxima recompensa é aos 14',
+        () async {
       final (_, diary) = await _loaded(FakeServer());
 
       expect(diary.currentStreak, 12);
@@ -750,24 +832,29 @@ void main() {
   group('Mensagens (API)', () {
     Future<(MessageController, FakeServer)> diogo() async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final messages = MessageController(server.api, auth);
       await messages.load();
       return (messages, server);
     }
 
-    test('mostra as conversas do utilizador, a mais recente primeiro', () async {
+    test('mostra as conversas do utilizador, a mais recente primeiro',
+        () async {
       final (messages, _) = await diogo();
 
       final conversations = messages.conversations;
 
-      expect(conversations.map((c) => c.contact.name), ['Tiago Moreira', 'Carla Sebastião']);
+      expect(conversations.map((c) => c.contact.name),
+          ['Tiago Moreira', 'Carla Sebastião']);
       expect(conversations.first.unread, 1);
-      expect(conversations.first.contact.photoUrl, '/uploads/fotos/tiagomoreira.jpg');
+      expect(conversations.first.contact.photoUrl,
+          '/uploads/fotos/tiagomoreira.jpg');
       expect(messages.unreadCount, 1);
     });
 
-    test('abrir a conversa marca as mensagens como lidas na base de dados', () async {
+    test('abrir a conversa marca as mensagens como lidas na base de dados',
+        () async {
       final (messages, _) = await diogo();
       final tiago = messages.conversations.first.contact;
 
@@ -790,19 +877,23 @@ void main() {
       expect(conversation.last.text, 'Tenho, envio-te já!');
     });
 
-    test('quem cria um grupo é o dono e só o dono junta ou tira pessoas', () async {
+    test('quem cria um grupo é o dono e só o dono junta ou tira pessoas',
+        () async {
       final server = FakeServer();
       final auth = await _loggedIn(server);
       final (projects, _) = await _loaded(server, auth);
 
-      final group = await projects.createGroup(name: '  Grupo de PDM ', description: 'Estudar Flutter');
+      final group = await projects.createGroup(
+          name: '  Grupo de PDM ', description: 'Estudar Flutter');
       expect(group.name, 'Grupo de PDM');
       expect(group.owner.isSamePerson(auth.currentUser!), isTrue);
-      await expectLater(projects.createGroup(name: '   ', description: ''), throwsA(isA<AppException>()));
+      await expectLater(projects.createGroup(name: '   ', description: ''),
+          throwsA(isA<AppException>()));
 
       // As pessoas que ainda não estão no grupo, para o dono escolher.
       final outside = await projects.peopleOutside(group);
-      expect(outside.any((person) => person.isSamePerson(auth.currentUser!)), isFalse);
+      expect(outside.any((person) => person.isSamePerson(auth.currentUser!)),
+          isFalse);
       final person = outside.first;
 
       final withPerson = await projects.addMember(group, person);
@@ -814,10 +905,12 @@ void main() {
 
       // Num grupo em que não é dono (o grupo 1), a API recusa.
       final notMine = projects.groupById(1)!;
-      await expectLater(projects.addMember(notMine, person), throwsA(isA<AppException>()));
+      await expectLater(
+          projects.addMember(notMine, person), throwsA(isA<AppException>()));
     });
 
-    test('os membros conversam no grupo e quem não é membro não entra', () async {
+    test('os membros conversam no grupo e quem não é membro não entra',
+        () async {
       final (messages, server) = await diogo();
 
       // O Diogo (id 8) é membro do grupo 2.
@@ -834,10 +927,12 @@ void main() {
       expect(rodrigo.groupMessages(2).length, 1);
 
       // Ninguém do grupo 1 é o Rodrigo: a API recusa.
-      await expectLater(rodrigo.loadGroupMessages(1), throwsA(isA<AppException>()));
+      await expectLater(
+          rodrigo.loadGroupMessages(1), throwsA(isA<AppException>()));
     });
 
-    test('as mensagens novas do grupo contam até a conversa ser aberta', () async {
+    test('as mensagens novas do grupo contam até a conversa ser aberta',
+        () async {
       final (diogoMessages, server) = await diogo();
       // O Rodrigo entra noutro telemóvel (outra ligação à mesma API).
       final rodrigoApi = server.newApi();
@@ -859,7 +954,8 @@ void main() {
       expect(rodrigo.groupUnread(2), 0);
     });
 
-    test('as conversas dos grupos contam no ponto vermelho das Mensagens', () async {
+    test('as conversas dos grupos contam no ponto vermelho das Mensagens',
+        () async {
       final (diogoMessages, server) = await diogo();
       final rodrigoApi = server.newApi();
       final rodrigoAuth = AuthController(rodrigoApi);
@@ -886,10 +982,12 @@ void main() {
       await messages.refresh();
 
       expect(messages.unreadCount, before + 1);
-      expect(messages.conversations.first.lastMessage.text, 'Já viste o exercício 6?');
+      expect(messages.conversations.first.lastMessage.text,
+          'Já viste o exercício 6?');
     });
 
-    test('não envia mensagens vazias e mostra as pessoas da base de dados', () async {
+    test('não envia mensagens vazias e mostra as pessoas da base de dados',
+        () async {
       final (messages, _) = await diogo();
       final tiago = messages.conversations.first.contact;
       final before = messages.messagesWith(tiago).length;
@@ -905,11 +1003,13 @@ void main() {
   group('Grupos de estudo (API)', () {
     test('entrar e sair de um grupo', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final (projects, _) = await _loaded(server, auth);
       final diogo = auth.currentUser!;
 
-      expect(projects.myGroups.map((g) => g.name), ['Estudo de Bases de Dados']);
+      expect(
+          projects.myGroups.map((g) => g.name), ['Estudo de Bases de Dados']);
       final quimica = projects.groups.firstWhere((group) => group.id == 1);
 
       await projects.joinGroup(quimica, diogo);
@@ -919,39 +1019,49 @@ void main() {
       expect(projects.groupById(1)!.hasMember(diogo), isFalse);
     });
 
-    test('o grupo mostra os projetos partilhados e o lembrete; o dono não pode sair', () async {
+    test(
+        'o grupo mostra os projetos partilhados e o lembrete; o dono não pode sair',
+        () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final (projects, _) = await _loaded(server, auth);
       final bd = projects.groupById(2)!;
 
       expect(bd.membersCount, 3);
       expect(bd.sharedProjects, 3);
       expect(bd.owner.name, 'Carla Sebastião');
-      await expectLater(projects.leaveGroup(bd, bd.owner), throwsA(isA<AppException>()));
+      await expectLater(
+          projects.leaveGroup(bd, bd.owner), throwsA(isA<AppException>()));
 
       // O lembrete é do grupo inteiro: só o dono (Carla) o liga e desliga.
       await expectLater(
         projects.toggleReminder(bd),
-        throwsA(isA<AppException>().having((e) => e.title, 'title', 'Sem permissão')),
+        throwsA(isA<AppException>()
+            .having((e) => e.title, 'title', 'Sem permissão')),
       );
       final (carlaProjects, _) = await _carla(server);
-      final updated = await carlaProjects.toggleReminder(carlaProjects.groupById(2)!);
+      final updated =
+          await carlaProjects.toggleReminder(carlaProjects.groupById(2)!);
       expect(updated.reminder!.isActive, isFalse);
     });
 
     test('o dono edita e apaga o grupo; os outros membros não', () async {
       final server = FakeServer();
-      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final diogo =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final (diogoProjects, _) = await _loaded(server, diogo);
       await expectLater(
-        diogoProjects.updateGroup(diogoProjects.groupById(2)!, name: 'Outro', description: ''),
+        diogoProjects.updateGroup(diogoProjects.groupById(2)!,
+            name: 'Outro', description: ''),
         throwsA(isA<AppException>()),
       );
-      await expectLater(diogoProjects.deleteGroup(diogoProjects.groupById(2)!), throwsA(isA<AppException>()));
+      await expectLater(diogoProjects.deleteGroup(diogoProjects.groupById(2)!),
+          throwsA(isA<AppException>()));
 
       final (projects, _) = await _carla(server);
-      final updated = await projects.updateGroup(projects.groupById(2)!, name: 'BD · Teste', description: 'Nova.');
+      final updated = await projects.updateGroup(projects.groupById(2)!,
+          name: 'BD · Teste', description: 'Nova.');
       expect(updated.name, 'BD · Teste');
       expect(updated.description, 'Nova.');
 
@@ -959,9 +1069,11 @@ void main() {
       expect(projects.groupById(2), isNull);
     });
 
-    test('mensagens do grupo: cada um apaga as suas; o dono apaga qualquer uma', () async {
+    test('mensagens do grupo: cada um apaga as suas; o dono apaga qualquer uma',
+        () async {
       final server = FakeServer();
-      final diogo = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final diogo =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final diogoMessages = MessageController(server.api, diogo);
       // A Carla (dona do grupo) noutro telemóvel.
       final carlaApi = server.newApi();
@@ -971,13 +1083,19 @@ void main() {
 
       await carlaMessages.sendToGroup(2, 'mensagem da Carla');
       await diogoMessages.sendToGroup(2, 'mensagem do Diogo');
-      final fromCarla = diogoMessages.groupMessages(2).firstWhere((m) => m.text == 'mensagem da Carla');
-      final fromDiogo = diogoMessages.groupMessages(2).firstWhere((m) => m.text == 'mensagem do Diogo');
+      final fromCarla = diogoMessages
+          .groupMessages(2)
+          .firstWhere((m) => m.text == 'mensagem da Carla');
+      final fromDiogo = diogoMessages
+          .groupMessages(2)
+          .firstWhere((m) => m.text == 'mensagem do Diogo');
 
       // O Diogo não apaga a mensagem da Carla, mas apaga a sua.
-      await expectLater(diogoMessages.deleteGroupMessage(2, fromCarla), throwsA(isA<AppException>()));
+      await expectLater(diogoMessages.deleteGroupMessage(2, fromCarla),
+          throwsA(isA<AppException>()));
       await diogoMessages.deleteGroupMessage(2, fromDiogo);
-      expect(diogoMessages.groupMessages(2).any((m) => m.id == fromDiogo.id), isFalse);
+      expect(diogoMessages.groupMessages(2).any((m) => m.id == fromDiogo.id),
+          isFalse);
 
       // A dona apaga a mensagem que quiser.
       await carlaMessages.loadGroupMessages(2);
@@ -1008,7 +1126,8 @@ void main() {
       expect(post.author.name, 'Inês Fonseca');
       expect(post.author.course, 'Química · FCUL');
       expect(post.commentsCount, 4);
-      expect(community.challenge?.title, 'Explica um conceito em 60 segundos de vídeo');
+      expect(community.challenge?.title,
+          'Explica um conceito em 60 segundos de vídeo');
     });
 
     test('o convidado só vê o que é público', () async {
@@ -1017,10 +1136,12 @@ void main() {
 
       await community.setFeed(CommunityFeed.discover);
 
-      expect(community.posts.map((p) => p.visibility), everyElement(EntryVisibility.public));
+      expect(community.posts.map((p) => p.visibility),
+          everyElement(EntryVisibility.public));
     });
 
-    test('o convidado vê os projetos públicos mas não os pode alterar', () async {
+    test('o convidado vê os projetos públicos mas não os pode alterar',
+        () async {
       final server = FakeServer();
       final auth = _newAuth(server)..continueAsGuest();
       final (projects, _) = await _loaded(server, auth);
@@ -1044,20 +1165,25 @@ void main() {
       expect(server.participacoes, contains((8, 3)));
     });
 
-    test('Descobrir mostra quem te segue e ainda não segues; seguir tira-o da lista', () async {
+    test(
+        'Descobrir mostra quem te segue e ainda não segues; seguir tira-o da lista',
+        () async {
       final server = FakeServer();
       await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final community = CommunityController(server.api);
 
       await community.setFeed(CommunityFeed.discover);
-      expect(community.followersToFollowBack.map((p) => p.name), ['Tiago Moreira']);
+      expect(community.followersToFollowBack.map((p) => p.name),
+          ['Tiago Moreira']);
 
       await community.follow(community.followersToFollowBack.single);
       expect(community.followersToFollowBack, isEmpty);
       expect(server.sigo[8], contains(14));
     });
 
-    test('Descobrir mostra pessoas de todas as instituições; seguir e deixar de seguir', () async {
+    test(
+        'Descobrir mostra pessoas de todas as instituições; seguir e deixar de seguir',
+        () async {
       final server = FakeServer();
       await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final community = CommunityController(server.api);
@@ -1070,34 +1196,47 @@ void main() {
       expect(ines.iFollow, isTrue);
 
       await community.changeFollowing(ines, false);
-      expect(community.peopleToDiscover.map((person) => person.name), contains('Inês Fonseca'));
+      expect(community.peopleToDiscover.map((person) => person.name),
+          contains('Inês Fonseca'));
       expect(server.sigo[8], isNot(contains(9)));
 
       await community.changeFollowing(ines, true);
-      expect(community.peopleToDiscover.map((person) => person.name), isNot(contains('Inês Fonseca')));
+      expect(community.peopleToDiscover.map((person) => person.name),
+          isNot(contains('Inês Fonseca')));
       expect(server.sigo[8], contains(9));
     });
 
-    test('as listas de pessoas filtram seguidores, quem sigo e a pesquisa', () async {
+    test('as listas de pessoas filtram seguidores, quem sigo e a pesquisa',
+        () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final community = CommunityController(server.api);
       final me = auth.currentUser;
       final everyone = await community.loadPeople();
 
-      String names(List<User> people) => people.map((person) => person.name).join(', ');
+      String names(List<User> people) =>
+          people.map((person) => person.name).join(', ');
 
       // O Tiago segue o Diogo; o Diogo segue a Inês.
-      expect(names(community.filterPeople(everyone, PeopleList.followers, me: me)), 'Tiago Moreira');
-      expect(names(community.filterPeople(everyone, PeopleList.following, me: me)), 'Inês Fonseca');
+      expect(
+          names(community.filterPeople(everyone, PeopleList.followers, me: me)),
+          'Tiago Moreira');
+      expect(
+          names(community.filterPeople(everyone, PeopleList.following, me: me)),
+          'Inês Fonseca');
 
       // Todas as pessoas, sem o próprio, e a pesquisa por instituição.
       final all = community.filterPeople(everyone, PeopleList.everyone, me: me);
       expect(all.any((person) => person.isSamePerson(me!)), isFalse);
-      final fcul = community.filterPeople(everyone, PeopleList.everyone, query: 'fcul', me: me);
+      final fcul = community.filterPeople(everyone, PeopleList.everyone,
+          query: 'fcul', me: me);
       expect(fcul, isNotEmpty);
       expect(fcul.every((person) => person.course.contains('FCUL')), isTrue);
-      expect(community.filterPeople(everyone, PeopleList.everyone, query: 'zzz', me: me), isEmpty);
+      expect(
+          community.filterPeople(everyone, PeopleList.everyone,
+              query: 'zzz', me: me),
+          isEmpty);
     });
 
     test('o separador Grupos mostra os grupos e não publicações', () async {
@@ -1141,7 +1280,8 @@ void main() {
 
     test('comentar um registo guarda o comentário com o autor', () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final (_, diary) = await _loaded(server, auth);
       final entry = diary.entryById('1')!;
 
@@ -1158,8 +1298,11 @@ void main() {
     test('muda a palavra-passe e desbloqueia a conta', () async {
       final server = FakeServer();
       final auth = _newAuth(server);
-      for (var attempt = 0; attempt < AuthController.maxLoginAttempts; attempt++) {
-        await expectLater(auth.login(_email, 'errada'), throwsA(isA<AppException>()));
+      for (var attempt = 0;
+          attempt < AuthController.maxLoginAttempts;
+          attempt++) {
+        await expectLater(
+            auth.login(_email, 'errada'), throwsA(isA<AppException>()));
       }
 
       await auth.resetPassword(_email, 'novapass123');
@@ -1171,21 +1314,25 @@ void main() {
     test('avisa quando o email não existe', () async {
       final auth = _newAuth(FakeServer());
 
-      await expectLater(auth.resetPassword('ninguem@iade.pt', 'novapass123'), throwsA(isA<AppException>()));
+      await expectLater(auth.resetPassword('ninguem@iade.pt', 'novapass123'),
+          throwsA(isA<AppException>()));
     });
   });
 
   group('Projetos novos', () {
-    test('com sessão, o diário mostra só os registos dos meus projetos', () async {
+    test('com sessão, o diário mostra só os registos dos meus projetos',
+        () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: 'diogomartins@myday.pt', password: 'myday123');
+      final auth = await _loggedIn(server,
+          email: 'diogomartins@myday.pt', password: 'myday123');
       final (projects, diary) = await _loaded(server);
       projects.setUser(auth.currentUser);
 
       // O Diogo ainda não tem projetos: os registos dos outros não aparecem no diário.
       expect(diary.entries, isEmpty);
       expect(diary.projectNames, isEmpty);
-      expect(diary.canEdit(diary.entriesForProject('Cálculo I').first), isFalse);
+      expect(
+          diary.canEdit(diary.entriesForProject('Cálculo I').first), isFalse);
 
       final project = await projects.createProject(
         name: 'Física I',
@@ -1206,9 +1353,11 @@ void main() {
       expect(diary.canEdit(entry), isTrue);
     });
 
-    test('apagar a conta remove-a da base de dados e termina a sessão', () async {
+    test('apagar a conta remove-a da base de dados e termina a sessão',
+        () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
 
       await auth.deleteAccount();
 
@@ -1238,9 +1387,13 @@ void main() {
           if (project.name.startsWith('BD - parte')) project.coverImage,
       ];
       expect(covers.length, 2);
-      expect(covers.toSet().length, 2, reason: 'as duas capas têm de ser diferentes');
+      expect(covers.toSet().length, 2,
+          reason: 'as duas capas têm de ser diferentes');
       // E a capa sugerida para um projeto novo ainda não é usada por nenhum.
-      expect(projects.usedCovers, isNot(contains(AppImages.coverNotIn(Subject.databases, projects.usedCovers))));
+      expect(
+          projects.usedCovers,
+          isNot(contains(
+              AppImages.coverNotIn(Subject.databases, projects.usedCovers))));
     });
 
     test('a capa escolhida fica guardada e volta da API', () async {
@@ -1254,7 +1407,8 @@ void main() {
       );
       await projects.load();
 
-      final project = projects.allProjects.firstWhere((p) => p.name == 'Projeto com capa');
+      final project =
+          projects.allProjects.firstWhere((p) => p.name == 'Projeto com capa');
       expect(project.coverImage, AppImages.derivatives);
     });
 
@@ -1267,11 +1421,16 @@ void main() {
         visibility: EntryVisibility.private,
       );
 
-      await projects.changeCover(project, const PhotoChoice.asset(AppImages.classroom));
-      expect(projects.allProjects.firstWhere((p) => p.id == project.id).coverImage, AppImages.classroom);
+      await projects.changeCover(
+          project, const PhotoChoice.asset(AppImages.classroom));
+      expect(
+          projects.allProjects.firstWhere((p) => p.id == project.id).coverImage,
+          AppImages.classroom);
 
-      await projects.changeCover(project, PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg'));
-      final cover = projects.allProjects.firstWhere((p) => p.id == project.id).coverImage;
+      await projects.changeCover(
+          project, PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg'));
+      final cover =
+          projects.allProjects.firstWhere((p) => p.id == project.id).coverImage;
       expect(cover, startsWith('/uploads/capas/'));
     });
 
@@ -1279,7 +1438,8 @@ void main() {
       final server = FakeServer();
       final auth = await _loggedIn(server);
 
-      await auth.changePhoto(PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'png'));
+      await auth.changePhoto(
+          PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'png'));
       expect(auth.currentUser!.photoUrl, startsWith('/uploads/perfis/'));
 
       await auth.removePhoto();
@@ -1326,21 +1486,34 @@ void main() {
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
-        audio: MediaFile(type: AttachmentType.audio, bytes: Uint8List.fromList([1, 2, 3]), extension: 'm4a'),
+        audio: MediaFile(
+            type: AttachmentType.audio,
+            bytes: Uint8List.fromList([1, 2, 3]),
+            extension: 'm4a'),
       );
       expect(entry.audioPath, startsWith('/uploads/notas/${entry.id}/audio'));
       expect(entry.videoPath, isNull);
 
       await diary.load();
-      final reloaded = diary.entriesForProject(project.name).firstWhere((e) => e.id == entry.id);
+      final reloaded = diary
+          .entriesForProject(project.name)
+          .firstWhere((e) => e.id == entry.id);
       expect(reloaded.mediaLabel, 'Áudio');
     });
 
-    test('editar um registo muda o projeto, as tags, o local, o vídeo e o áudio', () async {
+    test(
+        'editar um registo muda o projeto, as tags, o local, o vídeo e o áudio',
+        () async {
       final server = FakeServer();
       final (projects, diary) = await _loaded(server, await _loggedIn(server));
-      final first = await projects.createProject(name: 'Projeto A', description: '', visibility: EntryVisibility.private);
-      final second = await projects.createProject(name: 'Projeto B', description: '', visibility: EntryVisibility.private);
+      final first = await projects.createProject(
+          name: 'Projeto A',
+          description: '',
+          visibility: EntryVisibility.private);
+      final second = await projects.createProject(
+          name: 'Projeto B',
+          description: '',
+          visibility: EntryVisibility.private);
       final entry = await diary.addEntry(
         title: 'Registo',
         text: 'Texto',
@@ -1350,8 +1523,14 @@ void main() {
         location: 'IADE, Lisboa',
         latitude: 38.7,
         longitude: -9.15,
-        video: MediaFile(type: AttachmentType.video, bytes: Uint8List.fromList([1]), extension: 'mp4'),
-        audio: MediaFile(type: AttachmentType.audio, bytes: Uint8List.fromList([2]), extension: 'm4a'),
+        video: MediaFile(
+            type: AttachmentType.video,
+            bytes: Uint8List.fromList([1]),
+            extension: 'mp4'),
+        audio: MediaFile(
+            type: AttachmentType.audio,
+            bytes: Uint8List.fromList([2]),
+            extension: 'm4a'),
       );
       // Um registo pode ter vídeo e áudio ao mesmo tempo.
       expect(entry.videoPath, isNotNull);
@@ -1373,7 +1552,8 @@ void main() {
       expect(edited.hasCoordinates, isFalse);
       expect(edited.videoPath, isNull);
       expect(edited.audioPath, isNotNull);
-      expect(diary.entriesForProject('Projeto B').map((e) => e.id), contains(entry.id));
+      expect(diary.entriesForProject('Projeto B').map((e) => e.id),
+          contains(entry.id));
     });
 
     test('editar um registo troca a fotografia', () async {
@@ -1477,13 +1657,18 @@ void main() {
         project: project.name,
         visibility: EntryVisibility.private,
         tags: const [],
-        photos: [PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg')],
+        photos: [
+          PhotoChoice.device(Uint8List.fromList([1, 2, 3]), 'jpg')
+        ],
       );
-      expect(fromPhone.imagePath, startsWith('/uploads/notas/${fromPhone.id}/foto'));
+      expect(fromPhone.imagePath,
+          startsWith('/uploads/notas/${fromPhone.id}/foto'));
 
       // Ao voltar a carregar, a foto vem da API.
       await diary.load();
-      final reloaded = diary.entriesForProject(project.name).firstWhere((e) => e.id == fromPhone.id);
+      final reloaded = diary
+          .entriesForProject(project.name)
+          .firstWhere((e) => e.id == fromPhone.id);
       expect(reloaded.imagePath, fromPhone.imagePath);
     });
 
@@ -1507,32 +1692,40 @@ void main() {
       final (projects, diary) = await _loaded(server, auth);
 
       expect(diary.search('derivadas'), isNotEmpty);
-      expect(projects.searchProjects('calculo').map((p) => p.name), contains('Cálculo I'));
+      expect(projects.searchProjects('calculo').map((p) => p.name),
+          contains('Cálculo I'));
       expect(projects.searchGroups('quimica'), isNotEmpty);
       expect(diary.search('   '), isEmpty);
     });
 
-    test('encontra pessoas pelo nome ou pela instituição, sem a própria conta', () async {
+    test('encontra pessoas pelo nome ou pela instituição, sem a própria conta',
+        () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final messages = MessageController(server.api, auth);
       await messages.load();
 
-      expect(messages.searchContacts('ines').map((user) => user.name), contains('Inês Fonseca'));
+      expect(messages.searchContacts('ines').map((user) => user.name),
+          contains('Inês Fonseca'));
       expect(messages.searchContacts('diogo'), isEmpty);
     });
   });
 
   group('Notificações', () {
-    test('mostra mensagens por ler e o desafio da semana, e deixa marcar tudo como lido', () async {
+    test(
+        'mostra mensagens por ler e o desafio da semana, e deixa marcar tudo como lido',
+        () async {
       final server = FakeServer();
-      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final auth =
+          await _loggedIn(server, email: _diogo, password: _diogoPassword);
       final (projects, diary) = await _loaded(server, auth);
       final messages = MessageController(server.api, auth);
       final community = CommunityController(server.api);
       await Future.wait([messages.load(), community.load()]);
       final settings = SettingsController();
-      final notifications = NotificationController(community, auth, diary, messages, projects, settings);
+      final notifications = NotificationController(
+          community, auth, diary, messages, projects, settings);
 
       final types = notifications.notifications.map((n) => n.type);
       expect(types, contains(NotificationType.message));
@@ -1554,7 +1747,8 @@ void main() {
 
   group('Exportar em PDF', () {
     test('o nome do ficheiro fica sem acentos nem espaços', () {
-      expect(PdfExport.fileName('Normalização: 1FN e 2FN'), 'normalizacao_1fn_e_2fn');
+      expect(PdfExport.fileName('Normalização: 1FN e 2FN'),
+          'normalizacao_1fn_e_2fn');
       expect(PdfExport.fileName('???'), 'registo');
     });
 
@@ -1615,14 +1809,18 @@ void main() {
   });
 
   group('DateFormatter', () {
-    test('mostra a hora se foi hoje, "Ontem" se foi ontem e a data nos outros dias', () {
+    test(
+        'mostra a hora se foi hoje, "Ontem" se foi ontem e a data nos outros dias',
+        () {
       final now = DateTime.now();
       final yesterday = DateTime(now.year, now.month, now.day - 1, 20, 30);
       expect(DateFormatter.isToday(now), isTrue);
       expect(DateFormatter.isYesterday(yesterday), isTrue);
-      expect(DateFormatter.when(DateTime(now.year, now.month, now.day, 9, 5)), '09:05');
+      expect(DateFormatter.when(DateTime(now.year, now.month, now.day, 9, 5)),
+          '09:05');
       expect(DateFormatter.when(yesterday), 'Ontem');
-      expect(DateFormatter.when(DateTime(2025, 1, 5, 10)), DateFormatter.shortDate(DateTime(2025, 1, 5)));
+      expect(DateFormatter.when(DateTime(2025, 1, 5, 10)),
+          DateFormatter.shortDate(DateTime(2025, 1, 5)));
     });
   });
 
@@ -1653,7 +1851,10 @@ void main() {
       projects.setFilter(EntryVisibility.public);
 
       expect(projects.projects, isNotEmpty);
-      expect(projects.projects.every((p) => p.visibility == EntryVisibility.public), isTrue);
+      expect(
+          projects.projects
+              .every((p) => p.visibility == EntryVisibility.public),
+          isTrue);
     });
   });
 }

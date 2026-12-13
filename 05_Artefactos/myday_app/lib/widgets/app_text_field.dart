@@ -70,7 +70,9 @@ class _AppTextFieldState extends State<AppTextField> {
 
   bool get _isValidAndFilled {
     final text = widget.controller.text;
-    return text.trim().isNotEmpty && !_hasError && widget.validator?.call(text) == null;
+    return text.trim().isNotEmpty &&
+        !_hasError &&
+        widget.validator?.call(text) == null;
   }
 
   OutlineInputBorder _border(Color color, {double width = 1.5}) {
@@ -94,12 +96,14 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
-    const labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE3E4E8));
+    const labelStyle = TextStyle(
+        fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE3E4E8));
 
     Widget? suffix;
     if (widget.isPassword) {
       suffix = IconButton(
-        tooltip: tr(_obscured ? 'Mostrar palavra-passe' : 'Esconder palavra-passe'),
+        tooltip:
+            tr(_obscured ? 'Mostrar palavra-passe' : 'Esconder palavra-passe'),
         icon: Icon(
           _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
           size: 22,
@@ -108,14 +112,17 @@ class _AppTextFieldState extends State<AppTextField> {
         onPressed: () => setState(() => _obscured = !_obscured),
       );
     } else if (widget.showValidMark && _isValidAndFilled) {
-      suffix = const Icon(Icons.check_rounded, size: 22, color: AppColors.success);
+      suffix =
+          const Icon(Icons.check_rounded, size: 22, color: AppColors.success);
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
-          label: widget.isRequired ? tr('{}, obrigatório', [tr(widget.label)]) : tr(widget.label),
+          label: widget.isRequired
+              ? tr('{}, obrigatório', [tr(widget.label)])
+              : tr(widget.label),
           excludeSemantics: true,
           child: AppText(widget.label, style: labelStyle),
         ),
@@ -129,19 +136,27 @@ class _AppTextFieldState extends State<AppTextField> {
           maxLines: widget.isPassword ? 1 : widget.maxLines,
           maxLength: widget.maxLength,
           style: widget.textStyle ??
-              const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+              const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: widget.hint == null ? null : tr(widget.hint!),
             hintStyle: const TextStyle(color: AppColors.textSubtle),
             counterText: '',
             filled: true,
-            fillColor: _hasError ? const Color(0x24F2555A) : const Color(0x12FFFFFF),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+            fillColor:
+                _hasError ? const Color(0x24F2555A) : const Color(0x12FFFFFF),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
             prefixIcon: widget.icon == null
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(left: 6),
-                    child: Icon(widget.icon, size: 22, color: _hasError ? AppColors.error : AppColors.textMuted),
+                    child: Icon(widget.icon,
+                        size: 22,
+                        color:
+                            _hasError ? AppColors.error : AppColors.textMuted),
                   ),
             suffixIcon: suffix,
             // A mensagem de erro é desenhada por baixo, com o ícone de aviso.
@@ -157,10 +172,13 @@ class _AppTextFieldState extends State<AppTextField> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 16, color: AppColors.error),
+              const Icon(Icons.error_outline_rounded,
+                  size: 16, color: AppColors.error),
               const SizedBox(width: 6),
               Expanded(
-                child: AppText(_error!, style: const TextStyle(fontSize: 13, color: AppColors.error)),
+                child: AppText(_error!,
+                    style:
+                        const TextStyle(fontSize: 13, color: AppColors.error)),
               ),
             ],
           ),

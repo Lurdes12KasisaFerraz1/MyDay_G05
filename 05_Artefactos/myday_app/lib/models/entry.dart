@@ -70,9 +70,14 @@ class Entry {
       photos: photos,
       videoPath: json['video'] as String?,
       audioPath: json['audio'] as String?,
-      tags: [for (final tag in json['tags'] as List<dynamic>? ?? const []) tag as String],
+      tags: [
+        for (final tag in json['tags'] as List<dynamic>? ?? const [])
+          tag as String
+      ],
       comments: comments,
-      author: json['autor'] == null ? null : User.fromJson(json['autor'] as Map<String, dynamic>),
+      author: json['autor'] == null
+          ? null
+          : User.fromJson(json['autor'] as Map<String, dynamic>),
       isFavorite: json['favorito'] == true,
       favoritesCount: json['favoritos'] as int? ?? 0,
       commentsCount: json['numComentarios'] as int? ?? comments.length,
@@ -108,6 +113,7 @@ class Entry {
     if (audioPath != null) return AttachmentType.audio.label;
     return null;
   }
+
   final List<String> tags;
   final List<Comment> comments;
   bool isFavorite;

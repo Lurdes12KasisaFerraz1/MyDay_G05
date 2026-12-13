@@ -22,7 +22,8 @@ class User {
   /// Serve para a conta completa (login) e para os dados públicos de uma
   /// pessoa (autor, membro, contacto), que não trazem email.
   factory User.fromJson(Map<String, dynamic> json) {
-    final course = [json['curso'], json['instituicao']].whereType<String>().join(' · ');
+    final course =
+        [json['curso'], json['instituicao']].whereType<String>().join(' · ');
     return User(
       id: json['id'] as int?,
       name: json['nome'] as String? ?? 'Utilizador',
@@ -51,6 +52,7 @@ class User {
   /// formulário de editar o perfil. [course] junta os dois para mostrar.
   final String? courseName;
   final String? institution;
+
   /// Imagem da app (só o convidado usa o logótipo).
   final String? avatarPath;
 
@@ -78,14 +80,21 @@ class User {
 
   /// "Diogo Martins" → "DM".
   String get initials {
-    final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
     final first = parts.first[0];
-    return parts.length == 1 ? first.toUpperCase() : (first + parts.last[0]).toUpperCase();
+    return parts.length == 1
+        ? first.toUpperCase()
+        : (first + parts.last[0]).toUpperCase();
   }
 
   /// Duas contas são a mesma pessoa se tiverem o mesmo id da base de dados.
-  bool isSamePerson(User other) => identical(this, other) || (id != null && id == other.id);
+  bool isSamePerson(User other) =>
+      identical(this, other) || (id != null && id == other.id);
   bool get isAdmin => role == UserRole.admin;
   bool get isGuest => role == UserRole.guest;
 }

@@ -52,7 +52,10 @@ class PostCard extends StatelessWidget {
                     children: [
                       AppText(
                         post.author.name,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                        style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white),
                       ),
                       // Como no mockup: "Química · FCUL · 2 h".
                       AppText(
@@ -81,9 +84,11 @@ class PostCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppText(post.title, style: textTheme.titleMedium?.copyWith(fontSize: 17)),
+                      AppText(post.title,
+                          style: textTheme.titleMedium?.copyWith(fontSize: 17)),
                       const SizedBox(height: 4),
-                      AppText(post.text, style: textTheme.bodyMedium?.copyWith(fontSize: 15)),
+                      AppText(post.text,
+                          style: textTheme.bodyMedium?.copyWith(fontSize: 15)),
                     ],
                   ),
                 ),
@@ -107,17 +112,21 @@ class PostCard extends StatelessWidget {
                   onPressed: onComments,
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 19),
                   label: AppText('${post.commentsCount}'),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                  style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary),
                 ),
                 TextButton.icon(
                   onPressed: onFavorite,
                   icon: Icon(
-                    post.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    post.isFavorite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
                     size: 19,
                     color: post.isFavorite ? AppColors.favorite : null,
                   ),
                   label: AppText(post.isFavorite ? 'Favorito' : 'Favoritar'),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                  style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary),
                 ),
               ],
             ),

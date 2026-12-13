@@ -40,12 +40,15 @@ class GroupDetailScreen extends StatelessWidget {
 
   Future<void> _join(BuildContext context) async {
     final user = authController.currentUser;
-    if (user == null || !await ensureAccount(context, authController, 'entrar num grupo')) return;
+    if (user == null ||
+        !await ensureAccount(context, authController, 'entrar num grupo'))
+      return;
     if (!context.mounted) return;
 
     try {
       await projectController.joinGroup(_group, user);
-      if (context.mounted) showMessage(context, tr('Entraste no grupo {}.', [group.name]));
+      if (context.mounted)
+        showMessage(context, tr('Entraste no grupo {}.', [group.name]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -59,7 +62,8 @@ class GroupDetailScreen extends StatelessWidget {
       final person = await showAddMemberSheet(context, people);
       if (person == null) return;
       await projectController.addMember(_group, person);
-      if (context.mounted) showMessage(context, tr('{} entrou no grupo.', [person.name]));
+      if (context.mounted)
+        showMessage(context, tr('{} entrou no grupo.', [person.name]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -71,12 +75,17 @@ class GroupDetailScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const AppText('Remover do grupo?'),
-        content: AppText(tr('{} deixa de ver a conversa e os registos partilhados do grupo.', [person.name])),
+        content: AppText(tr(
+            '{} deixa de ver a conversa e os registos partilhados do grupo.',
+            [person.name])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const AppText('Remover', style: TextStyle(color: AppColors.error)),
+            child: const AppText('Remover',
+                style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -85,7 +94,8 @@ class GroupDetailScreen extends StatelessWidget {
 
     try {
       await projectController.removeMember(_group, person);
-      if (context.mounted) showMessage(context, tr('{} saiu do grupo.', [person.name]));
+      if (context.mounted)
+        showMessage(context, tr('{} saiu do grupo.', [person.name]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -100,12 +110,16 @@ class GroupDetailScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const AppText('Sair do grupo?'),
-        content: AppText(tr('Deixas de ver os registos partilhados em {}.', [group.name])),
+        content: AppText(
+            tr('Deixas de ver os registos partilhados em {}.', [group.name])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const AppText('Sair', style: TextStyle(color: AppColors.error)),
+            child:
+                const AppText('Sair', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -122,10 +136,12 @@ class GroupDetailScreen extends StatelessWidget {
   /// O dono muda o nome e a descrição do grupo.
   Future<void> _edit(BuildContext context) async {
     final group = _group;
-    final result = await showNewGroupSheet(context, name: group.name, description: group.description);
+    final result = await showNewGroupSheet(context,
+        name: group.name, description: group.description);
     if (result == null || !context.mounted) return;
     try {
-      await projectController.updateGroup(group, name: result.name, description: result.description);
+      await projectController.updateGroup(group,
+          name: result.name, description: result.description);
       if (context.mounted) showMessage(context, 'Grupo atualizado.');
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
@@ -138,7 +154,9 @@ class GroupDetailScreen extends StatelessWidget {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Apagar grupo?',
-      message: tr('«{}», a conversa e o lembrete deixam de existir para todos os membros. Não é possível desfazer.', [group.name]),
+      message: tr(
+          '«{}», a conversa e o lembrete deixam de existir para todos os membros. Não é possível desfazer.',
+          [group.name]),
     );
     if (!confirmed || !context.mounted) return;
     try {
@@ -160,7 +178,8 @@ class GroupDetailScreen extends StatelessWidget {
   }
 
   Future<void> _openChat(BuildContext context, User contact) async {
-    final hasAccount = await ensureAccount(context, authController, 'enviar mensagens');
+    final hasAccount =
+        await ensureAccount(context, authController, 'enviar mensagens');
     if (!hasAccount || !context.mounted) return;
     Navigator.pushNamed(context, AppRoutes.chat, arguments: contact);
   }
@@ -171,7 +190,8 @@ class GroupDetailScreen extends StatelessWidget {
       body: AppBackground(
         child: SafeArea(
           child: ListenableBuilder(
-            listenable: Listenable.merge([projectController, messageController]),
+            listenable:
+                Listenable.merge([projectController, messageController]),
             builder: (context, _) {
               final group = _group;
               final unread = messageController.groupUnread(group.id);
@@ -192,7 +212,10 @@ class GroupDetailScreen extends StatelessWidget {
                       const Spacer(),
                       // Só o dono edita e apaga o grupo.
                       if (isOwner) ...[
-                        RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar grupo', onPressed: () => _edit(context)),
+                        RoundIconButton(
+                            icon: Icons.edit_outlined,
+                            tooltip: 'Editar grupo',
+                            onPressed: () => _edit(context)),
                         const SizedBox(width: 8),
                         RoundIconButton(
                           icon: Icons.delete_outline_rounded,
@@ -205,16 +228,21 @@ class GroupDetailScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   _GroupHeader(group: group),
                   const SizedBox(height: 16),
-                  AppText(group.description, style: Theme.of(context).textTheme.bodyLarge),
+                  AppText(group.description,
+                      style: Theme.of(context).textTheme.bodyLarge),
                   const SizedBox(height: 16),
                   _GroupStats(group: group),
                   const SizedBox(height: 18),
                   // Só os membros veem e escrevem na conversa do grupo.
                   if (isMember) ...[
                     GradientButton(
-                      label: unread == 0 ? 'Conversa do grupo' : 'Conversa do grupo · $unread novas',
+                      label: unread == 0
+                          ? 'Conversa do grupo'
+                          : 'Conversa do grupo · $unread novas',
                       icon: Icons.forum_rounded,
-                      onPressed: () => Navigator.pushNamed(context, AppRoutes.groupChat, arguments: group),
+                      onPressed: () => Navigator.pushNamed(
+                          context, AppRoutes.groupChat,
+                          arguments: group),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -222,13 +250,15 @@ class GroupDetailScreen extends StatelessWidget {
                   if (isOwner) ...[
                     OutlinedButton.icon(
                       onPressed: () => _addMember(context),
-                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                      icon:
+                          const Icon(Icons.person_add_alt_1_rounded, size: 18),
                       label: const AppText('Adicionar membros'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.link,
                         side: const BorderSide(color: AppColors.surfaceBorder),
                         minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -248,7 +278,8 @@ class GroupDetailScreen extends StatelessWidget {
                         foregroundColor: AppColors.error,
                         side: const BorderSide(color: AppColors.errorBorder),
                         minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16)),
                       ),
                     ),
                   if (group.reminder != null) ...[
@@ -264,14 +295,17 @@ class GroupDetailScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       const AppText(
                         'Só o dono liga e desliga o lembrete. Para deixares de o ver, desliga os Lembretes no Perfil.',
-                        style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                        style:
+                            TextStyle(fontSize: 12, color: AppColors.textMuted),
                       ),
                     ],
                   ],
                   const SizedBox(height: 22),
                   SectionHeader(
                     title: 'Membros',
-                    counter: group.membersCount == 1 ? '1 membro' : '${group.membersCount} membros',
+                    counter: group.membersCount == 1
+                        ? '1 membro'
+                        : '${group.membersCount} membros',
                   ),
                   const SizedBox(height: 12),
                   Container(
@@ -319,16 +353,19 @@ class _GroupHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             boxShadow: AppColors.primaryGlow,
           ),
-          child: const Icon(Icons.groups_rounded, color: Colors.white, size: 34),
+          child:
+              const Icon(Icons.groups_rounded, color: Colors.white, size: 34),
         ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppText(group.name, style: Theme.of(context).textTheme.headlineMedium),
+              AppText(group.name,
+                  style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 2),
-              AppText(tr('Criado por {}', [group.owner.name]), style: Theme.of(context).textTheme.bodySmall),
+              AppText(tr('Criado por {}', [group.owner.name]),
+                  style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
         ),
@@ -359,7 +396,11 @@ class _GroupStats extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  AppText(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+                  AppText(value,
+                      style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white)),
                   const SizedBox(height: 2),
                   AppText(label, style: Theme.of(context).textTheme.bodySmall),
                 ],
@@ -372,7 +413,8 @@ class _GroupStats extends StatelessWidget {
 }
 
 class _ReminderCard extends StatelessWidget {
-  const _ReminderCard({required this.reminder, required this.canEdit, required this.onToggle});
+  const _ReminderCard(
+      {required this.reminder, required this.canEdit, required this.onToggle});
 
   final GroupReminder reminder;
 
@@ -391,7 +433,9 @@ class _ReminderCard extends StatelessWidget {
             radius: 22,
             backgroundColor: const Color(0x33F2B33D),
             child: Icon(
-              reminder.isActive ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+              reminder.isActive
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_off_outlined,
               color: AppColors.gold,
             ),
           ),
@@ -402,9 +446,13 @@ class _ReminderCard extends StatelessWidget {
               children: [
                 AppText(
                   reminder.title,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white),
                 ),
-                AppText(reminder.schedule, style: Theme.of(context).textTheme.bodySmall),
+                AppText(reminder.schedule,
+                    style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
@@ -420,7 +468,11 @@ class _ReminderCard extends StatelessWidget {
 }
 
 class _MemberTile extends StatelessWidget {
-  const _MemberTile({required this.member, required this.isMe, required this.onMessage, this.onRemove});
+  const _MemberTile(
+      {required this.member,
+      required this.isMe,
+      required this.onMessage,
+      this.onRemove});
 
   final GroupMember member;
   final bool isMe;
@@ -437,7 +489,8 @@ class _MemberTile extends StatelessWidget {
       leading: PersonAvatar.user(member.user),
       title: AppText(
         isMe ? tr('{} (tu)', [member.user.name]) : member.user.name,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+        style: const TextStyle(
+            fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
       ),
       subtitle: Row(
         children: [
@@ -452,12 +505,14 @@ class _MemberTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
-                color: isOwner ? const Color(0xFF3D2800) : AppColors.textSecondary,
+                color:
+                    isOwner ? const Color(0xFF3D2800) : AppColors.textSecondary,
               ),
             ),
           ),
           const SizedBox(width: 8),
-          AppText(tr('desde {}', [DateFormatter.shortDate(member.joinedAt)]), style: Theme.of(context).textTheme.bodySmall),
+          AppText(tr('desde {}', [DateFormatter.shortDate(member.joinedAt)]),
+              style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
       trailing: isMe
@@ -467,13 +522,15 @@ class _MemberTile extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: tr('Enviar mensagem'),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.link),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded,
+                      color: AppColors.link),
                   onPressed: onMessage,
                 ),
                 if (onRemove != null)
                   IconButton(
                     tooltip: tr('Remover do grupo'),
-                    icon: const Icon(Icons.person_remove_alt_1_outlined, color: AppColors.error),
+                    icon: const Icon(Icons.person_remove_alt_1_outlined,
+                        color: AppColors.error),
                     onPressed: onRemove,
                   ),
               ],

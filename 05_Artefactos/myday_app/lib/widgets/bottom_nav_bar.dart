@@ -33,7 +33,8 @@ class BottomNavBar extends StatelessWidget {
         const _NavItem('Diário', Icons.book_outlined),
         const _NavItem('Projetos', Icons.folder_outlined),
         // Como no mockup, o convidado vê "Explorar" com o mesmo ícone.
-        _NavItem(isGuest ? 'Explorar' : 'Comunidade', Icons.people_outline_rounded),
+        _NavItem(
+            isGuest ? 'Explorar' : 'Comunidade', Icons.people_outline_rounded),
         const _NavItem('Perfil', Icons.person_outline_rounded),
       ];
 
@@ -52,7 +53,8 @@ class BottomNavBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               for (final (i, item) in _items.indexed) ...[
-                if (i == 2 && onCreateEntry != null) _CreateButton(onPressed: onCreateEntry!),
+                if (i == 2 && onCreateEntry != null)
+                  _CreateButton(onPressed: onCreateEntry!),
                 _NavButton(
                   item: item,
                   isActive: i == currentIndex,
@@ -92,7 +94,8 @@ class _CreateButton extends StatelessWidget {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.item, required this.isActive, required this.onTap});
+  const _NavButton(
+      {required this.item, required this.isActive, required this.onTap});
 
   final _NavItem item;
   final bool isActive;

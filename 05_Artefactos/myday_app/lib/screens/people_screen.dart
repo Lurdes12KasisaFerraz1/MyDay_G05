@@ -82,7 +82,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
 
   void _openPerson(User person) {
     final id = person.id;
-    if (id != null) Navigator.pushNamed(context, AppRoutes.person, arguments: id);
+    if (id != null)
+      Navigator.pushNamed(context, AppRoutes.person, arguments: id);
   }
 
   @override
@@ -114,7 +115,8 @@ class _PeopleScreenState extends State<PeopleScreen> {
                     ),
                     const SizedBox(width: 14),
                     Expanded(
-                      child: AppText(widget.list.title, style: Theme.of(context).textTheme.headlineSmall),
+                      child: AppText(widget.list.title,
+                          style: Theme.of(context).textTheme.headlineSmall),
                     ),
                   ],
                 ),
@@ -135,11 +137,13 @@ class _PeopleScreenState extends State<PeopleScreen> {
                             ? Center(
                                 child: AppText(
                                   widget.list.emptyText,
-                                  style: const TextStyle(color: AppColors.textMuted),
+                                  style: const TextStyle(
+                                      color: AppColors.textMuted),
                                 ),
                               )
                             : ListView.builder(
-                                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                                padding:
+                                    const EdgeInsets.fromLTRB(12, 4, 12, 24),
                                 itemCount: shown.length,
                                 itemBuilder: (context, index) {
                                   final person = shown[index];

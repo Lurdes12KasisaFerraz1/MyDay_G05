@@ -68,7 +68,8 @@ class DateFormatter {
   static String _shortMonthOf(DateTime date) => _monthOf(date).substring(0, 3);
 
   /// Exemplo: "Quarta, 28 de outubro" (em inglês, "Wednesday, 28 October").
-  static String longDate(DateTime date) => '${_weekdayName(date)}, ${dayOfMonth(date)}';
+  static String longDate(DateTime date) =>
+      '${_weekdayName(date)}, ${dayOfMonth(date)}';
 
   /// Exemplo: "2 de novembro" (em inglês, "2 November").
   static String dayOfMonth(DateTime date) {

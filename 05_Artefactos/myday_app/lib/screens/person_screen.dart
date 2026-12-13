@@ -62,10 +62,12 @@ class _PersonScreenState extends State<PersonScreen> {
     if (person == null) return;
     setState(() => _isSaving = true);
     try {
-      final updated = await widget.communityController.changeFollowing(person, !person.iFollow);
+      final updated = await widget.communityController
+          .changeFollowing(person, !person.iFollow);
       if (!mounted) return;
       setState(() => _person = updated);
-      final text = updated.iFollow ? 'Agora segues {}.' : 'Deixaste de seguir {}.';
+      final text =
+          updated.iFollow ? 'Agora segues {}.' : 'Deixaste de seguir {}.';
       showMessage(context, tr(text, [updated.firstName]));
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
@@ -100,25 +102,33 @@ class _PersonScreenState extends State<PersonScreen> {
                         : ListView(
                             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                             children: [
-                              Center(child: PersonAvatar.user(person, radius: 52)),
+                              Center(
+                                  child: PersonAvatar.user(person, radius: 52)),
                               const SizedBox(height: 14),
                               AppText(
                                 person.name,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
+                                style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white),
                               ),
                               const SizedBox(height: 4),
                               AppText(
                                 person.course,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                                style: const TextStyle(
+                                    fontSize: 14, color: AppColors.textMuted),
                               ),
                               if (person.followsMe && !_isMe) ...[
                                 const SizedBox(height: 8),
                                 const AppText(
                                   'Segue-te',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.gold),
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.gold),
                                 ),
                               ],
                               const SizedBox(height: 20),
@@ -128,24 +138,33 @@ class _PersonScreenState extends State<PersonScreen> {
                                 const AppText(
                                   'Este é o teu próprio código QR.',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+                                  style: TextStyle(
+                                      fontSize: 15, color: AppColors.textMuted),
                                 )
                               else ...[
                                 GradientButton(
-                                  label: person.iFollow ? 'Deixar de seguir' : 'Seguir',
-                                  icon: person.iFollow ? Icons.person_remove_outlined : Icons.person_add_alt_1_outlined,
+                                  label: person.iFollow
+                                      ? 'Deixar de seguir'
+                                      : 'Seguir',
+                                  icon: person.iFollow
+                                      ? Icons.person_remove_outlined
+                                      : Icons.person_add_alt_1_outlined,
                                   isLoading: _isSaving,
                                   onPressed: _toggleFollow,
                                 ),
                                 const SizedBox(height: 12),
                                 OutlinedButton.icon(
-                                  onPressed: () => Navigator.pushNamed(context, AppRoutes.chat, arguments: person),
-                                  icon: const Icon(Icons.chat_bubble_outline_rounded),
+                                  onPressed: () => Navigator.pushNamed(
+                                      context, AppRoutes.chat,
+                                      arguments: person),
+                                  icon: const Icon(
+                                      Icons.chat_bubble_outline_rounded),
                                   label: const AppText('Enviar mensagem'),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: Colors.white,
                                     minimumSize: const Size.fromHeight(52),
-                                    side: const BorderSide(color: AppColors.glassBorder),
+                                    side: const BorderSide(
+                                        color: AppColors.glassBorder),
                                   ),
                                 ),
                               ],
@@ -172,9 +191,15 @@ class _PersonStats extends StatelessWidget {
       return Expanded(
         child: Column(
           children: [
-            AppText('$value', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+            AppText('$value',
+                style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white)),
             const SizedBox(height: 2),
-            AppText(label, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+            AppText(label,
+                style:
+                    const TextStyle(fontSize: 13, color: AppColors.textMuted)),
           ],
         ),
       );

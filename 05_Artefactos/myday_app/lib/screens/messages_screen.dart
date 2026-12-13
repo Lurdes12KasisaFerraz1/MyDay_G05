@@ -53,7 +53,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   /// Procura mensagens novas nas conversas privadas e nos grupos.
   Future<void> _refresh() async {
-    final groupIds = [for (final group in widget.projectController.myGroups) group.id];
+    final groupIds = [
+      for (final group in widget.projectController.myGroups) group.id
+    ];
     await Future.wait([
       messageController.refresh(),
       messageController.refreshGroups(groupIds),
@@ -118,7 +120,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: AppText('Nova mensagem', style: Theme.of(sheetContext).textTheme.titleLarge),
+              child: AppText('Nova mensagem',
+                  style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
             // Com muitas pessoas, a lista faz scroll dentro da folha.
             Flexible(
@@ -129,8 +132,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   final user = contacts[index];
                   return ListTile(
                     leading: PersonAvatar.user(user),
-                    title: AppText(user.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
-                    subtitle: AppText(user.course, style: Theme.of(sheetContext).textTheme.bodySmall),
+                    title: AppText(user.name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, color: Colors.white)),
+                    subtitle: AppText(user.course,
+                        style: Theme.of(sheetContext).textTheme.bodySmall),
                     onTap: () => Navigator.pop(sheetContext, user),
                   );
                 },
@@ -156,7 +162,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
       body: AppBackground(
         child: SafeArea(
           child: ListenableBuilder(
-            listenable: Listenable.merge([messageController, widget.projectController]),
+            listenable:
+                Listenable.merge([messageController, widget.projectController]),
             builder: (context, _) {
               final tiles = _chatTiles(context);
 
@@ -227,7 +234,8 @@ class _ConversationTile extends StatelessWidget {
       leading: PersonAvatar.user(contact, radius: 24),
       title: AppText(
         contact.name,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+        style: const TextStyle(
+            fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
       ),
       subtitle: AppText(
         isMine ? tr('Tu: {}', [lastMessage.text]) : lastMessage.text,
@@ -245,16 +253,23 @@ class _ConversationTile extends StatelessWidget {
         children: [
           AppText(
             DateFormatter.when(lastMessage.sentAt),
-            style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.link : AppColors.textSubtle),
+            style: TextStyle(
+                fontSize: 12,
+                color: hasUnread ? AppColors.link : AppColors.textSubtle),
           ),
           const SizedBox(height: 6),
           if (hasUnread)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(999)),
               child: AppText(
                 '$unread',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white),
               ),
             ),
         ],
@@ -282,9 +297,11 @@ class _GroupConversationTile extends StatelessWidget {
 
   String get _preview {
     final message = lastMessage;
-    if (message == null) return tr('Ainda não há mensagens. Escreve a primeira!');
+    if (message == null)
+      return tr('Ainda não há mensagens. Escreve a primeira!');
     final me = currentUser;
-    if (me != null && message.author.isSamePerson(me)) return tr('Tu: {}', [message.text]);
+    if (me != null && message.author.isSamePerson(me))
+      return tr('Tu: {}', [message.text]);
     return '${message.author.firstName}: ${message.text}';
   }
 
@@ -303,7 +320,8 @@ class _GroupConversationTile extends StatelessWidget {
       ),
       title: AppText(
         group.name,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+        style: const TextStyle(
+            fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
       ),
       subtitle: AppText(
         _preview,
@@ -322,16 +340,23 @@ class _GroupConversationTile extends StatelessWidget {
           if (message != null)
             AppText(
               DateFormatter.when(message.sentAt),
-              style: TextStyle(fontSize: 12, color: hasUnread ? AppColors.link : AppColors.textSubtle),
+              style: TextStyle(
+                  fontSize: 12,
+                  color: hasUnread ? AppColors.link : AppColors.textSubtle),
             ),
           const SizedBox(height: 6),
           if (hasUnread)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(999)),
               child: AppText(
                 '$unread',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white),
               ),
             ),
         ],
@@ -349,12 +374,14 @@ class _EmptyMessages extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 60),
       child: Column(
         children: [
-          Icon(Icons.chat_bubble_outline_rounded, size: 48, color: AppColors.textSubtle),
+          Icon(Icons.chat_bubble_outline_rounded,
+              size: 48, color: AppColors.textSubtle),
           SizedBox(height: 12),
           AppText(
             'Ainda não tens conversas.\nCarrega no lápis para escrever a alguém.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, height: 1.4, color: AppColors.textMuted),
+            style: TextStyle(
+                fontSize: 15, height: 1.4, color: AppColors.textMuted),
           ),
         ],
       ),

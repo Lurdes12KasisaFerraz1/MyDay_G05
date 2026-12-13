@@ -44,10 +44,13 @@ class ProfileScreen extends StatelessWidget {
     if (user == null) return;
     try {
       final bytes = await PdfExport.diary(user, diaryController.entries);
-      await PdfExport.share(bytes, 'myday_${PdfExport.fileName(user.name)}.pdf');
+      await PdfExport.share(
+          bytes, 'myday_${PdfExport.fileName(user.name)}.pdf');
     } catch (_) {
       if (context.mounted) {
-        await showAlert(context, title: 'Não foi possível exportar', message: 'Tenta outra vez dentro de momentos.');
+        await showAlert(context,
+            title: 'Não foi possível exportar',
+            message: 'Tenta outra vez dentro de momentos.');
       }
     }
   }
@@ -68,7 +71,8 @@ class ProfileScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const AppText('Apagar', style: TextStyle(color: AppColors.error)),
+            child: const AppText('Apagar',
+                style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -77,7 +81,8 @@ class ProfileScreen extends StatelessWidget {
     try {
       await authController.deleteAccount();
       if (!context.mounted) return;
-      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.welcome, (_) => false);
+      Navigator.pushNamedAndRemoveUntil(
+          context, AppRoutes.welcome, (_) => false);
       showMessage(context, 'A tua conta foi apagada.');
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
@@ -88,7 +93,8 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = authController.currentUser;
     if (user == null) return const SizedBox.shrink();
-    if (user.isGuest) return _GuestProfile(onBack: onBack, onLeave: () => _logout(context));
+    if (user.isGuest)
+      return _GuestProfile(onBack: onBack, onLeave: () => _logout(context));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -107,8 +113,10 @@ class ProfileScreen extends StatelessWidget {
           listenable: authController,
           builder: (context, _) => ProfileStatsCard(
             user: user,
-            onFollowers: () => Navigator.pushNamed(context, AppRoutes.people, arguments: PeopleList.followers),
-            onFollowing: () => Navigator.pushNamed(context, AppRoutes.people, arguments: PeopleList.following),
+            onFollowers: () => Navigator.pushNamed(context, AppRoutes.people,
+                arguments: PeopleList.followers),
+            onFollowing: () => Navigator.pushNamed(context, AppRoutes.people,
+                arguments: PeopleList.following),
           ),
         ),
         const SizedBox(height: 22),
@@ -128,9 +136,11 @@ class ProfileScreen extends StatelessWidget {
           listenable: settingsController,
           builder: (context, _) => SettingsCard(
             settings: settingsController,
-            onLanguage: () => Navigator.pushNamed(context, AppRoutes.language, arguments: true),
+            onLanguage: () => Navigator.pushNamed(context, AppRoutes.language,
+                arguments: true),
             onExport: () => _exportData(context),
-            onChangePassword: () => showChangePasswordSheet(context, authController),
+            onChangePassword: () =>
+                showChangePasswordSheet(context, authController),
             onDeleteAccount: () => _confirmDeleteAccount(context),
           ),
         ),
@@ -140,7 +150,10 @@ class ProfileScreen extends StatelessWidget {
             onPressed: () => _logout(context),
             child: const AppText(
               'Terminar sessão',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textMuted),
             ),
           ),
         ),
@@ -161,7 +174,8 @@ class _ProfileHeader extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(3),
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+          decoration:
+              const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
           child: EditableAvatar(authController: authController, radius: 29),
         ),
         const SizedBox(width: 14),
@@ -171,18 +185,29 @@ class _ProfileHeader extends StatelessWidget {
             children: [
               AppText(
                 user.name,
-                style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white),
               ),
               const SizedBox(height: 2),
-              AppText(user.course, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+              AppText(user.course,
+                  style: const TextStyle(
+                      fontSize: 14, color: AppColors.textMuted)),
               if (user.isAdmin) ...[
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(999)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                      color: AppColors.gold,
+                      borderRadius: BorderRadius.circular(999)),
                   child: AppText(
                     user.role.label,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
+                    style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF3D2800)),
                   ),
                 ),
               ],
@@ -224,15 +249,19 @@ class _GuestProfile extends StatelessWidget {
         const CircleAvatar(
           radius: 40,
           backgroundColor: AppColors.glass,
-          child: Icon(Icons.person_outline_rounded, size: 40, color: AppColors.textSecondary),
+          child: Icon(Icons.person_outline_rounded,
+              size: 40, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
-        AppText('Modo convidado', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
+        AppText('Modo convidado',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 8),
         const AppText(
           'Podes ver a comunidade e os projetos. Para guardar registos, comentar e ter perfil, cria uma conta.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary),
+          style: TextStyle(
+              fontSize: 15, height: 1.45, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 24),
         GradientButton(
@@ -246,7 +275,10 @@ class _GuestProfile extends StatelessWidget {
             onPressed: onLeave,
             child: const AppText(
               'Sair do modo convidado',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textMuted),
             ),
           ),
         ),

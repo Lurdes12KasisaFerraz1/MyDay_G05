@@ -69,10 +69,16 @@ class CommunityController extends ChangeNotifier {
       final feed = _feed;
       final results = await Future.wait([
         // No separador Grupos aparecem os grupos, não publicações.
-        feed == CommunityFeed.groups ? Future.value(<Post>[]) : _api.fetchCommunity(feed, search: _search),
+        feed == CommunityFeed.groups
+            ? Future.value(<Post>[])
+            : _api.fetchCommunity(feed, search: _search),
         _api.fetchCurrentChallenge(),
-        feed == CommunityFeed.discover && _hasSession ? _api.fetchPeople() : Future.value(<User>[]),
-        feed == CommunityFeed.groups && _hasSession ? _api.fetchGroups() : Future.value(<StudyGroup>[]),
+        feed == CommunityFeed.discover && _hasSession
+            ? _api.fetchPeople()
+            : Future.value(<User>[]),
+        feed == CommunityFeed.groups && _hasSession
+            ? _api.fetchGroups()
+            : Future.value(<StudyGroup>[]),
       ]);
       if (request != _request) return;
       _posts = results[0] as List<Post>;
@@ -112,7 +118,9 @@ class CommunityController extends ChangeNotifier {
   List<StudyGroup> _filterGroups(List<StudyGroup> groups) {
     if (_search.isEmpty) return groups;
     final text = _search.toLowerCase();
-    return groups.where((group) => group.name.toLowerCase().contains(text)).toList();
+    return groups
+        .where((group) => group.name.toLowerCase().contains(text))
+        .toList();
   }
 
   /// Inscreve no desafio atual (tabela utilizador_desafio). Quem já
@@ -136,14 +144,17 @@ class CommunityController extends ChangeNotifier {
 
   /// Pessoas de uma lista do ecrã de pessoas (sem o próprio [me]),
   /// filtradas pela pesquisa por nome, curso ou instituição.
-  List<User> filterPeople(List<User> everyone, PeopleList list, {String query = '', User? me}) {
+  List<User> filterPeople(List<User> everyone, PeopleList list,
+      {String query = '', User? me}) {
     return [
       for (final person in everyone)
         if (me == null || !person.isSamePerson(me))
           if (list == PeopleList.everyone ||
               (list == PeopleList.followers && person.followsMe) ||
               (list == PeopleList.following && person.iFollow))
-            if (query.trim().isEmpty || TextSearch.matches(query, [person.name, person.course])) person,
+            if (query.trim().isEmpty ||
+                TextSearch.matches(query, [person.name, person.course]))
+              person,
     ];
   }
 
@@ -153,7 +164,8 @@ class CommunityController extends ChangeNotifier {
   /// Segue ou deixa de seguir uma pessoa e devolve o perfil atualizado.
   Future<User> changeFollowing(User person, bool follow) async {
     final id = person.id;
-    if (id == null) throw const AppException('Esta pessoa não existe na base de dados.');
+    if (id == null)
+      throw const AppException('Esta pessoa não existe na base de dados.');
     final updated = await _api.setFollowing(id, follow);
     // A mesma pessoa na lista do Descobrir passa a mostrar o novo estado.
     for (final other in _people) {

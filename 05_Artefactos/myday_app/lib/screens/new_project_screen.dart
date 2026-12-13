@@ -23,7 +23,8 @@ import '../widgets/screen_title.dart';
 /// Novo projeto. Com [projectToEdit] o mesmo ecrã serve para editar um
 /// projeto que já existe (nome, descrição, disciplina, visibilidade e capa).
 class NewProjectScreen extends StatefulWidget {
-  const NewProjectScreen({super.key, required this.projectController, this.projectToEdit});
+  const NewProjectScreen(
+      {super.key, required this.projectController, this.projectToEdit});
 
   final ProjectController projectController;
   final Project? projectToEdit;
@@ -37,12 +38,16 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   static const int _nameMaxLength = 40;
 
   final _formKey = GlobalKey<FormState>();
-  late final _nameController = TextEditingController(text: widget.projectToEdit?.name);
-  late final _descriptionController = TextEditingController(text: widget.projectToEdit?.description);
+  late final _nameController =
+      TextEditingController(text: widget.projectToEdit?.name);
+  late final _descriptionController =
+      TextEditingController(text: widget.projectToEdit?.description);
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
+
   /// Disciplina do projeto (prj_dis_id). Pode ficar sem disciplina.
   late Discipline? _discipline = _initialDiscipline();
-  late EntryVisibility _visibility = widget.projectToEdit?.visibility ?? EntryVisibility.private;
+  late EntryVisibility _visibility =
+      widget.projectToEdit?.visibility ?? EntryVisibility.private;
 
   bool get _isEditing => widget.projectToEdit != null;
 
@@ -52,10 +57,12 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     final project = widget.projectToEdit;
     if (project == null) return disciplines.isEmpty ? null : disciplines.first;
     for (final discipline in disciplines) {
-      if (discipline.id == project.disciplineId || discipline.name == project.disciplineName) return discipline;
+      if (discipline.id == project.disciplineId ||
+          discipline.name == project.disciplineName) return discipline;
     }
     return null;
   }
+
   bool _isSaving = false;
 
   /// Capa escolhida: uma imagem da app ou uma foto do telemóvel. Sem escolha,
@@ -67,8 +74,11 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     final bytes = _coverChoice?.bytes;
     if (bytes != null) return MemoryImage(bytes);
     final editing = widget.projectToEdit;
-    if (editing != null && _coverChoice == null) return AppImages.provider(editing.coverImage);
-    final suggested = AppImages.coverNotIn(Subject.fromDiscipline(_discipline?.name), widget.projectController.usedCovers);
+    if (editing != null && _coverChoice == null)
+      return AppImages.provider(editing.coverImage);
+    final suggested = AppImages.coverNotIn(
+        Subject.fromDiscipline(_discipline?.name),
+        widget.projectController.usedCovers);
     return AssetImage(_coverChoice?.assetPath ?? suggested);
   }
 
@@ -80,7 +90,8 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   }
 
   Future<void> _chooseCover() async {
-    final choice = await showCoverPicker(context, selected: _coverChoice?.assetPath);
+    final choice =
+        await showCoverPicker(context, selected: _coverChoice?.assetPath);
     if (choice != null) setState(() => _coverChoice = choice);
   }
 
@@ -109,7 +120,8 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       }
       if (!mounted) return;
       showMessage(context, 'Projeto criado. Já podes adicionar registos.');
-      Navigator.pushReplacementNamed(context, AppRoutes.projectDetail, arguments: project);
+      Navigator.pushReplacementNamed(context, AppRoutes.projectDetail,
+          arguments: project);
     } on AppException catch (error) {
       if (!mounted) return;
       setState(() => _isSaving = false);
@@ -161,7 +173,9 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: ScreenTitle(_isEditing ? 'Editar projeto' : 'Novo projeto')),
+                    Expanded(
+                        child: ScreenTitle(
+                            _isEditing ? 'Editar projeto' : 'Novo projeto')),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -174,7 +188,8 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   controller: _nameController,
                   maxLength: _nameMaxLength,
                   isRequired: true,
-                  validator: (value) => Validators.requiredField(value, 'Dá um nome ao projeto'),
+                  validator: (value) =>
+                      Validators.requiredField(value, 'Dá um nome ao projeto'),
                 ),
                 const SizedBox(height: 14),
                 AppTextField(
@@ -184,36 +199,47 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
                   maxLines: 3,
                 ),
                 const SizedBox(height: 18),
-                AppText('Disciplina', style: Theme.of(context).textTheme.labelLarge),
+                AppText('Disciplina',
+                    style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final Discipline? discipline in [...widget.projectController.disciplines, null])
+                    for (final Discipline? discipline in [
+                      ...widget.projectController.disciplines,
+                      null
+                    ])
                       ChoiceChip(
                         label: AppText(discipline?.name ?? 'Sem disciplina'),
                         selected: discipline?.id == _discipline?.id,
                         showCheckmark: false,
-                        onSelected: (_) => setState(() => _discipline = discipline),
+                        onSelected: (_) =>
+                            setState(() => _discipline = discipline),
                         selectedColor: AppColors.primary,
                         backgroundColor: AppColors.glass,
                         side: const BorderSide(color: AppColors.glassBorder),
-                        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                        labelStyle: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white),
                       ),
                   ],
                 ),
                 const SizedBox(height: 18),
-                AppText('Quem pode ver', style: Theme.of(context).textTheme.labelLarge),
+                AppText('Quem pode ver',
+                    style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 SegmentedButton<EntryVisibility>(
                   segments: [
                     for (final visibility in EntryVisibility.values)
-                      ButtonSegment(value: visibility, label: AppText(visibility.label)),
+                      ButtonSegment(
+                          value: visibility, label: AppText(visibility.label)),
                   ],
                   selected: {_visibility},
                   showSelectedIcon: false,
-                  onSelectionChanged: (selection) => setState(() => _visibility = selection.first),
+                  onSelectionChanged: (selection) =>
+                      setState(() => _visibility = selection.first),
                   style: SegmentedButton.styleFrom(
                     backgroundColor: AppColors.glass,
                     foregroundColor: AppColors.textSecondary,
@@ -263,15 +289,22 @@ class _CoverPreview extends StatelessWidget {
               right: 12,
               bottom: 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(color: const Color(0xCC0B0B0E), borderRadius: BorderRadius.circular(999)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                    color: const Color(0xCC0B0B0E),
+                    borderRadius: BorderRadius.circular(999)),
                 child: const Row(
                   children: [
-                    Icon(Icons.photo_library_outlined, size: 16, color: Colors.white),
+                    Icon(Icons.photo_library_outlined,
+                        size: 16, color: Colors.white),
                     SizedBox(width: 6),
                     AppText(
                       'Mudar capa',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white),
                     ),
                   ],
                 ),

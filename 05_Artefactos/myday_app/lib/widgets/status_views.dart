@@ -18,7 +18,8 @@ class LoadingView extends StatelessWidget {
         children: [
           const CircularProgressIndicator(),
           const SizedBox(height: 14),
-          AppText(message, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+          AppText(message,
+              style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
         ],
       ),
     );
@@ -45,7 +46,8 @@ class ErrorView extends StatelessWidget {
           AppText(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, height: 1.4, color: AppColors.textSecondary),
+            style: const TextStyle(
+                fontSize: 14, height: 1.4, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 14),
           OutlinedButton.icon(

@@ -8,7 +8,8 @@ import 'app_text.dart';
 
 /// Partes do ecrã Perfil: números, conquistas e privacidade e permissões.
 class ProfileStatsCard extends StatelessWidget {
-  const ProfileStatsCard({super.key, required this.user, this.onFollowers, this.onFollowing});
+  const ProfileStatsCard(
+      {super.key, required this.user, this.onFollowers, this.onFollowing});
 
   final User user;
 
@@ -26,9 +27,11 @@ class ProfileStatsCard extends StatelessWidget {
           children: [
             ProfileStat(value: user.entriesCount, label: 'Registos'),
             const VerticalDivider(color: AppColors.surfaceBorder, width: 1),
-            ProfileStat(value: user.followers, label: 'Seguidores', onTap: onFollowers),
+            ProfileStat(
+                value: user.followers, label: 'Seguidores', onTap: onFollowers),
             const VerticalDivider(color: AppColors.surfaceBorder, width: 1),
-            ProfileStat(value: user.following, label: 'A seguir', onTap: onFollowing),
+            ProfileStat(
+                value: user.following, label: 'A seguir', onTap: onFollowing),
           ],
         ),
       ),
@@ -37,7 +40,8 @@ class ProfileStatsCard extends StatelessWidget {
 }
 
 class ProfileStat extends StatelessWidget {
-  const ProfileStat({super.key, required this.value, required this.label, this.onTap});
+  const ProfileStat(
+      {super.key, required this.value, required this.label, this.onTap});
 
   final int value;
   final String label;
@@ -53,9 +57,14 @@ class ProfileStat extends StatelessWidget {
           children: [
             AppText(
               '$value',
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white),
             ),
-            AppText(label, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+            AppText(label,
+                style:
+                    const TextStyle(fontSize: 14, color: AppColors.textMuted)),
           ],
         ),
       ),
@@ -64,7 +73,8 @@ class ProfileStat extends StatelessWidget {
 }
 
 class AchievementsRow extends StatelessWidget {
-  const AchievementsRow({super.key, required this.streakDays, required this.hasPublicProject});
+  const AchievementsRow(
+      {super.key, required this.streakDays, required this.hasPublicProject});
 
   final int streakDays;
   final bool hasPublicProject;
@@ -123,7 +133,8 @@ class AchievementTile extends StatelessWidget {
             CircleAvatar(
               radius: 22,
               backgroundColor: unlocked ? color.withAlpha(41) : AppColors.glass,
-              child: Icon(unlocked ? icon : Icons.lock_outline_rounded, color: unlocked ? color : AppColors.textSubtle),
+              child: Icon(unlocked ? icon : Icons.lock_outline_rounded,
+                  color: unlocked ? color : AppColors.textSubtle),
             ),
             const SizedBox(height: 8),
             AppText(
@@ -187,18 +198,25 @@ class SettingsCard extends StatelessWidget {
           ),
           // Como no mockup: globo, "Língua" e a língua atual à direita.
           ListTile(
-            leading: const Icon(Icons.language_rounded, color: AppColors.textMuted),
+            leading:
+                const Icon(Icons.language_rounded, color: AppColors.textMuted),
             minLeadingWidth: 24,
             title: const AppText(
               'Língua',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppText(settings.language.nativeName, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+                AppText(settings.language.nativeName,
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColors.textMuted)),
                 const SizedBox(width: 4),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                const Icon(Icons.chevron_right_rounded,
+                    color: AppColors.textMuted),
               ],
             ),
             onTap: onLanguage,
@@ -207,9 +225,13 @@ class SettingsCard extends StatelessWidget {
           ListTile(
             title: const AppText(
               'Exportar os meus dados',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             ),
-            trailing: const Icon(Icons.download_rounded, color: AppColors.textMuted),
+            trailing:
+                const Icon(Icons.download_rounded, color: AppColors.textMuted),
             onTap: onExport,
           ),
           if (onChangePassword != null) ...[
@@ -217,9 +239,13 @@ class SettingsCard extends StatelessWidget {
             ListTile(
               title: const AppText(
                 'Mudar palavra-passe',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white),
               ),
-              trailing: const Icon(Icons.lock_reset_rounded, color: AppColors.textMuted),
+              trailing: const Icon(Icons.lock_reset_rounded,
+                  color: AppColors.textMuted),
               onTap: onChangePassword,
             ),
           ],
@@ -227,7 +253,10 @@ class SettingsCard extends StatelessWidget {
           ListTile(
             title: const AppText(
               'Apagar conta',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.error),
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.error),
             ),
             onTap: onDeleteAccount,
           ),
@@ -258,9 +287,11 @@ class SettingSwitch extends StatelessWidget {
         SwitchListTile(
           title: AppText(
             title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+            style: const TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
           ),
-          subtitle: AppText(subtitle, style: Theme.of(context).textTheme.bodySmall),
+          subtitle:
+              AppText(subtitle, style: Theme.of(context).textTheme.bodySmall),
           value: value,
           // Interruptor do mockup: bola branca, azul ligado e cinzento desligado.
           activeTrackColor: AppColors.primary,

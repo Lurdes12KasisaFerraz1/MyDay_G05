@@ -51,7 +51,8 @@ class _AudioRecorderSheetState extends State<_AudioRecorderSheet> {
       return;
     }
     final folder = await getTemporaryDirectory();
-    await _recorder.start(const RecordConfig(), path: '${folder.path}/myday_audio.m4a');
+    await _recorder.start(const RecordConfig(),
+        path: '${folder.path}/myday_audio.m4a');
     if (!mounted) return;
     setState(() {
       _isRecording = true;
@@ -78,7 +79,8 @@ class _AudioRecorderSheetState extends State<_AudioRecorderSheet> {
     }
     final bytes = await XFile(path).readAsBytes();
     if (!mounted) return;
-    Navigator.pop(context, MediaFile(type: AttachmentType.audio, bytes: bytes, extension: 'm4a'));
+    Navigator.pop(context,
+        MediaFile(type: AttachmentType.audio, bytes: bytes, extension: 'm4a'));
   }
 
   Future<void> _cancel() async {
@@ -101,7 +103,8 @@ class _AudioRecorderSheetState extends State<_AudioRecorderSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppText('Gravar áudio', style: Theme.of(context).textTheme.titleLarge),
+            AppText('Gravar áudio',
+                style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 20),
             Icon(
               Icons.mic_rounded,
@@ -111,7 +114,10 @@ class _AudioRecorderSheetState extends State<_AudioRecorderSheet> {
             const SizedBox(height: 8),
             AppText(
               _isRecording ? 'A gravar… $_time' : 'Máximo de 2 minutos',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),

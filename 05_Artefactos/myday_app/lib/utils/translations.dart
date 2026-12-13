@@ -34,7 +34,9 @@ String _translate(String text) {
 
   // Procura o texto com os números trocados por #.
   final numberPattern = RegExp(r'\d+([.,]\d+)?');
-  final numbers = [for (final match in numberPattern.allMatches(text)) match.group(0)!];
+  final numbers = [
+    for (final match in numberPattern.allMatches(text)) match.group(0)!
+  ];
   if (numbers.isEmpty) return text;
 
   final textWithNumbers = englishTexts[text.replaceAll(numberPattern, '#')];

@@ -39,7 +39,8 @@ class GradientButton extends StatelessWidget {
         if (isLoading) ...[
           const SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+            child:
+                CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
           ),
           const SizedBox(width: 10),
         ],
@@ -78,7 +79,8 @@ class GradientButton extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 18,
                       backgroundColor: Color(0x33FFFFFF),
-                      child: Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                      child: Icon(Icons.arrow_forward_rounded,
+                          size: 18, color: Colors.white),
                     ),
                   ),
               ],

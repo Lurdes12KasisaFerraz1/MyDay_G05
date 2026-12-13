@@ -33,7 +33,8 @@ class _SignupScreenState extends State<SignupScreen> {
     'Biologia · FCUL',
   ];
 
-  static const TextStyle _linkStyle = TextStyle(fontWeight: FontWeight.w700, color: AppColors.link);
+  static const TextStyle _linkStyle =
+      TextStyle(fontWeight: FontWeight.w700, color: AppColors.link);
 
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -74,7 +75,9 @@ class _SignupScreenState extends State<SignupScreen> {
         password: _passwordController.text,
         course: _course,
       );
-      if (mounted) Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
+      if (mounted)
+        Navigator.pushNamedAndRemoveUntil(
+            context, AppRoutes.home, (_) => false);
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
     } finally {
@@ -93,7 +96,8 @@ class _SignupScreenState extends State<SignupScreen> {
                 imagePath: AppImages.signup,
                 height: 224,
                 alignment: const Alignment(0.6, -0.6),
-                child: _HeaderContent(onBack: () => Navigator.maybePop(context)),
+                child:
+                    _HeaderContent(onBack: () => Navigator.maybePop(context)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
@@ -134,7 +138,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: 8),
-                      _PasswordStrength(strength: Validators.passwordStrength(_passwordController.text)),
+                      _PasswordStrength(
+                          strength: Validators.passwordStrength(
+                              _passwordController.text)),
                       const SizedBox(height: 12),
                       _CourseField(
                         courses: _courses,
@@ -148,7 +154,9 @@ class _SignupScreenState extends State<SignupScreen> {
                             value: _acceptedTerms,
                             activeColor: AppColors.primary,
                             side: BorderSide(
-                              color: _showTermsError ? AppColors.errorBorder : AppColors.textSubtle,
+                              color: _showTermsError
+                                  ? AppColors.errorBorder
+                                  : AppColors.textSubtle,
                               width: 1.5,
                             ),
                             onChanged: (value) => setState(() {
@@ -161,15 +169,20 @@ class _SignupScreenState extends State<SignupScreen> {
                               TextSpan(
                                 text: tr('Aceito os '),
                                 children: [
-                                  TextSpan(text: tr('Termos'), style: _linkStyle),
+                                  TextSpan(
+                                      text: tr('Termos'), style: _linkStyle),
                                   TextSpan(text: tr(' e a ')),
-                                  TextSpan(text: tr('Política de Privacidade'), style: _linkStyle),
+                                  TextSpan(
+                                      text: tr('Política de Privacidade'),
+                                      style: _linkStyle),
                                   const TextSpan(text: '.'),
                                 ],
                               ),
                               style: TextStyle(
                                 fontSize: 14,
-                                color: _showTermsError ? AppColors.error : AppColors.textSecondary,
+                                color: _showTermsError
+                                    ? AppColors.error
+                                    : AppColors.textSecondary,
                               ),
                             ),
                           ),
@@ -180,16 +193,22 @@ class _SignupScreenState extends State<SignupScreen> {
                           padding: EdgeInsets.only(left: 12, bottom: 4),
                           child: AppText(
                             'Tens de aceitar para criar conta',
-                            style: TextStyle(fontSize: 12, color: AppColors.error),
+                            style:
+                                TextStyle(fontSize: 12, color: AppColors.error),
                           ),
                         ),
                       const SizedBox(height: 8),
-                      GradientButton(label: 'Criar conta', showArrow: true, isLoading: _isLoading, onPressed: _register),
+                      GradientButton(
+                          label: 'Criar conta',
+                          showArrow: true,
+                          isLoading: _isLoading,
+                          onPressed: _register),
                       const SizedBox(height: 8),
                       FooterLink(
                         text: 'Já tens conta?',
                         action: 'Entrar',
-                        onTap: () => Navigator.pushReplacementNamed(context, AppRoutes.login),
+                        onTap: () => Navigator.pushReplacementNamed(
+                            context, AppRoutes.login),
                       ),
                     ],
                   ),
@@ -218,12 +237,19 @@ class _HeaderContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: 'Voltar', onPressed: onBack),
+              RoundIconButton(
+                  icon: Icons.chevron_left_rounded,
+                  tooltip: 'Voltar',
+                  onPressed: onBack),
               Image.asset(AppImages.logoIcon, height: 30),
             ],
           ),
           const Spacer(),
-          AppText('Cria a tua conta', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 30)),
+          AppText('Cria a tua conta',
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontSize: 30)),
           const SizedBox(height: 4),
           const AppText(
             'Leva menos de um minuto. Os teus registos começam privados.',
@@ -240,7 +266,13 @@ class _PasswordStrength extends StatelessWidget {
 
   final int strength;
 
-  static const List<String> _labels = ['Muito fraca', 'Fraca', 'Média · junta um símbolo', 'Boa', 'Forte'];
+  static const List<String> _labels = [
+    'Muito fraca',
+    'Fraca',
+    'Média · junta um símbolo',
+    'Boa',
+    'Forte'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +287,9 @@ class _PasswordStrength extends StatelessWidget {
                     height: 4,
                     margin: const EdgeInsets.only(right: 4),
                     decoration: BoxDecoration(
-                      color: i < strength ? AppColors.gold : const Color(0x29FFFFFF),
+                      color: i < strength
+                          ? AppColors.gold
+                          : const Color(0x29FFFFFF),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -266,7 +300,10 @@ class _PasswordStrength extends StatelessWidget {
         const SizedBox(width: 8),
         AppText(
           _labels[strength],
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFF2C86B)),
+          style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFFF2C86B)),
         ),
       ],
     );
@@ -274,7 +311,8 @@ class _PasswordStrength extends StatelessWidget {
 }
 
 class _CourseField extends StatelessWidget {
-  const _CourseField({required this.courses, required this.value, required this.onChanged});
+  const _CourseField(
+      {required this.courses, required this.value, required this.onChanged});
 
   final List<String> courses;
   final String value;
@@ -285,12 +323,17 @@ class _CourseField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AppText('Curso', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE3E4E8))),
+        const AppText('Curso',
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFE3E4E8))),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           initialValue: value,
           dropdownColor: AppColors.surface,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
+          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+              color: AppColors.textMuted),
           style: const TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 15,
@@ -300,22 +343,27 @@ class _CourseField extends StatelessWidget {
           decoration: InputDecoration(
             prefixIcon: const Padding(
               padding: EdgeInsets.only(left: 6),
-              child: Icon(Icons.school_outlined, size: 22, color: AppColors.textMuted),
+              child: Icon(Icons.school_outlined,
+                  size: 22, color: AppColors.textMuted),
             ),
             filled: true,
             fillColor: const Color(0x12FFFFFF),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: AppColors.glassBorder, width: 1.5),
+              borderSide:
+                  const BorderSide(color: AppColors.glassBorder, width: 1.5),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: Color(0xFF4C9BFF), width: 1.5),
+              borderSide:
+                  const BorderSide(color: Color(0xFF4C9BFF), width: 1.5),
             ),
           ),
           items: [
-            for (final course in courses) DropdownMenuItem(value: course, child: AppText(course)),
+            for (final course in courses)
+              DropdownMenuItem(value: course, child: AppText(course)),
           ],
           onChanged: (course) {
             if (course != null) onChanged(course);

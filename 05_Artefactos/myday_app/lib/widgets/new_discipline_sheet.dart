@@ -32,7 +32,8 @@ class _NewDisciplineSheetState extends State<NewDisciplineSheet> {
   Future<void> _save() async {
     setState(() => _isSaving = true);
     try {
-      await widget.adminController.createDiscipline(name: _nameController.text, area: _areaController.text);
+      await widget.adminController.createDiscipline(
+          name: _nameController.text, area: _areaController.text);
       if (mounted) Navigator.pop(context, true);
     } on AppException catch (error) {
       if (mounted) {
@@ -45,27 +46,35 @@ class _NewDisciplineSheetState extends State<NewDisciplineSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(
+          20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppText('Nova disciplina', style: Theme.of(context).textTheme.titleLarge),
+          AppText('Nova disciplina',
+              style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 14),
           TextField(
             controller: _nameController,
             maxLength: 100,
             style: const TextStyle(color: Colors.white),
-            decoration: InputDecoration(labelText: tr('Nome *'), hintText: tr('Ex.: Física I')),
+            decoration: InputDecoration(
+                labelText: tr('Nome *'), hintText: tr('Ex.: Física I')),
           ),
           TextField(
             controller: _areaController,
             maxLength: 60,
             style: const TextStyle(color: Colors.white),
-            decoration: InputDecoration(labelText: tr('Área'), hintText: tr('Ex.: Informática, Química')),
+            decoration: InputDecoration(
+                labelText: tr('Área'),
+                hintText: tr('Ex.: Informática, Química')),
           ),
           const SizedBox(height: 16),
-          GradientButton(label: 'Criar disciplina', isLoading: _isSaving, onPressed: _save),
+          GradientButton(
+              label: 'Criar disciplina',
+              isLoading: _isSaving,
+              onPressed: _save),
         ],
       ),
     );

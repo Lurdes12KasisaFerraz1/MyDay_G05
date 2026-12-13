@@ -12,7 +12,8 @@ import 'gradient_button.dart';
 // Folhas do Perfil: editar o perfil e mudar a palavra-passe.
 
 /// Abre a folha para mudar o nome, o curso e a instituição.
-Future<void> showEditProfileSheet(BuildContext context, AuthController authController) {
+Future<void> showEditProfileSheet(
+    BuildContext context, AuthController authController) {
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: AppColors.surface,
@@ -22,7 +23,8 @@ Future<void> showEditProfileSheet(BuildContext context, AuthController authContr
 }
 
 /// Abre a folha para mudar a palavra-passe (pede a atual).
-Future<void> showChangePasswordSheet(BuildContext context, AuthController authController) {
+Future<void> showChangePasswordSheet(
+    BuildContext context, AuthController authController) {
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: AppColors.surface,
@@ -42,9 +44,12 @@ class _EditProfileSheet extends StatefulWidget {
 
 class _EditProfileSheetState extends State<_EditProfileSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController = TextEditingController(text: widget.authController.currentUser?.name);
-  late final _courseController = TextEditingController(text: widget.authController.currentUser?.courseName);
-  late final _institutionController = TextEditingController(text: widget.authController.currentUser?.institution);
+  late final _nameController =
+      TextEditingController(text: widget.authController.currentUser?.name);
+  late final _courseController = TextEditingController(
+      text: widget.authController.currentUser?.courseName);
+  late final _institutionController = TextEditingController(
+      text: widget.authController.currentUser?.institution);
   bool _isSaving = false;
 
   @override
@@ -87,7 +92,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           controller: _nameController,
           isRequired: true,
           maxLength: 40,
-          validator: (value) => Validators.requiredField(value, 'Escreve o teu nome'),
+          validator: (value) =>
+              Validators.requiredField(value, 'Escreve o teu nome'),
         ),
         const SizedBox(height: 14),
         AppTextField(
@@ -106,7 +112,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           maxLength: 150,
         ),
         const SizedBox(height: 20),
-        GradientButton(label: 'Guardar alterações', isLoading: _isSaving, onPressed: _save),
+        GradientButton(
+            label: 'Guardar alterações',
+            isLoading: _isSaving,
+            onPressed: _save),
       ],
     );
   }
@@ -167,7 +176,8 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           controller: _currentController,
           isPassword: true,
           isRequired: true,
-          validator: (value) => Validators.requiredField(value, 'Escreve a palavra-passe atual'),
+          validator: (value) =>
+              Validators.requiredField(value, 'Escreve a palavra-passe atual'),
         ),
         const SizedBox(height: 14),
         AppTextField(
@@ -186,10 +196,14 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           controller: _confirmController,
           isPassword: true,
           isRequired: true,
-          validator: (value) => Validators.confirmPassword(value, _newController.text),
+          validator: (value) =>
+              Validators.confirmPassword(value, _newController.text),
         ),
         const SizedBox(height: 20),
-        GradientButton(label: 'Mudar palavra-passe', isLoading: _isSaving, onPressed: _save),
+        GradientButton(
+            label: 'Mudar palavra-passe',
+            isLoading: _isSaving,
+            onPressed: _save),
       ],
     );
   }
@@ -197,7 +211,8 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
 
 /// Moldura comum: sobe com o teclado e mostra o título e o formulário.
 class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({required this.formKey, required this.title, required this.children});
+  const _SheetFrame(
+      {required this.formKey, required this.title, required this.children});
 
   final GlobalKey<FormState> formKey;
   final String title;

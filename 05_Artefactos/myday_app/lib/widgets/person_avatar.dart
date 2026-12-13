@@ -38,15 +38,18 @@ class PersonAvatar extends StatelessWidget {
   /// Cor de uma pessoa (a mesma das iniciais). Usa-se também no nome dela
   /// nas conversas de grupo, como no WhatsApp.
   static Color colorFor(String name) {
-    return _colors[name.codeUnits.fold<int>(0, (total, unit) => total + unit) % _colors.length];
+    return _colors[name.codeUnits.fold<int>(0, (total, unit) => total + unit) %
+        _colors.length];
   }
 
-  static String initialsOf(String name) => User(name: name, email: '', course: '').initials;
+  static String initialsOf(String name) =>
+      User(name: name, email: '', course: '').initials;
 
   ImageProvider? get _image {
     final url = photoUrl;
     if (url != null && url.isNotEmpty) {
-      return NetworkImage(url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url');
+      return NetworkImage(
+          url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url');
     }
     final asset = assetPath;
     if (asset != null && asset.isNotEmpty) return AssetImage(asset);

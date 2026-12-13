@@ -36,7 +36,11 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   /// Cor do anel de cada marcador; o registo escolhido fica a dourado.
-  static const List<Color> _markerColors = [AppColors.primaryLight, Color(0xFFA78BFA), Color(0xFF2DD4BF)];
+  static const List<Color> _markerColors = [
+    AppColors.primaryLight,
+    Color(0xFFA78BFA),
+    Color(0xFF2DD4BF)
+  ];
 
   LatLng _pointOf(Entry entry) => LatLng(entry.latitude!, entry.longitude!);
 
@@ -60,16 +64,25 @@ class _MapScreenState extends State<MapScreen> {
                 children: [
                   IconButton(
                     tooltip: tr('Voltar'),
-                    icon: const Icon(Icons.chevron_left_rounded, size: 30, color: Colors.white),
+                    icon: const Icon(Icons.chevron_left_rounded,
+                        size: 30, color: Colors.white),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(999)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(999)),
                     child: AppText(
-                      entries.length == 1 ? '1 registo no mapa' : '${entries.length} registos no mapa',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                      entries.length == 1
+                          ? '1 registo no mapa'
+                          : '${entries.length} registos no mapa',
+                      style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white),
                     ),
                   ),
                 ],
@@ -84,7 +97,8 @@ class _MapScreenState extends State<MapScreen> {
                 ),
                 children: [
                   TileLayer(
-                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'pt.iade.myday',
                   ),
                   MarkerLayer(
@@ -97,7 +111,8 @@ class _MapScreenState extends State<MapScreen> {
                           alignment: const Alignment(0, 0.42),
                           child: _EntryMarker(
                             entry: entry,
-                            ringColor: _markerColors[index % _markerColors.length],
+                            ringColor:
+                                _markerColors[index % _markerColors.length],
                             isSelected: entry == selected,
                             onTap: () => setState(() => _selected = entry),
                           ),
@@ -111,7 +126,8 @@ class _MapScreenState extends State<MapScreen> {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: AppText('© OpenStreetMap', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                child: AppText('© OpenStreetMap',
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ),
             ),
             Padding(
@@ -119,11 +135,14 @@ class _MapScreenState extends State<MapScreen> {
               child: selected != null
                   ? EntryCard(
                       entry: selected,
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: selected),
+                      onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.entryDetail,
+                          arguments: selected),
                     )
                   : const AppText(
                       'Toca num registo do mapa para o veres aqui.',
-                      style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+                      style:
+                          TextStyle(fontSize: 14, color: AppColors.textMuted),
                     ),
             ),
           ],
@@ -163,12 +182,21 @@ class _EntryMarker extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isSelected ? AppColors.gold : ringColor,
-              boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
+              boxShadow: const [
+                BoxShadow(
+                    color: Color(0x66000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 3))
+              ],
             ),
             child: CircleAvatar(
               backgroundColor: AppColors.primary,
-              backgroundImage: imagePath == null ? null : AppImages.provider(imagePath),
-              child: imagePath == null ? const Icon(Icons.edit_note_rounded, color: Colors.white, size: 20) : null,
+              backgroundImage:
+                  imagePath == null ? null : AppImages.provider(imagePath),
+              child: imagePath == null
+                  ? const Icon(Icons.edit_note_rounded,
+                      color: Colors.white, size: 20)
+                  : null,
             ),
           ),
           // O registo escolhido aparece no cartão por baixo; os outros mostram o título.
@@ -176,12 +204,17 @@ class _EntryMarker extends StatelessWidget {
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(999)),
               child: AppText(
                 entry.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white),
               ),
             ),
           ],

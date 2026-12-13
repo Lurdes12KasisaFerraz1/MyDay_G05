@@ -20,7 +20,9 @@ class LocationService {
 
   Future<Position> currentPosition() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      throw const AppException('Liga a localização do telemóvel e tenta outra vez.', title: _title);
+      throw const AppException(
+          'Liga a localização do telemóvel e tenta outra vez.',
+          title: _title);
     }
 
     var permission = await Geolocator.checkPermission();
@@ -28,7 +30,9 @@ class LocationService {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied) {
-      throw const AppException('Sem autorização, o MyDay não consegue saber onde estás.', title: _title);
+      throw const AppException(
+          'Sem autorização, o MyDay não consegue saber onde estás.',
+          title: _title);
     }
     if (permission == LocationPermission.deniedForever) {
       throw const AppException(
@@ -45,7 +49,9 @@ class LocationService {
         ),
       );
     } on Exception {
-      throw const AppException('Não foi possível obter a posição. Tenta num sítio com melhor sinal.', title: _title);
+      throw const AppException(
+          'Não foi possível obter a posição. Tenta num sítio com melhor sinal.',
+          title: _title);
     }
   }
 
@@ -53,7 +59,8 @@ class LocationService {
   /// Usa o serviço gratuito do OpenStreetMap (Nominatim), o mesmo do mapa.
   /// Devolve null se não houver internet ou se o sítio não tiver nome.
   Future<String?> placeName(double latitude, double longitude) async {
-    final key = '${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}';
+    final key =
+        '${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}';
     final saved = _placeNames[key];
     if (saved != null) return saved;
 
@@ -67,15 +74,22 @@ class LocationService {
     try {
       // O OpenStreetMap pede que cada app se identifique. No browser não se
       // pode mudar o User-Agent, por isso só se envia no telemóvel.
-      final headers = kIsWeb ? <String, String>{} : {'User-Agent': 'MyDay-IADE-G05'};
-      final response = await _client.get(uri, headers: headers).timeout(const Duration(seconds: 8));
+      final headers =
+          kIsWeb ? <String, String>{} : {'User-Agent': 'MyDay-IADE-G05'};
+      final response = await _client
+          .get(uri, headers: headers)
+          .timeout(const Duration(seconds: 8));
       if (response.statusCode != 200) return null;
 
-      final data = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final data =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
       final address = data['address'] as Map<String, dynamic>? ?? {};
       final name = data['name'] as String? ?? '';
       final place = name.isNotEmpty ? name : address['road'] as String?;
-      final city = (address['city'] ?? address['town'] ?? address['village'] ?? address['municipality']) as String?;
+      final city = (address['city'] ??
+          address['town'] ??
+          address['village'] ??
+          address['municipality']) as String?;
 
       final parts = <String>{
         if (place != null && place.isNotEmpty) place,

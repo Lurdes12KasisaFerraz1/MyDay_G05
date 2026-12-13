@@ -24,7 +24,8 @@ class RoundIconButton extends StatelessWidget {
       children: [
         Material(
           color: AppColors.glass,
-          shape: const CircleBorder(side: BorderSide(color: AppColors.glassBorder)),
+          shape: const CircleBorder(
+              side: BorderSide(color: AppColors.glassBorder)),
           child: IconButton(
             tooltip: tr(tooltip),
             icon: Icon(icon, size: 21, color: AppColors.textPrimary),

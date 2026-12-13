@@ -46,7 +46,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (_isLoading || !_validateForm()) return;
     setState(() => _isLoading = true);
     try {
-      await widget.authController.resetPassword(_emailController.text, _passwordController.text);
+      await widget.authController
+          .resetPassword(_emailController.text, _passwordController.text);
     } on AppException catch (error) {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -60,7 +61,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     await showAlert(
       context,
       title: 'Palavra-passe alterada',
-      message: 'A conta está desbloqueada. Já podes entrar com a nova palavra-passe.',
+      message:
+          'A conta está desbloqueada. Já podes entrar com a nova palavra-passe.',
       isError: false,
     );
     if (mounted) Navigator.pop(context);
@@ -80,7 +82,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const AuthHeader(
                   icon: Icons.lock_reset_rounded,
                   title: 'Recuperar palavra-passe',
-                  subtitle: 'Escreve o email da tua conta e escolhe a nova palavra-passe.',
+                  subtitle:
+                      'Escreve o email da tua conta e escolhe a nova palavra-passe.',
                 ),
                 const SizedBox(height: 24),
                 AppTextField(
@@ -110,10 +113,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   controller: _confirmController,
                   isPassword: true,
                   isRequired: true,
-                  validator: (value) => Validators.confirmPassword(value, _passwordController.text),
+                  validator: (value) => Validators.confirmPassword(
+                      value, _passwordController.text),
                 ),
                 const SizedBox(height: 20),
-                GradientButton(label: 'Mudar palavra-passe', showArrow: true, isLoading: _isLoading, onPressed: _resetPassword),
+                GradientButton(
+                    label: 'Mudar palavra-passe',
+                    showArrow: true,
+                    isLoading: _isLoading,
+                    onPressed: _resetPassword),
               ],
             ),
           ),

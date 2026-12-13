@@ -55,7 +55,9 @@ class DiaryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               if (user?.isGuest ?? false)
-                GuestBanner(onCreateAccount: () => Navigator.pushNamed(context, AppRoutes.signup))
+                GuestBanner(
+                    onCreateAccount: () =>
+                        Navigator.pushNamed(context, AppRoutes.signup))
               else
                 StreakCard(
                   streakDays: diaryController.currentStreak,
@@ -79,13 +81,15 @@ class DiaryScreen extends StatelessWidget {
     final entries = diaryController.entries;
     final status = diaryController.status;
 
-    if (entries.isEmpty && (status == LoadStatus.idle || status == LoadStatus.loading)) {
+    if (entries.isEmpty &&
+        (status == LoadStatus.idle || status == LoadStatus.loading)) {
       return const [LoadingView(message: 'A carregar os teus registos…')];
     }
     if (entries.isEmpty && status == LoadStatus.error) {
       return [
         ErrorView(
-          message: diaryController.errorMessage ?? 'Não foi possível carregar os registos.',
+          message: diaryController.errorMessage ??
+              'Não foi possível carregar os registos.',
           onRetry: diaryController.load,
         ),
       ];
@@ -96,11 +100,14 @@ class DiaryScreen extends StatelessWidget {
       // Se uma atualização falhar, os registos já carregados continuam visíveis.
       if (status == LoadStatus.error)
         ErrorView(
-          message: diaryController.errorMessage ?? 'Não foi possível atualizar.',
+          message:
+              diaryController.errorMessage ?? 'Não foi possível atualizar.',
           onRetry: diaryController.load,
         ),
       for (final day in diaryController.entriesByDay) ...[
-        SectionHeader(title: _dayTitle(day.first.createdAt), counter: _countLabel(day.length)),
+        SectionHeader(
+            title: _dayTitle(day.first.createdAt),
+            counter: _countLabel(day.length)),
         const SizedBox(height: 12),
         for (final entry in day) ...[
           EntryCard(entry: entry, onTap: () => _openEntry(context, entry)),
@@ -121,7 +128,8 @@ class DiaryScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.firstName, required this.notificationController});
+  const _Header(
+      {required this.firstName, required this.notificationController});
 
   final String firstName;
   final NotificationController notificationController;
@@ -139,11 +147,17 @@ class _Header extends StatelessWidget {
             children: [
               AppText(
                 DateFormatter.longDate(DateTime.now()),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textMuted),
+                style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textMuted),
               ),
               AppText(
                 tr('Olá, {}', [firstName]),
-                style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white),
               ),
             ],
           ),
@@ -161,7 +175,8 @@ class _Header extends StatelessWidget {
             icon: Icons.notifications_none_rounded,
             tooltip: 'Notificações',
             showBadge: notificationController.unreadCount > 0,
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.notifications),
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.notifications),
           ),
         ),
       ],
@@ -183,7 +198,10 @@ class _ViewSelector extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const _ViewOption(icon: Icons.format_list_bulleted_rounded, label: 'Lista', isSelected: true),
+          const _ViewOption(
+              icon: Icons.format_list_bulleted_rounded,
+              label: 'Lista',
+              isSelected: true),
           _ViewOption(
             icon: Icons.map_outlined,
             label: 'Mapa',
@@ -201,7 +219,11 @@ class _ViewSelector extends StatelessWidget {
 }
 
 class _ViewOption extends StatelessWidget {
-  const _ViewOption({required this.icon, required this.label, this.isSelected = false, this.onTap});
+  const _ViewOption(
+      {required this.icon,
+      required this.label,
+      this.isSelected = false,
+      this.onTap});
 
   final IconData icon;
   final String label;
@@ -229,7 +251,11 @@ class _ViewOption extends StatelessWidget {
                 const SizedBox(width: 8),
                 AppText(
                   label,
-                  style: TextStyle(fontSize: 15, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500, color: color),
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: color),
                 ),
               ],
             ),
@@ -239,6 +265,7 @@ class _ViewOption extends StatelessWidget {
     );
   }
 }
+
 class _EmptyDiary extends StatelessWidget {
   const _EmptyDiary();
 
@@ -249,7 +276,8 @@ class _EmptyDiary extends StatelessWidget {
       decoration: AppTheme.card(),
       child: const AppText(
         'Ainda não tens registos. Carrega no + para guardar o que aprendeste.',
-        style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
+        style: TextStyle(
+            fontSize: 14, height: 1.45, color: AppColors.textSecondary),
       ),
     );
   }

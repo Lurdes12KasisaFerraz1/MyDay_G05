@@ -59,12 +59,17 @@ class _MyDayAppState extends State<MyDayApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
   late final AuthController _authController = AuthController(_api);
-  late final AdminController _adminController = AdminController(_api, _authController);
+  late final AdminController _adminController =
+      AdminController(_api, _authController);
   late final ProjectController _projectController = ProjectController(_api);
-  late final DiaryController _diaryController = DiaryController(_api, LocationService(), _projectController);
-  late final CommunityController _communityController = CommunityController(_api);
-  late final MessageController _messageController = MessageController(_api, _authController);
-  late final NotificationController _notificationController = NotificationController(
+  late final DiaryController _diaryController =
+      DiaryController(_api, LocationService(), _projectController);
+  late final CommunityController _communityController =
+      CommunityController(_api);
+  late final MessageController _messageController =
+      MessageController(_api, _authController);
+  late final NotificationController _notificationController =
+      NotificationController(
     _communityController,
     _authController,
     _diaryController,
@@ -111,7 +116,9 @@ class _MyDayAppState extends State<MyDayApp> {
   /// (publicações, grupos e membros, conversas, registos e contas do admin),
   /// para a foto nova aparecer em toda a app, e desenha os ecrãs outra vez.
   Future<void> _refreshAfterPhotoChange() async {
-    final groupIds = [for (final group in _projectController.myGroups) group.id];
+    final groupIds = [
+      for (final group in _projectController.myGroups) group.id
+    ];
     await Future.wait([
       _communityController.load(),
       _projectController.load(),
@@ -152,7 +159,10 @@ class _MyDayAppState extends State<MyDayApp> {
     }
 
     // A mesma pessoa continua com a sessão, mas a foto é outra.
-    if (user != null && user.id != null && user.id == _sessionUserId && user.photoUrl != _sessionPhotoUrl) {
+    if (user != null &&
+        user.id != null &&
+        user.id == _sessionUserId &&
+        user.photoUrl != _sessionPhotoUrl) {
       _refreshAfterPhotoChange();
     }
     _sessionUserId = user?.id;
@@ -184,7 +194,12 @@ class _MyDayAppState extends State<MyDayApp> {
       theme: AppTheme.dark,
       // No Chrome também se arrasta com o rato (fotos, listas), como no telemóvel.
       scrollBehavior: const MaterialScrollBehavior().copyWith(
-        dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad, PointerDeviceKind.stylus},
+        dragDevices: {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+          PointerDeviceKind.stylus
+        },
       ),
       initialRoute: AppRoutes.splash,
       onGenerateRoute: _onGenerateRoute,
@@ -193,16 +208,20 @@ class _MyDayAppState extends State<MyDayApp> {
 
   Route<void> _onGenerateRoute(RouteSettings settings) {
     final Widget page = switch (settings.name) {
-      AppRoutes.welcome => WelcomeScreen(authController: _authController, settingsController: _settingsController),
+      AppRoutes.welcome => WelcomeScreen(
+          authController: _authController,
+          settingsController: _settingsController),
       AppRoutes.language => LanguageScreen(
           settingsController: _settingsController,
           // Aberto no Perfil (com sessão): mostra a barra de navegação, como no mockup.
           showNavBar: settings.arguments == true,
         ),
-      AppRoutes.admin => AdminScreen(adminController: _adminController, authController: _authController),
+      AppRoutes.admin => AdminScreen(
+          adminController: _adminController, authController: _authController),
       AppRoutes.login => LoginScreen(authController: _authController),
       AppRoutes.signup => SignupScreen(authController: _authController),
-      AppRoutes.forgotPassword => ForgotPasswordScreen(authController: _authController),
+      AppRoutes.forgotPassword =>
+        ForgotPasswordScreen(authController: _authController),
       AppRoutes.home => MainScreen(
           initialTab: settings.arguments as int? ?? 0,
           authController: _authController,
@@ -234,7 +253,9 @@ class _MyDayAppState extends State<MyDayApp> {
           focusEntry: settings.arguments as Entry?,
         ),
       AppRoutes.calendar => CalendarScreen(diaryController: _diaryController),
-      AppRoutes.groups => GroupsScreen(projectController: _projectController, authController: _authController),
+      AppRoutes.groups => GroupsScreen(
+          projectController: _projectController,
+          authController: _authController),
       AppRoutes.groupDetail => GroupDetailScreen(
           group: settings.arguments! as StudyGroup,
           projectController: _projectController,
@@ -246,7 +267,8 @@ class _MyDayAppState extends State<MyDayApp> {
           messageController: _messageController,
           authController: _authController,
         ),
-      AppRoutes.newProject => NewProjectScreen(projectController: _projectController),
+      AppRoutes.newProject =>
+        NewProjectScreen(projectController: _projectController),
       AppRoutes.editProject => NewProjectScreen(
           projectController: _projectController,
           projectToEdit: settings.arguments! as Project,

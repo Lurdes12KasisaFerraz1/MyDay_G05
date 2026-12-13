@@ -36,7 +36,8 @@ class ChoiceTabs<T> extends StatelessWidget {
 }
 
 class _ChoiceTab extends StatelessWidget {
-  const _ChoiceTab({required this.label, required this.isSelected, required this.onTap});
+  const _ChoiceTab(
+      {required this.label, required this.isSelected, required this.onTap});
 
   final String label;
   final bool isSelected;
@@ -50,7 +51,10 @@ class _ChoiceTab extends StatelessWidget {
       child: Material(
         color: isSelected ? const Color(0x29FFFFFF) : const Color(0x0FFFFFFF),
         shape: StadiumBorder(
-          side: BorderSide(color: isSelected ? const Color(0x3DFFFFFF) : AppColors.surfaceBorder),
+          side: BorderSide(
+              color: isSelected
+                  ? const Color(0x3DFFFFFF)
+                  : AppColors.surfaceBorder),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),

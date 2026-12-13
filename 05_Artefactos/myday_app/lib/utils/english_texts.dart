@@ -7,19 +7,23 @@ const Map<String, String> englishTexts = {
   // Controladores e modelos.
   'Só um administrador pode fazer isto.': 'Only an administrator can do this.',
   'Sem permissão': 'No permission',
-  'Esta conta não existe na base de dados.': 'This account does not exist in the database.',
-  'Não é possível bloquear um administrador.': 'An administrator cannot be blocked.',
+  'Esta conta não existe na base de dados.':
+      'This account does not exist in the database.',
+  'Não é possível bloquear um administrador.':
+      'An administrator cannot be blocked.',
   'Dá um título ao desafio.': 'Give the challenge a title.',
   'Falta o título': 'Title missing',
   'O fim tem de ser depois do início.': 'The end must be after the start.',
   'Datas inválidas': 'Invalid dates',
-  'Um desafio só pode passar a ativo ou a terminado.': 'A challenge can only be set to active or finished.',
+  'Um desafio só pode passar a ativo ou a terminado.':
+      'A challenge can only be set to active or finished.',
   'Estado inválido': 'Invalid status',
   'Não foi possível entrar': 'Could not sign in',
   'Não foi possível criar a conta': 'Could not create the account',
   'Não foi possível recuperar': 'Could not recover the account',
   'Sessão terminada': 'Session ended',
-  'A sessão terminou. Entra outra vez.': 'Your session has ended. Please sign in again.',
+  'A sessão terminou. Entra outra vez.':
+      'Your session has ended. Please sign in again.',
   'Convidado': 'Guest',
   'Sem conta': 'No account',
   'Arranque': 'Kick-off',
@@ -35,12 +39,16 @@ const Map<String, String> englishTexts = {
   'sem registos': 'no entries',
   'há # dias': '# days ago',
   'hoje': 'today',
-  'O comentário tem no máximo # caracteres.': 'A comment can have at most # characters.',
+  'O comentário tem no máximo # caracteres.':
+      'A comment can have at most # characters.',
   'Comentário demasiado longo': 'Comment too long',
-  'Precisas de uma conta para enviar mensagens.': 'You need an account to send messages.',
-  'A mensagem pode ter no máximo # caracteres.': 'A message can have at most # characters.',
+  'Precisas de uma conta para enviar mensagens.':
+      'You need an account to send messages.',
+  'A mensagem pode ter no máximo # caracteres.':
+      'A message can have at most # characters.',
   'Mensagem demasiado longa': 'Message too long',
-  'Esta pessoa não existe na base de dados.': 'This person does not exist in the database.',
+  'Esta pessoa não existe na base de dados.':
+      'This person does not exist in the database.',
   'Desafio da semana': 'Challenge of the week',
   'Desafio do mês': 'Challenge of the month',
   '{} enviou-te uma mensagem': '{} sent you a message',
@@ -48,27 +56,39 @@ const Map<String, String> englishTexts = {
   '{}: {} mensagens novas': '{}: {} new messages',
   '{} comentou «{}»': '{} commented on “{}”',
   'Não percas a sequência!': 'Don\'t lose your streak!',
-  'Ainda não registaste nada hoje. Tens # dias seguidos.': 'You haven\'t logged anything today. You have # days in a row.',
+  'Ainda não registaste nada hoje. Tens # dias seguidos.':
+      'You haven\'t logged anything today. You have # days in a row.',
   '# dias seguidos 🔥': '# days in a row 🔥',
   'Faltam {} dias para a recompensa «{}».': '{} days left for the “{}” reward.',
   'Dá um nome ao projeto.': 'Give the project a name.',
   'Falta o nome': 'Name missing',
-  'Precisas de uma conta para criar projetos.': 'You need an account to create projects.',
-  'Já tens um projeto com este nome.': 'You already have a project with this name.',
+  'Precisas de uma conta para criar projetos.':
+      'You need an account to create projects.',
+  'Já tens um projeto com este nome.':
+      'You already have a project with this name.',
   'Projeto repetido': 'Duplicate project',
   'Dá um nome ao grupo.': 'Give the group a name.',
-  'Precisas de uma conta para criar grupos.': 'You need an account to create groups.',
-  'Precisas de uma conta para entrar num grupo.': 'You need an account to join a group.',
-  'És o dono deste grupo, por isso não podes sair.': 'You own this group, so you can\'t leave it.',
+  'Precisas de uma conta para criar grupos.':
+      'You need an account to create groups.',
+  'Precisas de uma conta para entrar num grupo.':
+      'You need an account to join a group.',
+  'És o dono deste grupo, por isso não podes sair.':
+      'You own this group, so you can\'t leave it.',
   'Não é possível sair': 'Can\'t leave',
   'Localização indisponível': 'Location unavailable',
-  'Liga a localização do telemóvel e tenta outra vez.': 'Turn on your phone\'s location and try again.',
-  'Sem autorização, o MyDay não consegue saber onde estás.': 'Without permission, MyDay can\'t know where you are.',
-  'A localização foi bloqueada para o MyDay. Podes autorizá-la nas definições do telemóvel.': 'Location is blocked for MyDay. You can allow it in your phone settings.',
-  'Não foi possível obter a posição. Tenta num sítio com melhor sinal.': 'Could not get your position. Try somewhere with a better signal.',
-  'O servidor demorou demasiado a responder. Tenta outra vez.': 'The server took too long to answer. Try again.',
+  'Liga a localização do telemóvel e tenta outra vez.':
+      'Turn on your phone\'s location and try again.',
+  'Sem autorização, o MyDay não consegue saber onde estás.':
+      'Without permission, MyDay can\'t know where you are.',
+  'A localização foi bloqueada para o MyDay. Podes autorizá-la nas definições do telemóvel.':
+      'Location is blocked for MyDay. You can allow it in your phone settings.',
+  'Não foi possível obter a posição. Tenta num sítio com melhor sinal.':
+      'Could not get your position. Try somewhere with a better signal.',
+  'O servidor demorou demasiado a responder. Tenta outra vez.':
+      'The server took too long to answer. Try again.',
   'Sem resposta': 'No answer',
-  'Não foi possível ligar ao servidor. Confirma que a API está a correr (npm run dev).': 'Could not connect to the server. Check that the API is running (npm run dev).',
+  'Não foi possível ligar ao servidor. Confirma que a API está a correr (npm run dev).':
+      'Could not connect to the server. Check that the API is running (npm run dev).',
   'Servidor indisponível': 'Server unavailable',
   'O servidor respondeu com o erro #.': 'The server answered with error #.',
   // PDF.
@@ -85,8 +105,10 @@ const Map<String, String> englishTexts = {
   'Francês': 'French',
   'Língua alterada para {}.': 'Language changed to {}.',
   'Língua': 'Language',
-  'Escolhe a língua da app. Os teus registos ficam na língua em que os escreveste.': 'Choose the app language. Your entries stay in the language you wrote them in.',
-  'Também podes mudar a língua no ecrã de boas-vindas, no botão com o globo.': 'You can also change the language on the welcome screen, with the globe button.',
+  'Escolhe a língua da app. Os teus registos ficam na língua em que os escreveste.':
+      'Choose the app language. Your entries stay in the language you wrote them in.',
+  'Também podes mudar a língua no ecrã de boas-vindas, no botão com o globo.':
+      'You can also change the language on the welcome screen, with the globe button.',
   '{} · Em breve': '{} · Coming soon',
   'Escolher a língua': 'Choose the language',
   // Enums.
@@ -119,23 +141,28 @@ const Map<String, String> englishTexts = {
   'Cancelar': 'Cancel',
   'A conta de {} foi desbloqueada.': '{}\'s account was unblocked.',
   'Bloquear {}?': 'Block {}?',
-  '{} deixa de conseguir entrar até desbloqueares a conta.': '{} won\'t be able to sign in until you unblock the account.',
+  '{} deixa de conseguir entrar até desbloqueares a conta.':
+      '{} won\'t be able to sign in until you unblock the account.',
   'Bloquear': 'Block',
   'A conta de {} foi bloqueada.': '{}\'s account was blocked.',
   'Remover publicação?': 'Remove post?',
-  '«{}» de {} é apagada com os comentários. Não é possível desfazer.': '“{}” by {} is deleted with its comments. This can\'t be undone.',
+  '«{}» de {} é apagada com os comentários. Não é possível desfazer.':
+      '“{}” by {} is deleted with its comments. This can\'t be undone.',
   'Remover': 'Remove',
   'Publicação removida.': 'Post removed.',
   'Começar "{}" agora?': 'Start "{}" now?',
-  'O desafio passa a começar hoje e fica ativo até {}.': 'The challenge starts today and stays active until {}.',
+  'O desafio passa a começar hoje e fica ativo até {}.':
+      'The challenge starts today and stays active until {}.',
   'Começar': 'Start',
   'O desafio começou.': 'The challenge has started.',
   'Terminar "{}"?': 'End "{}"?',
-  'O desafio passa a ter terminado ontem e sai da Comunidade.': 'The challenge is set to have ended yesterday and leaves the Community.',
+  'O desafio passa a ter terminado ontem e sai da Comunidade.':
+      'The challenge is set to have ended yesterday and leaves the Community.',
   'Terminar': 'End',
   'O desafio terminou.': 'The challenge has ended.',
   'Reabrir "{}"?': 'Reopen "{}"?',
-  'O desafio volta a estar ativo durante mais 7 dias.': 'The challenge is active again for 7 more days.',
+  'O desafio volta a estar ativo durante mais 7 dias.':
+      'The challenge is active again for 7 more days.',
   'Reabrir': 'Reopen',
   'O desafio foi reaberto.': 'The challenge was reopened.',
   'Desafio lançado.': 'Challenge launched.',
@@ -155,7 +182,8 @@ const Map<String, String> englishTexts = {
   'Nenhuma conta encontrada.': 'No accounts found.',
   'desde {}': 'since {}',
   'Publicações recentes': 'Recent posts',
-  'Remove o que não cumpre as regras da comunidade.': 'Remove what breaks the community rules.',
+  'Remove o que não cumpre as regras da comunidade.':
+      'Remove what breaks the community rules.',
   'Não há publicações.': 'There are no posts.',
   'Terminar sessão': 'Sign out',
   'utilizadores': 'users',
@@ -174,7 +202,8 @@ const Map<String, String> englishTexts = {
   'Moda': 'Mode',
   'Desvio-padrão': 'Standard deviation',
   'Variância: #': 'Variance: #',
-  'Quantos estudantes têm cada número de seguidores': 'How many students have each number of followers',
+  'Quantos estudantes têm cada número de seguidores':
+      'How many students have each number of followers',
   'Quartis e valores atípicos': 'Quartiles and outliers',
   'Seguidores por estudante': 'Followers per student',
   '# estudantes': '# students',
@@ -200,14 +229,16 @@ const Map<String, String> englishTexts = {
   'Comunidade': 'Community',
   'Mensagens': 'Messages',
   'Pessoas, projetos, tags…': 'People, projects, tags…',
-  'Cria conta para entrares em grupos de estudo.': 'Create an account to join study groups.',
+  'Cria conta para entrares em grupos de estudo.':
+      'Create an account to join study groups.',
   'A carregar os teus grupos…': 'Loading your groups…',
   'Não foi possível carregar os grupos.': 'Could not load the groups.',
   'Novo grupo': 'New group',
   'Ainda não estás em nenhum grupo.': 'You\'re not in any group yet.',
   'A carregar a comunidade…': 'Loading the community…',
   'Não foi possível carregar a comunidade.': 'Could not load the community.',
-  'Ainda não há publicações de quem segues. Experimenta o separador Descobrir.': 'There are no posts from people you follow yet. Try the Discover tab.',
+  'Ainda não há publicações de quem segues. Experimenta o separador Descobrir.':
+      'There are no posts from people you follow yet. Try the Discover tab.',
   'Não há publicações para mostrar.': 'There are no posts to show.',
   'A carregar os teus registos…': 'Loading your entries…',
   'Não foi possível carregar os registos.': 'Could not load the entries.',
@@ -219,11 +250,13 @@ const Map<String, String> englishTexts = {
   'Notificações': 'Notifications',
   'Lista': 'List',
   'Mapa': 'Map',
-  'Ainda não tens registos. Carrega no + para guardar o que aprendeste.': 'You have no entries yet. Tap + to save what you learned.',
+  'Ainda não tens registos. Carrega no + para guardar o que aprendeste.':
+      'You have no entries yet. Tap + to save what you learned.',
   'editar registos': 'edit entries',
   'apagar registos': 'delete entries',
   'Apagar registo?': 'Delete entry?',
-  '«{}» e os seus comentários deixam de existir. Não é possível desfazer.': '“{}” and its comments will be deleted. This can\'t be undone.',
+  '«{}» e os seus comentários deixam de existir. Não é possível desfazer.':
+      '“{}” and its comments will be deleted. This can\'t be undone.',
   'Apagar': 'Delete',
   'Registo apagado.': 'Entry deleted.',
   'guardar favoritos': 'save favourites',
@@ -234,28 +267,34 @@ const Map<String, String> englishTexts = {
   'Projeto não encontrado': 'Project not found',
   'Este projeto já não existe.': 'This project no longer exists.',
   'Sem posição GPS': 'No GPS position',
-  'Este registo foi guardado sem localização do telemóvel, por isso não aparece no mapa.': 'This entry was saved without the phone\'s location, so it doesn\'t appear on the map.',
+  'Este registo foi guardado sem localização do telemóvel, por isso não aparece no mapa.':
+      'This entry was saved without the phone\'s location, so it doesn\'t appear on the map.',
   'Tentar novamente': 'Try again',
   'Ainda não há comentários.': 'There are no comments yet.',
   'Palavra-passe alterada': 'Password changed',
-  'A conta está desbloqueada. Já podes entrar com a nova palavra-passe.': 'The account is unblocked. You can now sign in with the new password.',
+  'A conta está desbloqueada. Já podes entrar com a nova palavra-passe.':
+      'The account is unblocked. You can now sign in with the new password.',
   'Recuperar palavra-passe': 'Recover password',
-  'Escreve o email da tua conta e escolhe a nova palavra-passe.': 'Enter your account email and choose the new password.',
+  'Escreve o email da tua conta e escolhe a nova palavra-passe.':
+      'Enter your account email and choose the new password.',
   'Nova palavra-passe': 'New password',
   'Pelo menos 8 caracteres': 'At least 8 characters',
   'Confirmar palavra-passe': 'Confirm password',
   'Repete a palavra-passe': 'Repeat the password',
   'Mudar palavra-passe': 'Change password',
   // Grupos.
-  'Ainda não há mensagens. Escreve a primeira!': 'No messages yet. Write the first one!',
+  'Ainda não há mensagens. Escreve a primeira!':
+      'No messages yet. Write the first one!',
   'entrar num grupo': 'join a group',
   'Entraste no grupo {}.': 'You joined the group {}.',
   '{} entrou no grupo.': '{} joined the group.',
   'Remover do grupo?': 'Remove from the group?',
-  '{} deixa de ver a conversa e os registos partilhados do grupo.': '{} will no longer see the group chat and shared entries.',
+  '{} deixa de ver a conversa e os registos partilhados do grupo.':
+      '{} will no longer see the group chat and shared entries.',
   '{} saiu do grupo.': '{} left the group.',
   'Sair do grupo?': 'Leave the group?',
-  'Deixas de ver os registos partilhados em {}.': 'You will no longer see the entries shared in {}.',
+  'Deixas de ver os registos partilhados em {}.':
+      'You will no longer see the entries shared in {}.',
   'Sair': 'Leave',
   'enviar mensagens': 'send messages',
   'Conversa do grupo': 'Group chat',
@@ -277,7 +316,8 @@ const Map<String, String> englishTexts = {
   'Os meus grupos': 'My groups',
   'Outros grupos': 'Other groups',
   'criar um grupo': 'create a group',
-  'Grupo criado. Já podes adicionar membros.': 'Group created. You can now add members.',
+  'Grupo criado. Já podes adicionar membros.':
+      'Group created. You can now add members.',
   'Ex.: Estudo de Cálculo': 'E.g.: Calculus study',
   'Escreve o nome do grupo': 'Enter the group name',
   'Para que serve o grupo': 'What the group is for',
@@ -312,7 +352,8 @@ const Map<String, String> englishTexts = {
   'Tens de aceitar para criar conta': 'You must accept to create an account',
   'Já tens conta?': 'Already have an account?',
   'Cria a tua conta': 'Create your account',
-  'Leva menos de um minuto. Os teus registos começam privados.': 'It takes less than a minute. Your entries start private.',
+  'Leva menos de um minuto. Os teus registos começam privados.':
+      'It takes less than a minute. Your entries start private.',
   'Muito fraca': 'Very weak',
   'Fraca': 'Weak',
   'Média · junta um símbolo': 'Medium · add a symbol',
@@ -325,16 +366,20 @@ const Map<String, String> englishTexts = {
   'Biologia · FCUL': 'Biology · FCUL',
   'Escreve o teu nome': 'Enter your name',
   'Escreve o teu email': 'Enter your email',
-  'Falta o domínio completo, por exemplo nome@myday.pt': 'The full domain is missing, for example name@myday.pt',
-  'A palavra-passe precisa de pelo menos 8 caracteres': 'The password needs at least 8 characters',
+  'Falta o domínio completo, por exemplo nome@myday.pt':
+      'The full domain is missing, for example name@myday.pt',
+  'A palavra-passe precisa de pelo menos 8 caracteres':
+      'The password needs at least 8 characters',
   'As palavras-passe não coincidem': 'The passwords don\'t match',
   'Escreve o teu número de telemóvel': 'Enter your mobile number',
-  'Número inválido, por exemplo 912 345 678': 'Invalid number, for example 912 345 678',
+  'Número inválido, por exemplo 912 345 678':
+      'Invalid number, for example 912 345 678',
   'Mostrar palavra-passe': 'Show password',
   'Esconder palavra-passe': 'Hide password',
   '{}, obrigatório': '{}, required',
   // Boas-vindas.
-  'Regista o que aprendes com fotos, áudio e notas, organiza por projeto e partilha com a tua turma.': 'Record what you learn with photos, audio and notes, organise it by project and share it with your class.',
+  'Regista o que aprendes com fotos, áudio e notas, organiza por projeto e partilha com a tua turma.':
+      'Record what you learn with photos, audio and notes, organise it by project and share it with your class.',
   'Fotos e áudio': 'Photos and audio',
   'Partilha com a turma': 'Share with your class',
   'Já tenho conta · Entrar': 'I have an account · Sign in',
@@ -355,32 +400,40 @@ const Map<String, String> englishTexts = {
   'Estás como convidado': 'You\'re a guest',
   'Só vês conteúdo público.': 'You only see public content.',
   'Cria uma conta': 'Create an account',
-  'Como convidado podes explorar a app, mas para {} precisas de uma conta.': 'As a guest you can explore the app, but to {} you need an account.',
+  'Como convidado podes explorar a app, mas para {} precisas de uma conta.':
+      'As a guest you can explore the app, but to {} you need an account.',
   'Agora não': 'Not now',
   'Modo convidado': 'Guest mode',
-  'Podes ver a comunidade e os projetos. Para guardar registos, comentar e ter perfil, cria uma conta.': 'You can see the community and the projects. To save entries, comment and have a profile, create an account.',
+  'Podes ver a comunidade e os projetos. Para guardar registos, comentar e ter perfil, cria uma conta.':
+      'You can see the community and the projects. To save entries, comment and have a profile, create an account.',
   'Sair do modo convidado': 'Leave guest mode',
-  '{} estará disponível numa próxima versão.': '{} will be available in a future version.',
+  '{} estará disponível numa próxima versão.':
+      '{} will be available in a future version.',
   // Mapa e mensagens.
   '1 registo no mapa': '1 entry on the map',
   '# registos no mapa': '# entries on the map',
-  'Toca num registo do mapa para o veres aqui.': 'Tap an entry on the map to see it here.',
+  'Toca num registo do mapa para o veres aqui.':
+      'Tap an entry on the map to see it here.',
   'Nova mensagem': 'New message',
   'Tu: {}': 'You: {}',
-  'Ainda não tens conversas.\nCarrega no lápis para escrever a alguém.': 'You have no conversations yet.\nTap the pencil to write to someone.',
+  'Ainda não tens conversas.\nCarrega no lápis para escrever a alguém.':
+      'You have no conversations yet.\nTap the pencil to write to someone.',
   'Escreve uma mensagem…': 'Write a message…',
   // Novo registo.
   'Sem disciplina': 'No subject',
   'Microfone desligado': 'Microphone off',
-  'Ativa o microfone no Perfil, em Privacidade e permissões, para juntar áudio ou vídeo ao registo.': 'Turn on the microphone in Profile, under Privacy and permissions, to add audio or video to the entry.',
+  'Ativa o microfone no Perfil, em Privacidade e permissões, para juntar áudio ou vídeo ao registo.':
+      'Turn on the microphone in Profile, under Privacy and permissions, to add audio or video to the entry.',
   'Ficheiro grande demais': 'File too large',
   'O vídeo pode ter no máximo # MB.': 'A video can be at most # MB.',
   'Gravar vídeo': 'Record video',
   'Escolher da galeria': 'Choose from gallery',
   'Máximo de fotografias': 'Photo limit',
-  'Cada registo tem no máximo # fotografias. Tira uma para juntar outra.': 'Each entry has at most # photos. Remove one to add another.',
+  'Cada registo tem no máximo # fotografias. Tira uma para juntar outra.':
+      'Each entry has at most # photos. Remove one to add another.',
   'Localização desligada': 'Location off',
-  'Ativa a localização no Perfil, em Privacidade e permissões, para juntar o local ao registo.': 'Turn on location in Profile, under Privacy and permissions, to add the place to the entry.',
+  'Ativa a localização no Perfil, em Privacidade e permissões, para juntar o local ao registo.':
+      'Turn on location in Profile, under Privacy and permissions, to add the place to the entry.',
   'Registo atualizado.': 'Entry updated.',
   'Registo guardado.': 'Entry saved.',
   'Editar registo': 'Edit entry',
@@ -389,7 +442,8 @@ const Map<String, String> englishTexts = {
   'Ex.: Derivadas: regra da cadeia': 'E.g.: Derivatives: chain rule',
   'Dá um título ao registo': 'Give the entry a title',
   'O que aprendeste hoje?': 'What did you learn today?',
-  'Escreve o que percebeste, as dúvidas ou o próximo passo.': 'Write what you understood, your questions or the next step.',
+  'Escreve o que percebeste, as dúvidas ou o próximo passo.':
+      'Write what you understood, your questions or the next step.',
   'Escreve o que aprendeste': 'Write what you learned',
   'Vídeo gravado · # MB': 'Video recorded · # MB',
   'Vídeo gravado · # KB': 'Video recorded · # KB',
@@ -411,7 +465,8 @@ const Map<String, String> englishTexts = {
   'Escolher fotografia': 'Choose photo',
   'Câmara': 'Camera',
   'Galeria': 'Gallery',
-  'Sem autorização para usar o microfone.': 'No permission to use the microphone.',
+  'Sem autorização para usar o microfone.':
+      'No permission to use the microphone.',
   'Não foi possível gravar. Tenta outra vez.': 'Could not record. Try again.',
   'Gravar áudio': 'Record audio',
   'A gravar… #:#': 'Recording… #:#',
@@ -420,23 +475,27 @@ const Map<String, String> englishTexts = {
   'Começar a gravar': 'Start recording',
   // Projetos.
   'Capa do projeto': 'Project cover',
-  'Projeto criado. Já podes adicionar registos.': 'Project created. You can now add entries.',
+  'Projeto criado. Já podes adicionar registos.':
+      'Project created. You can now add entries.',
   'Novo projeto': 'New project',
   'Ex.: Física I': 'E.g.: Physics I',
   'Dá um nome ao projeto': 'Give the project a name',
   'Descrição': 'Description',
-  'Sobre o que vais registar neste projeto?': 'What will you record in this project?',
+  'Sobre o que vais registar neste projeto?':
+      'What will you record in this project?',
   'Quem pode ver': 'Who can see',
   'Criar projeto': 'Create project',
   'Mudar capa': 'Change cover',
   'Projeto de outra pessoa': 'Someone else\'s project',
-  'Só podes criar registos nos teus projetos. Cria um projeto teu no separador Projetos.': 'You can only create entries in your own projects. Create one in the Projects tab.',
+  'Só podes criar registos nos teus projetos. Cria um projeto teu no separador Projetos.':
+      'You can only create entries in your own projects. Create one in the Projects tab.',
   'Registos': 'Entries',
   'Com local': 'With place',
   'Última atividade': 'Last activity',
   'Novo registo neste projeto': 'New entry in this project',
   'Registos recentes': 'Recent entries',
-  'Ainda não há registos neste projeto.': 'There are no entries in this project yet.',
+  'Ainda não há registos neste projeto.':
+      'There are no entries in this project yet.',
   'Todos': 'All',
   'Privados': 'Private',
   'Públicos': 'Public',
@@ -446,14 +505,16 @@ const Map<String, String> englishTexts = {
   'Ver todos': 'See all',
   'Criado por ti': 'Created by you',
   'Registos, projetos, grupos, pessoas…': 'Entries, projects, groups, people…',
-  'Escreve para procurar. Por exemplo: derivadas, SQL ou Ana.': 'Type to search. For example: derivatives, SQL or Ana.',
+  'Escreve para procurar. Por exemplo: derivadas, SQL ou Ana.':
+      'Type to search. For example: derivatives, SQL or Ana.',
   'Nada encontrado para «{}».': 'Nothing found for “{}”.',
   'Pessoas': 'People',
   // Notificações e perfil.
   'Marcar todas como lidas': 'Mark all as read',
   'Não tens notificações.': 'You have no notifications.',
   'Apagar conta?': 'Delete account?',
-  'A conta é apagada de vez, com os teus registos, projetos, grupos, mensagens e seguidores.': 'The account is deleted for good, with your entries, projects, groups, messages and followers.',
+  'A conta é apagada de vez, com os teus registos, projetos, grupos, mensagens e seguidores.':
+      'The account is deleted for good, with your entries, projects, groups, messages and followers.',
   'A tua conta foi apagada.': 'Your account was deleted.',
   'Conquistas': 'Achievements',
   'Privacidade e permissões': 'Privacy and permissions',
@@ -468,7 +529,8 @@ const Map<String, String> englishTexts = {
   'Localização': 'Location',
   'Só quando adicionas a um registo': 'Only when you add it to an entry',
   'Microfone': 'Microphone',
-  'Para juntar áudio ou vídeo a um registo': 'To add audio or video to an entry',
+  'Para juntar áudio ou vídeo a um registo':
+      'To add audio or video to an entry',
   'Lembretes diários': 'Daily reminders',
   'Avisos dos grupos e da sequência de dias': 'Group and streak notices',
   'Exportar os meus dados': 'Export my data',
@@ -476,7 +538,8 @@ const Map<String, String> englishTexts = {
   'Diário': 'Diary',
   'Perfil': 'Profile',
   'Melhor sequência: # dias': 'Best streak: # days',
-  'Desbloqueaste todas as recompensas. És uma lenda!': 'You unlocked all the rewards. You\'re a legend!',
+  'Desbloqueaste todas as recompensas. És uma lenda!':
+      'You unlocked all the rewards. You\'re a legend!',
   'Faltam {} dias para «{}»': '{} days left for “{}”',
   'Mês anterior': 'Previous month',
   'Mês seguinte': 'Next month',
@@ -508,18 +571,25 @@ const Map<String, String> englishTexts = {
   'ontem': 'yesterday',
   '{} dias': '{} days',
   'Campos por preencher': 'Fields to fill in',
-  'Corrige os campos assinalados a vermelho para continuar.': 'Fix the fields marked in red to continue.',
+  'Corrige os campos assinalados a vermelho para continuar.':
+      'Fix the fields marked in red to continue.',
   // Erros da API.
-  'A capa tem de ser uma das imagens da app.': 'The cover must be one of the app images.',
+  'A capa tem de ser uma das imagens da app.':
+      'The cover must be one of the app images.',
   'A conta já não existe.': 'The account no longer exists.',
-  'A descrição tem no máximo # caracteres.': 'The description can have at most # characters.',
+  'A descrição tem no máximo # caracteres.':
+      'The description can have at most # characters.',
   'A disciplina indicada não existe.': 'The given subject does not exist.',
-  'A palavra-passe tem de ter pelo menos # caracteres.': 'The password must have at least # characters.',
+  'A palavra-passe tem de ter pelo menos # caracteres.':
+      'The password must have at least # characters.',
   'A sessão expirou. Entra outra vez.': 'Your session expired. Sign in again.',
   'Ainda não há estudantes.': 'There are no students yet.',
-  'As datas têm de estar no formato AAAA-MM-DD.': 'Dates must be in the YYYY-MM-DD format.',
-  'Cada registo tem no máximo # fotografias.': 'Each entry has at most # photos.',
-  'Cada tag tem no máximo # caracteres.': 'Each tag can have at most # characters.',
+  'As datas têm de estar no formato AAAA-MM-DD.':
+      'Dates must be in the YYYY-MM-DD format.',
+  'Cada registo tem no máximo # fotografias.':
+      'Each entry has at most # photos.',
+  'Cada tag tem no máximo # caracteres.':
+      'Each tag can have at most # characters.',
   'Contacto inválido.': 'Invalid contact.',
   'Desafio não encontrado.': 'Challenge not found.',
   'Email ou palavra-passe incorretos.': 'Wrong email or password.',
@@ -529,58 +599,79 @@ const Map<String, String> englishTexts = {
   'Escreve o email e a palavra-passe.': 'Enter the email and the password.',
   'Essa pessoa já está no grupo.': 'That person is already in the group.',
   'Essa pessoa não está no grupo.': 'That person is not in the group.',
-  'Falhaste # tentativas seguidas. A conta está bloqueada: pede ajuda a um administrador.': 'You failed # attempts in a row. The account is blocked: ask an administrator for help.',
+  'Falhaste # tentativas seguidas. A conta está bloqueada: pede ajuda a um administrador.':
+      'You failed # attempts in a row. The account is blocked: ask an administrator for help.',
   'Foto não encontrada.': 'Photo not found.',
   'Grupo não encontrado.': 'Group not found.',
-  'Já existe um projeto com este nome.': 'A project with this name already exists.',
-  'Já existe uma conta com este email.': 'An account with this email already exists.',
+  'Já existe um projeto com este nome.':
+      'A project with this name already exists.',
+  'Já existe uma conta com este email.':
+      'An account with this email already exists.',
   'Nota não encontrada.': 'Entry not found.',
   'Não estás neste grupo.': 'You\'re not in this group.',
-  'Não existe nenhuma conta com este email.': 'There is no account with this email.',
+  'Não existe nenhuma conta com este email.':
+      'There is no account with this email.',
   'Não te podes seguir a ti próprio.': 'You can\'t follow yourself.',
-  'O caminho tem de ser uma das imagens da app.': 'The path must be one of the app images.',
+  'O caminho tem de ser uma das imagens da app.':
+      'The path must be one of the app images.',
   'O dono não pode sair do grupo.': 'The owner can\'t leave the group.',
-  'O dono não pode ser removido do grupo.': 'The owner can\'t be removed from the group.',
+  'O dono não pode ser removido do grupo.':
+      'The owner can\'t be removed from the group.',
   'O email não é válido.': 'The email is not valid.',
-  'O estado tem de ser: ativo ou terminado.': 'The status must be: active or finished.',
+  'O estado tem de ser: ativo ou terminado.':
+      'The status must be: active or finished.',
   'O ficheiro está vazio.': 'The file is empty.',
   'O ficheiro tem no máximo # MB.': 'The file can be at most # MB.',
   'O grupo precisa de um nome.': 'The group needs a name.',
-  'O id da pessoa tem de ser um número inteiro positivo.': 'The person id must be a positive whole number.',
-  'O id tem de ser um número inteiro positivo.': 'The id must be a positive whole number.',
-  'O local tem no máximo # caracteres.': 'The place can have at most # characters.',
+  'O id da pessoa tem de ser um número inteiro positivo.':
+      'The person id must be a positive whole number.',
+  'O id tem de ser um número inteiro positivo.':
+      'The id must be a positive whole number.',
+  'O local tem no máximo # caracteres.':
+      'The place can have at most # characters.',
   'O nome do projeto é obrigatório.': 'The project name is required.',
-  'O nome tem no máximo # caracteres.': 'The name can have at most # characters.',
+  'O nome tem no máximo # caracteres.':
+      'The name can have at most # characters.',
   'O nome é obrigatório.': 'The name is required.',
   'O projeto indicado não existe.': 'The given project does not exist.',
-  'O tipo tem de ser: foto, video ou audio.': 'The type must be: photo, video or audio.',
+  'O tipo tem de ser: foto, video ou audio.':
+      'The type must be: photo, video or audio.',
   'O título do desafio é obrigatório.': 'The challenge title is required.',
-  'O título tem no máximo # caracteres.': 'The title can have at most # characters.',
+  'O título tem no máximo # caracteres.':
+      'The title can have at most # characters.',
   'O título é obrigatório.': 'The title is required.',
   'Pessoa não encontrada.': 'Person not found.',
-  'Só o dono do grupo pode mudar os membros.': 'Only the group owner can change the members.',
-  'Só os membros do grupo veem a conversa.': 'Only group members can see the chat.',
+  'Só o dono do grupo pode mudar os membros.':
+      'Only the group owner can change the members.',
+  'Só os membros do grupo veem a conversa.':
+      'Only group members can see the chat.',
   'Só os membros mudam o lembrete.': 'Only members can change the reminder.',
-  'Só podes alterar registos dos teus projetos.': 'You can only change entries in your own projects.',
-  'Só um administrador pode gerir contas.': 'Only an administrator can manage accounts.',
+  'Só podes alterar registos dos teus projetos.':
+      'You can only change entries in your own projects.',
+  'Só um administrador pode gerir contas.':
+      'Only an administrator can manage accounts.',
   'Tens de entrar na tua conta.': 'You need to sign in to your account.',
-  'Uma conta de administrador não pode ser apagada na app.': 'An administrator account can\'t be deleted in the app.',
+  'Uma conta de administrador não pode ser apagada na app.':
+      'An administrator account can\'t be deleted in the app.',
   'Utilizador não encontrado.': 'User not found.',
   'A base de dados não está disponível.': 'The database is not available.',
   'Erro interno do servidor.': 'Internal server error.',
   'O corpo do pedido não é JSON válido.': 'The request body is not valid JSON.',
   // Capas e fotos de perfil.
   'Capa do projeto atualizada.': 'Project cover updated.',
-  'Só podes mudar a capa dos teus projetos.': 'You can only change the cover of your own projects.',
+  'Só podes mudar a capa dos teus projetos.':
+      'You can only change the cover of your own projects.',
   'Foto de perfil': 'Profile photo',
   'Tirar foto': 'Take photo',
   'Tirar a foto de perfil': 'Remove profile photo',
   'Foto de perfil removida.': 'Profile photo removed.',
   'Foto de perfil atualizada.': 'Profile photo updated.',
   'Mudar foto de perfil': 'Change profile photo',
-  'Só o dono pode mudar a capa do projeto.': 'Only the owner can change the project cover.',
+  'Só o dono pode mudar a capa do projeto.':
+      'Only the owner can change the project cover.',
   'A imagem tem no máximo # MB.': 'An image can be at most # MB.',
-  'A imagem tem de ser: jpg, jpeg, png, webp, heic.': 'The image must be: jpg, jpeg, png, webp, heic.',
+  'A imagem tem de ser: jpg, jpeg, png, webp, heic.':
+      'The image must be: jpg, jpeg, png, webp, heic.',
   'Projeto não encontrado.': 'Project not found.',
   // Disciplinas.
   'Disciplinas': 'Subjects',
@@ -593,25 +684,33 @@ const Map<String, String> englishTexts = {
   'Disciplina criada.': 'Subject created.',
   'Disciplina apagada.': 'Subject deleted.',
   'Apagar "{}"?': 'Delete "{}"?',
-  'A disciplina deixa de aparecer na lista quando se cria um projeto.': 'The subject will no longer appear when creating a project.',
+  'A disciplina deixa de aparecer na lista quando se cria um projeto.':
+      'The subject will no longer appear when creating a project.',
   'Ainda não há disciplinas.': 'There are no subjects yet.',
   '1 projeto': '1 project',
   '{} projetos': '{} projects',
   'Dá um nome à disciplina.': 'Give the subject a name.',
-  'Já existe uma disciplina com este nome.': 'A subject with this name already exists.',
+  'Já existe uma disciplina com este nome.':
+      'A subject with this name already exists.',
   'Disciplina repetida': 'Duplicate subject',
-  'Esta disciplina está a ser usada em projetos, por isso não pode ser apagada.': 'This subject is used in projects, so it can\'t be deleted.',
+  'Esta disciplina está a ser usada em projetos, por isso não pode ser apagada.':
+      'This subject is used in projects, so it can\'t be deleted.',
   'Disciplina em uso': 'Subject in use',
-  'Só um administrador pode gerir as disciplinas.': 'Only an administrator can manage subjects.',
+  'Só um administrador pode gerir as disciplinas.':
+      'Only an administrator can manage subjects.',
   'O nome da disciplina é obrigatório.': 'The subject name is required.',
-  'A área tem no máximo # caracteres.': 'The area can have at most # characters.',
+  'A área tem no máximo # caracteres.':
+      'The area can have at most # characters.',
   'Disciplina não encontrada.': 'Subject not found.',
-  'Esta disciplina está a ser usada em projetos ou por estudantes, por isso não pode ser apagada.': 'This subject is used in projects or by students, so it can\'t be deleted.',
+  'Esta disciplina está a ser usada em projetos ou por estudantes, por isso não pode ser apagada.':
+      'This subject is used in projects or by students, so it can\'t be deleted.',
   'Informática': 'Computing',
   'Ciências': 'Science',
   // Código QR e conversas de grupo.
-  'Este código QR não é de um perfil do MyDay.': 'This QR code is not a MyDay profile.',
-  'Aponta a câmara para o código QR do perfil de um colega.': 'Point the camera at a classmate\'s profile QR code.',
+  'Este código QR não é de um perfil do MyDay.':
+      'This QR code is not a MyDay profile.',
+  'Aponta a câmara para o código QR do perfil de um colega.':
+      'Point the camera at a classmate\'s profile QR code.',
   'Ler o código QR de um colega': 'Scan a classmate\'s QR code',
   'Este é o teu próprio código QR.': 'This is your own QR code.',
   'Deixar de seguir': 'Unfollow',
@@ -619,7 +718,8 @@ const Map<String, String> englishTexts = {
   'Segue-te': 'Follows you',
   // Convidado nos projetos.
   'Projetos públicos': 'Public projects',
-  'Como convidado vês os projetos públicos da comunidade. Cria uma conta para teres os teus.': 'As a guest you see the community\'s public projects. Create an account to have your own.',
+  'Como convidado vês os projetos públicos da comunidade. Cria uma conta para teres os teus.':
+      'As a guest you see the community\'s public projects. Create an account to have your own.',
   'Ainda não há projetos públicos.': 'There are no public projects yet.',
   // Editar e apagar projetos.
   'Editar projeto': 'Edit project',
@@ -628,7 +728,8 @@ const Map<String, String> englishTexts = {
   'Projeto atualizado.': 'Project updated.',
   'Apagar projeto?': 'Delete project?',
   'Projeto apagado.': 'Project deleted.',
-  '«{}» e os seus {} registos (com fotos e comentários) deixam de existir. Não é possível desfazer.': '“{}” and its {} entries (with photos and comments) will be deleted. This can\'t be undone.',
+  '«{}» e os seus {} registos (com fotos e comentários) deixam de existir. Não é possível desfazer.':
+      '“{}” and its {} entries (with photos and comments) will be deleted. This can\'t be undone.',
   'Só podes editar os teus projetos.': 'You can only edit your own projects.',
   'Só podes apagar os teus projetos.': 'You can only delete your own projects.',
   // Editar e apagar grupos e mensagens do grupo.
@@ -637,13 +738,17 @@ const Map<String, String> englishTexts = {
   'Grupo atualizado.': 'Group updated.',
   'Apagar grupo?': 'Delete group?',
   'Grupo apagado.': 'Group deleted.',
-  '«{}», a conversa e o lembrete deixam de existir para todos os membros. Não é possível desfazer.': '“{}”, its chat and its reminder will be deleted for every member. This can\'t be undone.',
+  '«{}», a conversa e o lembrete deixam de existir para todos os membros. Não é possível desfazer.':
+      '“{}”, its chat and its reminder will be deleted for every member. This can\'t be undone.',
   'Só o dono pode editar o grupo.': 'Only the owner can edit the group.',
   'Só o dono pode apagar o grupo.': 'Only the owner can delete the group.',
-  'Só o dono liga e desliga o lembrete do grupo.': 'Only the owner can turn the group reminder on or off.',
-  'Só o dono liga e desliga o lembrete. Para deixares de o ver, desliga os Lembretes no Perfil.': 'Only the owner can turn the reminder on or off. To stop seeing it, turn off Reminders in your Profile.',
+  'Só o dono liga e desliga o lembrete do grupo.':
+      'Only the owner can turn the group reminder on or off.',
+  'Só o dono liga e desliga o lembrete. Para deixares de o ver, desliga os Lembretes no Perfil.':
+      'Only the owner can turn the reminder on or off. To stop seeing it, turn off Reminders in your Profile.',
   'Apagar mensagem?': 'Delete message?',
-  'A mensagem deixa de aparecer para todos os membros do grupo.': 'The message will be removed for every member of the group.',
+  'A mensagem deixa de aparecer para todos os membros do grupo.':
+      'The message will be removed for every member of the group.',
   'Mensagem apagada.': 'Message deleted.',
   // Editar o perfil e mudar a palavra-passe.
   'Editar perfil': 'Edit profile',
@@ -652,24 +757,30 @@ const Map<String, String> englishTexts = {
   'Ex.: Engenharia Informática': 'E.g.: Computer Engineering',
   'Ex.: IADE': 'E.g.: IADE',
   'Escreve o teu nome.': 'Write your name.',
-  'Precisas de uma conta para editar o perfil.': 'You need an account to edit your profile.',
+  'Precisas de uma conta para editar o perfil.':
+      'You need an account to edit your profile.',
   'Não foi possível guardar': 'Could not save',
   'Palavra-passe atual': 'Current password',
   'Confirmar nova palavra-passe': 'Confirm new password',
   'Escreve a palavra-passe atual': 'Write your current password',
   'Palavra-passe alterada.': 'Password changed.',
   'Não foi possível mudar': 'Could not change',
-  'A nova palavra-passe tem de ter pelo menos 8 caracteres.': 'The new password must have at least 8 characters.',
-  'A nova palavra-passe tem de ser diferente da atual.': 'The new password must be different from the current one.',
+  'A nova palavra-passe tem de ter pelo menos 8 caracteres.':
+      'The new password must have at least 8 characters.',
+  'A nova palavra-passe tem de ser diferente da atual.':
+      'The new password must be different from the current one.',
   'A palavra-passe atual está errada.': 'The current password is wrong.',
   'Palavra-passe curta': 'Password too short',
   'Palavra-passe igual': 'Same password',
   // Apagar comentários e mensagens privadas.
   'Apagar comentário?': 'Delete comment?',
-  'O comentário deixa de aparecer neste registo.': 'The comment will be removed from this entry.',
+  'O comentário deixa de aparecer neste registo.':
+      'The comment will be removed from this entry.',
   'Comentário apagado.': 'Comment deleted.',
-  'A mensagem deixa de aparecer para as duas pessoas.': 'The message will be removed for both people.',
-  'Só podes apagar as mensagens que enviaste.': 'You can only delete messages you sent.',
+  'A mensagem deixa de aparecer para as duas pessoas.':
+      'The message will be removed for both people.',
+  'Só podes apagar as mensagens que enviaste.':
+      'You can only delete messages you sent.',
   // Local e disciplina no novo registo.
   'Usar a minha localização (GPS)': 'Use my location (GPS)',
   'Escrever o local': 'Write the place',
@@ -677,7 +788,8 @@ const Map<String, String> englishTexts = {
   'Ex.: Biblioteca do IADE': 'E.g.: IADE Library',
   'Tirar o local': 'Remove the place',
   'Mudar a disciplina do projeto': 'Change the project\'s subject',
-  'A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.': 'The entry\'s subject is the one of the project “{}”: {}. Every entry in the project has the same subject.',
+  'A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.':
+      'The entry\'s subject is the one of the project “{}”: {}. Every entry in the project has the same subject.',
   // Seguidores e pessoas.
   'Pessoas no MyDay': 'People on MyDay',
   'Ainda ninguém te segue.': 'Nobody follows you yet.',

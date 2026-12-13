@@ -52,7 +52,9 @@ class AdminController extends ChangeNotifier {
   List<User> get filteredUsers {
     if (_search.isEmpty) return recentUsers;
     return recentUsers
-        .where((user) => '${user.name} ${user.email} ${user.course}'.toLowerCase().contains(_search))
+        .where((user) => '${user.name} ${user.email} ${user.course}'
+            .toLowerCase()
+            .contains(_search))
         .toList();
   }
 
@@ -66,16 +68,18 @@ class AdminController extends ChangeNotifier {
 
   /// As contas mais recentes primeiro.
   List<User> get recentUsers {
-    final sorted = [...users]
-      ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+    final sorted = [...users]..sort((a, b) =>
+        (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
     return sorted;
   }
 
-  bool isLocked(User user) => user.failedLoginAttempts >= AuthController.maxLoginAttempts;
+  bool isLocked(User user) =>
+      user.failedLoginAttempts >= AuthController.maxLoginAttempts;
 
   void _requireAdmin() {
     if (!(_authController.currentUser?.isAdmin ?? false)) {
-      throw const AppException('Só um administrador pode fazer isto.', title: 'Sem permissão');
+      throw const AppException('Só um administrador pode fazer isto.',
+          title: 'Sem permissão');
     }
   }
 
@@ -102,7 +106,8 @@ class AdminController extends ChangeNotifier {
   Future<void> unlockUser(User user) async {
     _requireAdmin();
     final id = user.id;
-    if (id == null) throw const AppException('Esta conta não existe na base de dados.');
+    if (id == null)
+      throw const AppException('Esta conta não existe na base de dados.');
     await _api.unlockUser(id);
     user.failedLoginAttempts = 0;
     await _refreshSummary();
@@ -112,9 +117,11 @@ class AdminController extends ChangeNotifier {
   Future<void> blockUser(User user) async {
     _requireAdmin();
     final id = user.id;
-    if (id == null) throw const AppException('Esta conta não existe na base de dados.');
+    if (id == null)
+      throw const AppException('Esta conta não existe na base de dados.');
     if (user.isAdmin) {
-      throw const AppException('Não é possível bloquear um administrador.', title: 'Sem permissão');
+      throw const AppException('Não é possível bloquear um administrador.',
+          title: 'Sem permissão');
     }
     await _api.blockUser(id);
     user.failedLoginAttempts = AuthController.maxLoginAttempts;
@@ -146,10 +153,12 @@ class AdminController extends ChangeNotifier {
   }) async {
     _requireAdmin();
     if (title.trim().isEmpty) {
-      throw const AppException('Dá um título ao desafio.', title: 'Falta o título');
+      throw const AppException('Dá um título ao desafio.',
+          title: 'Falta o título');
     }
     if (end.isBefore(start)) {
-      throw const AppException('O fim tem de ser depois do início.', title: 'Datas inválidas');
+      throw const AppException('O fim tem de ser depois do início.',
+          title: 'Datas inválidas');
     }
     final challenge = await _api.createChallenge(
       title: title.trim(),
@@ -164,12 +173,16 @@ class AdminController extends ChangeNotifier {
 
   /// Começa um desafio agendado, termina um ativo ou reabre um terminado.
   /// A API muda as datas, porque o estado é calculado a partir delas.
-  Future<Challenge> changeChallengeStatus(Challenge challenge, ChallengeStatus newStatus) async {
+  Future<Challenge> changeChallengeStatus(
+      Challenge challenge, ChallengeStatus newStatus) async {
     _requireAdmin();
     if (newStatus == ChallengeStatus.scheduled) {
-      throw const AppException('Um desafio só pode passar a ativo ou a terminado.', title: 'Estado inválido');
+      throw const AppException(
+          'Um desafio só pode passar a ativo ou a terminado.',
+          title: 'Estado inválido');
     }
-    final apiStatus = newStatus == ChallengeStatus.active ? 'ativo' : 'terminado';
+    final apiStatus =
+        newStatus == ChallengeStatus.active ? 'ativo' : 'terminado';
     final updated = await _api.changeChallengeStatus(challenge.id, apiStatus);
     _challenges = [
       for (final item in _challenges) item.id == updated.id ? updated : item,
@@ -180,17 +193,23 @@ class AdminController extends ChangeNotifier {
   }
 
   /// Cria uma disciplina nova. Os estudantes passam a vê-la ao criar projetos.
-  Future<Discipline> createDiscipline({required String name, required String area}) async {
+  Future<Discipline> createDiscipline(
+      {required String name, required String area}) async {
     _requireAdmin();
     if (name.trim().isEmpty) {
-      throw const AppException('Dá um nome à disciplina.', title: 'Falta o nome');
+      throw const AppException('Dá um nome à disciplina.',
+          title: 'Falta o nome');
     }
-    final exists = _disciplines.any((discipline) => discipline.name.toLowerCase() == name.trim().toLowerCase());
+    final exists = _disciplines.any((discipline) =>
+        discipline.name.toLowerCase() == name.trim().toLowerCase());
     if (exists) {
-      throw const AppException('Já existe uma disciplina com este nome.', title: 'Disciplina repetida');
+      throw const AppException('Já existe uma disciplina com este nome.',
+          title: 'Disciplina repetida');
     }
-    final discipline = await _api.createDiscipline(name: name.trim(), area: area.trim().isEmpty ? null : area.trim());
-    _disciplines = [..._disciplines, discipline]..sort((a, b) => a.name.compareTo(b.name));
+    final discipline = await _api.createDiscipline(
+        name: name.trim(), area: area.trim().isEmpty ? null : area.trim());
+    _disciplines = [..._disciplines, discipline]
+      ..sort((a, b) => a.name.compareTo(b.name));
     notifyListeners();
     return discipline;
   }
@@ -205,7 +224,8 @@ class AdminController extends ChangeNotifier {
       );
     }
     await _api.deleteDiscipline(discipline.id);
-    _disciplines = _disciplines.where((item) => item.id != discipline.id).toList();
+    _disciplines =
+        _disciplines.where((item) => item.id != discipline.id).toList();
     notifyListeners();
   }
 

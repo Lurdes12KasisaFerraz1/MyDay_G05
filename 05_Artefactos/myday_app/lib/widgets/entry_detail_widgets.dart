@@ -47,7 +47,8 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
   }
 
   void _goToPage(int page) {
-    _pageController.animateToPage(page, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    _pageController.animateToPage(page,
+        duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
   }
 
   @override
@@ -83,7 +84,12 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x730B0B0E), Colors.transparent, Color(0xCC0B0B0E), AppColors.background],
+                  colors: [
+                    Color(0x730B0B0E),
+                    Colors.transparent,
+                    Color(0xCC0B0B0E),
+                    AppColors.background
+                  ],
                   stops: [0, 0.38, 0.82, 1],
                 ),
               ),
@@ -121,11 +127,17 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
               right: 20,
               bottom: 24,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(12)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                    color: const Color(0x99000000),
+                    borderRadius: BorderRadius.circular(12)),
                 child: AppText(
                   '${_page + 1}/${images.length}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                  style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white),
                 ),
               ),
             ),
@@ -143,7 +155,10 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
                     ),
                     const Spacer(),
                     if (canEdit) ...[
-                      RoundIconButton(icon: Icons.edit_outlined, tooltip: 'Editar registo', onPressed: onEdit),
+                      RoundIconButton(
+                          icon: Icons.edit_outlined,
+                          tooltip: 'Editar registo',
+                          onPressed: onEdit),
                       const SizedBox(width: 8),
                     ],
                     if (!canEdit)
@@ -157,7 +172,10 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
                         ),
                       )
                     else
-                      RoundIconButton(icon: Icons.delete_outline_rounded, tooltip: 'Apagar registo', onPressed: onDelete),
+                      RoundIconButton(
+                          icon: Icons.delete_outline_rounded,
+                          tooltip: 'Apagar registo',
+                          onPressed: onDelete),
                   ],
                 ),
               ),
@@ -171,7 +189,8 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
 
 /// Botão redondo e escuro, por cima da foto, para passar à foto anterior ou seguinte.
 class _PhotoArrow extends StatelessWidget {
-  const _PhotoArrow({required this.icon, required this.tooltip, required this.onPressed});
+  const _PhotoArrow(
+      {required this.icon, required this.tooltip, required this.onPressed});
 
   final IconData icon;
   final String tooltip;
@@ -192,7 +211,11 @@ class _PhotoArrow extends StatelessWidget {
 }
 
 class EntryInfo extends StatelessWidget {
-  const EntryInfo({super.key, required this.entry, required this.onProjectTap, required this.onMapTap});
+  const EntryInfo(
+      {super.key,
+      required this.entry,
+      required this.onProjectTap,
+      required this.onMapTap});
 
   final Entry entry;
   final VoidCallback onProjectTap;
@@ -214,7 +237,10 @@ class EntryInfo extends StatelessWidget {
               onPressed: onProjectTap,
               backgroundColor: AppColors.glass,
               side: BorderSide.none,
-              labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+              labelStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textSecondary),
               visualDensity: VisualDensity.compact,
             ),
             const Spacer(),
@@ -222,9 +248,11 @@ class EntryInfo extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        AppText(entry.title, style: textTheme.headlineMedium?.copyWith(fontSize: 26)),
+        AppText(entry.title,
+            style: textTheme.headlineMedium?.copyWith(fontSize: 26)),
         const SizedBox(height: 4),
-        AppText(DateFormatter.shortDateTime(entry.createdAt), style: textTheme.bodySmall),
+        AppText(DateFormatter.shortDateTime(entry.createdAt),
+            style: textTheme.bodySmall),
         if (entry.text.isNotEmpty) ...[
           const SizedBox(height: 12),
           AppText(entry.text, style: textTheme.bodyLarge),
@@ -239,7 +267,11 @@ class EntryInfo extends StatelessWidget {
             spacing: 8,
             children: [
               for (final tag in entry.tags)
-                AppText('#$tag', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link)),
+                AppText('#$tag',
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.link)),
             ],
           ),
         ],
@@ -259,20 +291,27 @@ class EntryMediaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+          color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
       child: Row(
         children: [
-          Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded, size: 20, color: AppColors.gold),
+          Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded,
+              size: 20, color: AppColors.gold),
           const SizedBox(width: 10),
           Expanded(
             child: AppText(
               isVideo ? 'Vídeo' : 'Áudio',
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             ),
           ),
           TextButton(
             onPressed: onOpen,
-            child: AppText(isVideo ? 'Ver vídeo' : 'Ouvir', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+            child: AppText(isVideo ? 'Ver vídeo' : 'Ouvir',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700, color: AppColors.link)),
           ),
         ],
       ),
@@ -281,7 +320,8 @@ class EntryMediaRow extends StatelessWidget {
 }
 
 class EntryLocationRow extends StatelessWidget {
-  const EntryLocationRow({super.key, required this.location, required this.onMapTap});
+  const EntryLocationRow(
+      {super.key, required this.location, required this.onMapTap});
 
   final String location;
   final VoidCallback onMapTap;
@@ -290,7 +330,8 @@ class EntryLocationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+          color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
       child: Row(
         children: [
           const Icon(Icons.place_outlined, size: 20, color: AppColors.link),
@@ -298,12 +339,17 @@ class EntryLocationRow extends StatelessWidget {
           Expanded(
             child: AppText(
               location,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             ),
           ),
           TextButton(
             onPressed: onMapTap,
-            child: const AppText('Ver no mapa', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+            child: const AppText('Ver no mapa',
+                style: TextStyle(
+                    fontWeight: FontWeight.w700, color: AppColors.link)),
           ),
         ],
       ),
@@ -312,7 +358,11 @@ class EntryLocationRow extends StatelessWidget {
 }
 
 class EntryActionsBar extends StatelessWidget {
-  const EntryActionsBar({super.key, required this.entry, required this.onFavorite, required this.onExport});
+  const EntryActionsBar(
+      {super.key,
+      required this.entry,
+      required this.onFavorite,
+      required this.onExport});
 
   final Entry entry;
   final VoidCallback onFavorite;
@@ -322,7 +372,8 @@ class EntryActionsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border.symmetric(horizontal: BorderSide(color: AppColors.surfaceBorder)),
+        border: Border.symmetric(
+            horizontal: BorderSide(color: AppColors.surfaceBorder)),
       ),
       child: Row(
         children: [
@@ -330,19 +381,26 @@ class EntryActionsBar extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onFavorite,
               icon: Icon(
-                entry.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                color: entry.isFavorite ? AppColors.favorite : AppColors.textSecondary,
+                entry.isFavorite
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                color: entry.isFavorite
+                    ? AppColors.favorite
+                    : AppColors.textSecondary,
               ),
               label: AppText(entry.isFavorite ? 'Favorito' : 'Favoritar'),
-              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+              style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary),
             ),
           ),
           Expanded(
             child: TextButton.icon(
               onPressed: null,
               icon: const Icon(Icons.chat_bubble_outline_rounded),
-              label: AppText('${entry.comments.isEmpty ? entry.commentsCount : entry.comments.length}'),
-              style: TextButton.styleFrom(disabledForegroundColor: AppColors.textSecondary),
+              label: AppText(
+                  '${entry.comments.isEmpty ? entry.commentsCount : entry.comments.length}'),
+              style: TextButton.styleFrom(
+                  disabledForegroundColor: AppColors.textSecondary),
             ),
           ),
           Expanded(
@@ -350,7 +408,8 @@ class EntryActionsBar extends StatelessWidget {
               onPressed: onExport,
               icon: const Icon(Icons.picture_as_pdf_outlined),
               label: const AppText('PDF'),
-              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+              style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary),
             ),
           ),
         ],
@@ -398,17 +457,24 @@ class CommentTile extends StatelessWidget {
                 children: [
                   AppText(
                     '${comment.authorName} · ${DateFormatter.timeAgo(comment.createdAt)}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white),
                   ),
                   const SizedBox(height: 3),
-                  AppText(comment.text, style: Theme.of(context).textTheme.bodyMedium),
+                  AppText(comment.text,
+                      style: Theme.of(context).textTheme.bodyMedium),
                   if (onDelete != null)
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: onDelete,
-                        icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.textMuted),
-                        label: const AppText('Apagar', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                        icon: const Icon(Icons.delete_outline_rounded,
+                            size: 16, color: AppColors.textMuted),
+                        label: const AppText('Apagar',
+                            style: TextStyle(
+                                fontSize: 12, color: AppColors.textMuted)),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           minimumSize: const Size(0, 28),
@@ -427,7 +493,8 @@ class CommentTile extends StatelessWidget {
 }
 
 class CommentInput extends StatelessWidget {
-  const CommentInput({super.key, required this.controller, required this.onSend});
+  const CommentInput(
+      {super.key, required this.controller, required this.onSend});
 
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -455,7 +522,8 @@ class CommentInput extends StatelessWidget {
                     hintStyle: const TextStyle(color: AppColors.textSubtle),
                     filled: true,
                     fillColor: AppColors.glass,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -472,7 +540,8 @@ class CommentInput extends StatelessWidget {
                 ),
                 child: IconButton(
                   tooltip: tr('Enviar comentário'),
-                  icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                  icon: const Icon(Icons.send_rounded,
+                      color: Colors.white, size: 20),
                   onPressed: onSend,
                 ),
               ),

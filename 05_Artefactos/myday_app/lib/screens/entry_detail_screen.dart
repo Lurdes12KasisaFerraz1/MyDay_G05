@@ -39,7 +39,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   bool _isDeleting = false;
 
   /// A versão mais recente do registo (por exemplo depois de o editar).
-  Entry get _entry => widget.diaryController.entryById(widget.entry.id) ?? widget.entry;
+  Entry get _entry =>
+      widget.diaryController.entryById(widget.entry.id) ?? widget.entry;
 
   @override
   void initState() {
@@ -65,13 +66,15 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   Future<void> _edit() async {
-    if (!await ensureAccount(context, widget.authController, 'editar registos')) return;
+    if (!await ensureAccount(context, widget.authController, 'editar registos'))
+      return;
     if (!mounted) return;
     Navigator.pushNamed(context, AppRoutes.editEntry, arguments: _entry);
   }
 
   Future<void> _delete() async {
-    if (!await ensureAccount(context, widget.authController, 'apagar registos')) return;
+    if (!await ensureAccount(context, widget.authController, 'apagar registos'))
+      return;
     if (!mounted) return;
 
     final confirmed = await showDialog<bool>(
@@ -79,12 +82,17 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const AppText('Apagar registo?'),
-        content: AppText(tr('«{}» e os seus comentários deixam de existir. Não é possível desfazer.', [_entry.title])),
+        content: AppText(tr(
+            '«{}» e os seus comentários deixam de existir. Não é possível desfazer.',
+            [_entry.title])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const AppText('Apagar', style: TextStyle(color: AppColors.error)),
+            child: const AppText('Apagar',
+                style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -127,7 +135,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
 
   Future<void> _sendComment() async {
     if (_commentController.text.trim().isEmpty) return;
-    if (!await ensureAccount(context, widget.authController, 'comentar')) return;
+    if (!await ensureAccount(context, widget.authController, 'comentar'))
+      return;
     if (!mounted) return;
 
     try {
@@ -141,7 +150,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   Future<void> _toggleFavorite() async {
-    if (!await ensureAccount(context, widget.authController, 'guardar favoritos')) return;
+    if (!await ensureAccount(
+        context, widget.authController, 'guardar favoritos')) return;
     try {
       await widget.diaryController.toggleFavorite(_entry);
     } on AppException catch (error) {
@@ -156,7 +166,9 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
       await PdfExport.share(bytes, '${PdfExport.fileName(_entry.title)}.pdf');
     } catch (_) {
       if (mounted) {
-        await showAlert(context, title: 'Não foi possível exportar', message: 'Tenta outra vez dentro de momentos.');
+        await showAlert(context,
+            title: 'Não foi possível exportar',
+            message: 'Tenta outra vez dentro de momentos.');
       }
     }
   }
@@ -166,14 +178,18 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     final url = Uri.parse('${ApiConfig.baseUrl}$path');
     final opened = await launchUrl(url, mode: LaunchMode.externalApplication);
     if (!opened && mounted) {
-      await showAlert(context, title: 'Não foi possível abrir', message: 'Confirma que a API está a correr.');
+      await showAlert(context,
+          title: 'Não foi possível abrir',
+          message: 'Confirma que a API está a correr.');
     }
   }
 
   void _openProject() {
     final project = widget.diaryController.projectNamed(_entry.project);
     if (project == null) {
-      showAlert(context, title: 'Projeto não encontrado', message: 'Este projeto já não existe.');
+      showAlert(context,
+          title: 'Projeto não encontrado',
+          message: 'Este projeto já não existe.');
       return;
     }
     Navigator.pushNamed(context, AppRoutes.projectDetail, arguments: project);
@@ -184,7 +200,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
       showAlert(
         context,
         title: 'Sem posição GPS',
-        message: 'Este registo foi guardado sem localização do telemóvel, por isso não aparece no mapa.',
+        message:
+            'Este registo foi guardado sem localização do telemóvel, por isso não aparece no mapa.',
       );
       return;
     }
@@ -221,14 +238,21 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
                       sliver: SliverList.list(
                         children: [
-                          EntryInfo(entry: entry, onProjectTap: _openProject, onMapTap: _openMap),
+                          EntryInfo(
+                              entry: entry,
+                              onProjectTap: _openProject,
+                              onMapTap: _openMap),
                           if (entry.videoPath != null) ...[
                             const SizedBox(height: 10),
-                            EntryMediaRow(isVideo: true, onOpen: () => _openMedia(entry.videoPath!)),
+                            EntryMediaRow(
+                                isVideo: true,
+                                onOpen: () => _openMedia(entry.videoPath!)),
                           ],
                           if (entry.audioPath != null) ...[
                             const SizedBox(height: 10),
-                            EntryMediaRow(isVideo: false, onOpen: () => _openMedia(entry.audioPath!)),
+                            EntryMediaRow(
+                                isVideo: false,
+                                onOpen: () => _openMedia(entry.audioPath!)),
                           ],
                           const SizedBox(height: 14),
                           EntryActionsBar(
@@ -237,25 +261,33 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                             onExport: _exportPdf,
                           ),
                           const SizedBox(height: 16),
-                          AppText('Comentários', style: Theme.of(context).textTheme.titleMedium),
+                          AppText('Comentários',
+                              style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 12),
                           if (_loadingComments && entry.comments.isEmpty)
                             const Center(child: CircularProgressIndicator())
-                          else if (_commentsError != null && entry.comments.isEmpty)
+                          else if (_commentsError != null &&
+                              entry.comments.isEmpty)
                             Row(
                               children: [
                                 Expanded(
-                                  child: AppText(_commentsError!, style: const TextStyle(color: AppColors.error)),
+                                  child: AppText(_commentsError!,
+                                      style: const TextStyle(
+                                          color: AppColors.error)),
                                 ),
-                                TextButton(onPressed: _retryComments, child: const AppText('Tentar novamente')),
+                                TextButton(
+                                    onPressed: _retryComments,
+                                    child: const AppText('Tentar novamente')),
                               ],
                             )
                           else if (entry.comments.isEmpty)
-                            const AppText('Ainda não há comentários.', style: TextStyle(color: AppColors.textMuted)),
+                            const AppText('Ainda não há comentários.',
+                                style: TextStyle(color: AppColors.textMuted)),
                           for (final comment in entry.comments)
                             CommentTile(
                               comment: comment,
-                              onDelete: widget.diaryController.canDeleteComment(entry, comment)
+                              onDelete: widget.diaryController
+                                      .canDeleteComment(entry, comment)
                                   ? () => _deleteComment(comment)
                                   : null,
                             ),
@@ -265,7 +297,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                   ],
                 ),
               ),
-              CommentInput(controller: _commentController, onSend: _sendComment),
+              CommentInput(
+                  controller: _commentController, onSend: _sendComment),
             ],
           );
         },

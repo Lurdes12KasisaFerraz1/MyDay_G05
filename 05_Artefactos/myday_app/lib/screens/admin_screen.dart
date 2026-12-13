@@ -28,7 +28,8 @@ import '../widgets/status_views.dart';
 /// diretamente aqui: não tem diário nem projetos, só gere a app — contas,
 /// desafios e publicações.
 class AdminScreen extends StatefulWidget {
-  const AdminScreen({super.key, required this.adminController, required this.authController});
+  const AdminScreen(
+      {super.key, required this.adminController, required this.authController});
 
   final AdminController adminController;
   final AuthController authController;
@@ -61,7 +62,10 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  Future<bool> _confirm({required String title, required String message, required String action}) async {
+  Future<bool> _confirm(
+      {required String title,
+      required String message,
+      required String action}) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -69,10 +73,13 @@ class _AdminScreenState extends State<AdminScreen> {
         title: AppText(title),
         content: AppText(message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const AppText('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: AppText(action, style: const TextStyle(color: AppColors.error)),
+            child:
+                AppText(action, style: const TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -80,33 +87,41 @@ class _AdminScreenState extends State<AdminScreen> {
     return confirmed == true;
   }
 
-  Future<void> _unlock(User user) =>
-      _run(() => _admin.unlockUser(user), tr('A conta de {} foi desbloqueada.', [user.firstName]));
+  Future<void> _unlock(User user) => _run(() => _admin.unlockUser(user),
+      tr('A conta de {} foi desbloqueada.', [user.firstName]));
 
   Future<void> _block(User user) async {
     final ok = await _confirm(
       title: tr('Bloquear {}?', [user.firstName]),
-      message: tr('{} deixa de conseguir entrar até desbloqueares a conta.', [user.name]),
+      message: tr('{} deixa de conseguir entrar até desbloqueares a conta.',
+          [user.name]),
       action: 'Bloquear',
     );
-    if (ok) await _run(() => _admin.blockUser(user), tr('A conta de {} foi bloqueada.', [user.firstName]));
+    if (ok)
+      await _run(() => _admin.blockUser(user),
+          tr('A conta de {} foi bloqueada.', [user.firstName]));
   }
 
   Future<void> _removePost(Post post) async {
     final ok = await _confirm(
       title: 'Remover publicação?',
-      message: tr('«{}» de {} é apagada com os comentários. Não é possível desfazer.', [post.title, post.author.name]),
+      message: tr(
+          '«{}» de {} é apagada com os comentários. Não é possível desfazer.',
+          [post.title, post.author.name]),
       action: 'Remover',
     );
     if (ok) await _run(() => _admin.removePost(post), 'Publicação removida.');
   }
 
   /// Muda o estado de um desafio, depois de o administrador confirmar.
-  Future<void> _changeChallengeStatus(Challenge challenge, ChallengeStatus newStatus) async {
-    final (title, message, action, success) = switch ((challenge.status, newStatus)) {
+  Future<void> _changeChallengeStatus(
+      Challenge challenge, ChallengeStatus newStatus) async {
+    final (title, message, action, success) =
+        switch ((challenge.status, newStatus)) {
       (ChallengeStatus.scheduled, _) => (
           tr('Começar "{}" agora?', [challenge.title]),
-          tr('O desafio passa a começar hoje e fica ativo até {}.', [DateFormatter.dayMonth(challenge.end)]),
+          tr('O desafio passa a começar hoje e fica ativo até {}.',
+              [DateFormatter.dayMonth(challenge.end)]),
           'Começar',
           'O desafio começou.',
         ),
@@ -124,7 +139,9 @@ class _AdminScreenState extends State<AdminScreen> {
         ),
     };
     final ok = await _confirm(title: title, message: message, action: action);
-    if (ok) await _run(() => _admin.changeChallengeStatus(challenge, newStatus), success);
+    if (ok)
+      await _run(
+          () => _admin.changeChallengeStatus(challenge, newStatus), success);
   }
 
   Future<void> _newDiscipline() async {
@@ -132,7 +149,8 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => NewDisciplineSheet(adminController: _admin),
     );
     if (created == true && mounted) showMessage(context, 'Disciplina criada.');
@@ -141,10 +159,13 @@ class _AdminScreenState extends State<AdminScreen> {
   Future<void> _deleteDiscipline(Discipline discipline) async {
     final ok = await _confirm(
       title: tr('Apagar "{}"?', [discipline.name]),
-      message: 'A disciplina deixa de aparecer na lista quando se cria um projeto.',
+      message:
+          'A disciplina deixa de aparecer na lista quando se cria um projeto.',
       action: 'Apagar',
     );
-    if (ok) await _run(() => _admin.deleteDiscipline(discipline), 'Disciplina apagada.');
+    if (ok)
+      await _run(
+          () => _admin.deleteDiscipline(discipline), 'Disciplina apagada.');
   }
 
   Future<void> _newChallenge() async {
@@ -152,7 +173,8 @@ class _AdminScreenState extends State<AdminScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => NewChallengeSheet(adminController: _admin),
     );
     if (created == true && mounted) showMessage(context, 'Desafio lançado.');
@@ -176,19 +198,26 @@ class _AdminScreenState extends State<AdminScreen> {
             builder: (context, _) {
               final header = AdminHeader(
                 adminName: adminUser?.name ?? 'Administrador',
-                avatar: EditableAvatar(authController: widget.authController, radius: 26),
-                onLanguage: () => Navigator.pushNamed(context, AppRoutes.language),
+                avatar: EditableAvatar(
+                    authController: widget.authController, radius: 26),
+                onLanguage: () =>
+                    Navigator.pushNamed(context, AppRoutes.language),
                 onLogout: _logout,
               );
 
-              if (_admin.status == LoadStatus.loading || _admin.status == LoadStatus.idle) {
-                return Column(children: [header, const Expanded(child: LoadingView())]);
+              if (_admin.status == LoadStatus.loading ||
+                  _admin.status == LoadStatus.idle) {
+                return Column(
+                    children: [header, const Expanded(child: LoadingView())]);
               }
               if (_admin.status == LoadStatus.error) {
                 return Column(
                   children: [
                     header,
-                    Expanded(child: ErrorView(message: _admin.errorMessage ?? 'Erro', onRetry: _admin.load)),
+                    Expanded(
+                        child: ErrorView(
+                            message: _admin.errorMessage ?? 'Erro',
+                            onRetry: _admin.load)),
                   ],
                 );
               }
@@ -196,7 +225,8 @@ class _AdminScreenState extends State<AdminScreen> {
               final summary = _admin.summary;
               final locked = _admin.lockedUsers;
               final users = _admin.filteredUsers;
-              final shownUsers = _showAllUsers ? users : users.take(_preview).toList();
+              final shownUsers =
+                  _showAllUsers ? users : users.take(_preview).toList();
               final posts = _admin.posts;
               final shownPosts = _showAllPosts ? posts : posts.take(3).toList();
 
@@ -209,11 +239,20 @@ class _AdminScreenState extends State<AdminScreen> {
                     if (summary != null)
                       Row(
                         children: [
-                          AdminStatTile(value: summary.users, label: 'utilizadores', icon: Icons.group_outlined),
+                          AdminStatTile(
+                              value: summary.users,
+                              label: 'utilizadores',
+                              icon: Icons.group_outlined),
                           const SizedBox(width: 10),
-                          AdminStatTile(value: summary.projects, label: 'projetos', icon: Icons.folder_outlined),
+                          AdminStatTile(
+                              value: summary.projects,
+                              label: 'projetos',
+                              icon: Icons.folder_outlined),
                           const SizedBox(width: 10),
-                          AdminStatTile(value: summary.entries, label: 'notas', icon: Icons.description_outlined),
+                          AdminStatTile(
+                              value: summary.entries,
+                              label: 'notas',
+                              icon: Icons.description_outlined),
                         ],
                       ),
                     if (_admin.followerStats != null) ...[
@@ -223,7 +262,9 @@ class _AdminScreenState extends State<AdminScreen> {
                       AdminFollowerStatsCard(stats: _admin.followerStats!),
                     ],
                     const SizedBox(height: 22),
-                    SectionHeader(title: 'Contas bloqueadas', counter: '${locked.length}'),
+                    SectionHeader(
+                        title: 'Contas bloqueadas',
+                        counter: '${locked.length}'),
                     const SizedBox(height: 10),
                     if (locked.isEmpty)
                       const AdminEmptyNote('Nenhuma conta bloqueada.')
@@ -233,19 +274,28 @@ class _AdminScreenState extends State<AdminScreen> {
                           for (final user in locked)
                             AdminUserTile(
                               user: user,
-                              subtitle: '${tr('{} tentativas falhadas', [AuthController.maxLoginAttempts])} · ${user.course}',
-                              trailing: AdminActionButton(label: 'Desbloquear', onPressed: () => _unlock(user)),
+                              subtitle: '${tr('{} tentativas falhadas', [
+                                    AuthController.maxLoginAttempts
+                                  ])} · ${user.course}',
+                              trailing: AdminActionButton(
+                                  label: 'Desbloquear',
+                                  onPressed: () => _unlock(user)),
                             ),
                         ],
                       ),
                     const SizedBox(height: 22),
-                    SectionHeader(title: 'Desafios', actionLabel: 'Novo', onAction: _newChallenge),
+                    SectionHeader(
+                        title: 'Desafios',
+                        actionLabel: 'Novo',
+                        onAction: _newChallenge),
                     const SizedBox(height: 10),
-                    if (_admin.challenges.isEmpty) const AdminEmptyNote('Ainda não há desafios.'),
+                    if (_admin.challenges.isEmpty)
+                      const AdminEmptyNote('Ainda não há desafios.'),
                     for (final challenge in _admin.challenges) ...[
                       AdminChallengeCard(
                         challenge: challenge,
-                        onChangeStatus: (newStatus) => _changeChallengeStatus(challenge, newStatus),
+                        onChangeStatus: (newStatus) =>
+                            _changeChallengeStatus(challenge, newStatus),
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -263,18 +313,25 @@ class _AdminScreenState extends State<AdminScreen> {
                       AdminCard(
                         children: [
                           for (final discipline in _admin.disciplines)
-                            AdminDisciplineTile(discipline: discipline, onDelete: () => _deleteDiscipline(discipline)),
+                            AdminDisciplineTile(
+                                discipline: discipline,
+                                onDelete: () => _deleteDiscipline(discipline)),
                         ],
                       ),
                     const SizedBox(height: 22),
                     SectionHeader(
                       title: 'Contas',
                       counter: '${_admin.users.length}',
-                      actionLabel: users.length > _preview ? (_showAllUsers ? 'Ver menos' : 'Ver todas') : null,
-                      onAction: () => setState(() => _showAllUsers = !_showAllUsers),
+                      actionLabel: users.length > _preview
+                          ? (_showAllUsers ? 'Ver menos' : 'Ver todas')
+                          : null,
+                      onAction: () =>
+                          setState(() => _showAllUsers = !_showAllUsers),
                     ),
                     const SizedBox(height: 10),
-                    SearchField(hint: 'Pesquisar por nome, email ou curso', onChanged: _admin.search),
+                    SearchField(
+                        hint: 'Pesquisar por nome, email ou curso',
+                        onChanged: _admin.search),
                     const SizedBox(height: 10),
                     if (users.isEmpty)
                       const AdminEmptyNote('Nenhuma conta encontrada.')
@@ -286,12 +343,19 @@ class _AdminScreenState extends State<AdminScreen> {
                               user: user,
                               subtitle: [
                                 user.course,
-                                if (user.createdAt != null) tr('desde {}', [DateFormatter.dayMonth(user.createdAt!)]),
+                                if (user.createdAt != null)
+                                  tr('desde {}', [
+                                    DateFormatter.dayMonth(user.createdAt!)
+                                  ]),
                               ].join(' · '),
                               trailing: user.isAdmin
-                                  ? const Icon(Icons.admin_panel_settings_outlined, color: AppColors.gold)
+                                  ? const Icon(
+                                      Icons.admin_panel_settings_outlined,
+                                      color: AppColors.gold)
                                   : _admin.isLocked(user)
-                                      ? AdminActionButton(label: 'Desbloquear', onPressed: () => _unlock(user))
+                                      ? AdminActionButton(
+                                          label: 'Desbloquear',
+                                          onPressed: () => _unlock(user))
                                       : AdminActionButton(
                                           label: 'Bloquear',
                                           isDanger: true,
@@ -303,13 +367,17 @@ class _AdminScreenState extends State<AdminScreen> {
                     const SizedBox(height: 22),
                     SectionHeader(
                       title: 'Publicações recentes',
-                      actionLabel: posts.length > 3 ? (_showAllPosts ? 'Ver menos' : 'Ver todas') : null,
-                      onAction: () => setState(() => _showAllPosts = !_showAllPosts),
+                      actionLabel: posts.length > 3
+                          ? (_showAllPosts ? 'Ver menos' : 'Ver todas')
+                          : null,
+                      onAction: () =>
+                          setState(() => _showAllPosts = !_showAllPosts),
                     ),
                     const SizedBox(height: 4),
                     const AppText(
                       'Remove o que não cumpre as regras da comunidade.',
-                      style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                      style:
+                          TextStyle(fontSize: 13, color: AppColors.textMuted),
                     ),
                     const SizedBox(height: 10),
                     if (posts.isEmpty)
@@ -335,10 +403,14 @@ class _AdminScreenState extends State<AdminScreen> {
                     Center(
                       child: TextButton.icon(
                         onPressed: _logout,
-                        icon: const Icon(Icons.logout_rounded, color: AppColors.textMuted, size: 18),
+                        icon: const Icon(Icons.logout_rounded,
+                            color: AppColors.textMuted, size: 18),
                         label: const AppText(
                           'Terminar sessão',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textMuted),
                         ),
                       ),
                     ),

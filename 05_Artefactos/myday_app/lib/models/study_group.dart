@@ -3,7 +3,8 @@ import 'user.dart';
 
 /// Membro de um grupo (tabela utilizador_grupo).
 class GroupMember {
-  const GroupMember({required this.user, required this.role, required this.joinedAt});
+  const GroupMember(
+      {required this.user, required this.role, required this.joinedAt});
 
   factory GroupMember.fromJson(Map<String, dynamic> json) {
     return GroupMember(
@@ -20,7 +21,8 @@ class GroupMember {
 
 /// Lembrete partilhado pelo grupo (tabela lembrete com lem_gru_id).
 class GroupReminder {
-  GroupReminder({required this.title, required this.schedule, this.isActive = true});
+  GroupReminder(
+      {required this.title, required this.schedule, this.isActive = true});
 
   factory GroupReminder.fromJson(Map<String, dynamic> json) {
     return GroupReminder(
@@ -86,9 +88,11 @@ class StudyGroup {
   }
 
   /// Pessoas mostradas no cartão do grupo (no máximo três).
-  List<User> get previewMembers => [for (final member in members.take(3)) member.user];
+  List<User> get previewMembers =>
+      [for (final member in members.take(3)) member.user];
 
-  bool hasMember(User user) => members.any((member) => member.user.isSamePerson(user));
+  bool hasMember(User user) =>
+      members.any((member) => member.user.isSamePerson(user));
 }
 
 enum GroupRole {

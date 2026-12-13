@@ -5,7 +5,8 @@ class PhotoChoice {
   const PhotoChoice.asset(String this.assetPath)
       : bytes = null,
         extension = null;
-  const PhotoChoice.device(Uint8List this.bytes, String this.extension) : assetPath = null;
+  const PhotoChoice.device(Uint8List this.bytes, String this.extension)
+      : assetPath = null;
 
   final String? assetPath;
   final Uint8List? bytes;

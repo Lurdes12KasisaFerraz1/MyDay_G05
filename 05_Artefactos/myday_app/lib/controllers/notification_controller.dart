@@ -34,8 +34,13 @@ class NotificationController extends ChangeNotifier {
   final SettingsController _settingsController;
   final Set<String> _readIds = {};
 
-  List<ChangeNotifier> get _sources =>
-      [_diaryController, _messageController, _projectController, _communityController, _settingsController];
+  List<ChangeNotifier> get _sources => [
+        _diaryController,
+        _messageController,
+        _projectController,
+        _communityController,
+        _settingsController
+      ];
 
   List<AppNotification> get notifications {
     final me = _authController.currentUser;
@@ -144,7 +149,8 @@ class NotificationController extends ChangeNotifier {
           id: 'reward-${nextReward.days}-$streak',
           type: NotificationType.streak,
           title: '$streak dias seguidos 🔥',
-          body: tr('Faltam {} dias para a recompensa «{}».', [nextReward.days - streak, tr(nextReward.title)]),
+          body: tr('Faltam {} dias para a recompensa «{}».',
+              [nextReward.days - streak, tr(nextReward.title)]),
           date: today,
         ),
       );
@@ -154,9 +160,11 @@ class NotificationController extends ChangeNotifier {
     return result;
   }
 
-  bool isRead(AppNotification notification) => _readIds.contains(notification.id);
+  bool isRead(AppNotification notification) =>
+      _readIds.contains(notification.id);
 
-  int get unreadCount => notifications.where((notification) => !isRead(notification)).length;
+  int get unreadCount =>
+      notifications.where((notification) => !isRead(notification)).length;
 
   void markAsRead(AppNotification notification) {
     if (_readIds.add(notification.id)) notifyListeners();

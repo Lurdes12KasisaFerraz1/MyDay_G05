@@ -17,7 +17,8 @@ enum _PhotoAction { camera, gallery, remove }
 /// Ao tocar, abre uma folha para tirar uma foto, escolher da galeria ou
 /// tirar a foto atual.
 class EditableAvatar extends StatelessWidget {
-  const EditableAvatar({super.key, required this.authController, this.radius = 29});
+  const EditableAvatar(
+      {super.key, required this.authController, this.radius = 29});
 
   final AuthController authController;
   final double radius;
@@ -38,23 +39,30 @@ class EditableAvatar extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: AppText('Foto de perfil', style: Theme.of(sheetContext).textTheme.titleLarge),
+                child: AppText('Foto de perfil',
+                    style: Theme.of(sheetContext).textTheme.titleLarge),
               ),
               const SizedBox(height: 8),
               ListTile(
-                leading: const Icon(Icons.photo_camera_outlined, color: Colors.white),
-                title: const AppText('Tirar foto', style: TextStyle(color: Colors.white)),
+                leading: const Icon(Icons.photo_camera_outlined,
+                    color: Colors.white),
+                title: const AppText('Tirar foto',
+                    style: TextStyle(color: Colors.white)),
                 onTap: () => Navigator.pop(sheetContext, _PhotoAction.camera),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: Colors.white),
-                title: const AppText('Escolher da galeria', style: TextStyle(color: Colors.white)),
+                leading: const Icon(Icons.photo_library_outlined,
+                    color: Colors.white),
+                title: const AppText('Escolher da galeria',
+                    style: TextStyle(color: Colors.white)),
                 onTap: () => Navigator.pop(sheetContext, _PhotoAction.gallery),
               ),
               if (user.photoUrl != null)
                 ListTile(
-                  leading: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
-                  title: const AppText('Tirar a foto de perfil', style: TextStyle(color: AppColors.error)),
+                  leading: const Icon(Icons.delete_outline_rounded,
+                      color: AppColors.error),
+                  title: const AppText('Tirar a foto de perfil',
+                      style: TextStyle(color: AppColors.error)),
                   onTap: () => Navigator.pop(sheetContext, _PhotoAction.remove),
                 ),
             ],
@@ -70,7 +78,9 @@ class EditableAvatar extends StatelessWidget {
         if (context.mounted) showMessage(context, 'Foto de perfil removida.');
         return;
       }
-      final source = action == _PhotoAction.camera ? ImageSource.camera : ImageSource.gallery;
+      final source = action == _PhotoAction.camera
+          ? ImageSource.camera
+          : ImageSource.gallery;
       final photo = await pickPhotoFromDevice(source);
       if (photo == null) return;
       await authController.changePhoto(photo);
@@ -105,7 +115,8 @@ class EditableAvatar extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
-                    child: const Icon(Icons.photo_camera_rounded, size: 13, color: Colors.white),
+                    child: const Icon(Icons.photo_camera_rounded,
+                        size: 13, color: Colors.white),
                   ),
                 ),
               ],

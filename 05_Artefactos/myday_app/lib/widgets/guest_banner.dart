@@ -28,10 +28,15 @@ class GuestBanner extends StatelessWidget {
               children: [
                 AppText(
                   'Estás como convidado',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white),
                 ),
                 SizedBox(height: 2),
-                AppText('Só vês conteúdo público.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                AppText('Só vês conteúdo público.',
+                    style: TextStyle(
+                        fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -40,9 +45,11 @@ class GuestBanner extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999)),
             ),
-            child: const AppText('Criar conta', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            child: const AppText('Criar conta',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           ),
         ],
       ),

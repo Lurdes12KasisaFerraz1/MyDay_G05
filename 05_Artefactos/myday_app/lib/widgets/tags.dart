@@ -24,7 +24,8 @@ class SubjectChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = _colors[subject]!;
-    return _Pill(label: subject.label, background: background, foreground: foreground);
+    return _Pill(
+        label: subject.label, background: background, foreground: foreground);
   }
 }
 
@@ -72,7 +73,9 @@ class VisibilityBadge extends StatelessWidget {
     } else {
       background = isFriends ? const Color(0x1F5EEAD4) : AppColors.glass;
     }
-    final foreground = isFriends && !onImage ? const Color(0xFF5EEAD4) : AppColors.textSecondary;
+    final foreground = isFriends && !onImage
+        ? const Color(0xFF5EEAD4)
+        : AppColors.textSecondary;
 
     return _Pill(
       label: visibility.label,
@@ -102,8 +105,11 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: large ? const EdgeInsets.symmetric(horizontal: 16, vertical: 5) : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+      padding: large
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 5)
+          : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+          color: background, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -113,7 +119,10 @@ class _Pill extends StatelessWidget {
           ],
           AppText(
             label,
-            style: TextStyle(fontSize: large ? 13 : 11, fontWeight: FontWeight.w700, color: foreground),
+            style: TextStyle(
+                fontSize: large ? 13 : 11,
+                fontWeight: FontWeight.w700,
+                color: foreground),
           ),
         ],
       ),

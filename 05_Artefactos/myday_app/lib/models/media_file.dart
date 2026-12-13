@@ -4,7 +4,8 @@ import 'entry.dart';
 
 /// Vídeo ou áudio gravado para um registo, ainda por enviar para a API.
 class MediaFile {
-  const MediaFile({required this.type, required this.bytes, required this.extension});
+  const MediaFile(
+      {required this.type, required this.bytes, required this.extension});
 
   /// AttachmentType.video ou AttachmentType.audio.
   final AttachmentType type;

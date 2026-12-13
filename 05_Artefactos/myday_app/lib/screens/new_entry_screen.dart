@@ -52,10 +52,13 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   final _textController = TextEditingController();
   final _tagsController = TextEditingController();
 
-  late String _project = widget.entryToEdit?.project ?? widget.initialProject ?? _firstProject();
-  late EntryVisibility _visibility = widget.entryToEdit?.visibility ?? EntryVisibility.private;
+  late String _project =
+      widget.entryToEdit?.project ?? widget.initialProject ?? _firstProject();
+  late EntryVisibility _visibility =
+      widget.entryToEdit?.visibility ?? EntryVisibility.private;
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   bool _isSaving = false;
+
   /// Fotografias novas, escolhidas agora (ainda por enviar).
   final List<PhotoChoice> _photos = [];
 
@@ -87,7 +90,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       _textController.text = entry.text;
       _tagsController.text = entry.tags.map((tag) => '#$tag').join(' ');
       _placeName = entry.location;
-      if (entry.hasCoordinates) _location = (latitude: entry.latitude!, longitude: entry.longitude!);
+      if (entry.hasCoordinates)
+        _location = (latitude: entry.latitude!, longitude: entry.longitude!);
     }
   }
 
@@ -133,7 +137,10 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   List<ImageProvider> get _photoImages => [
         for (final photo in _savedPhotos) AppImages.provider(photo.path),
         for (final photo in _photos)
-          if (photo.bytes != null) MemoryImage(photo.bytes!) else AssetImage(photo.assetPath!),
+          if (photo.bytes != null)
+            MemoryImage(photo.bytes!)
+          else
+            AssetImage(photo.assetPath!),
       ];
 
   void _removePhoto(int index) {
@@ -148,8 +155,12 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   }
 
   // Vídeo e áudio que o registo vai ter (os novos ou os que já estavam guardados).
-  bool get _hasVideo => _video != null || (widget.entryToEdit?.videoPath != null && !_removeVideo);
-  bool get _hasAudio => _audio != null || (widget.entryToEdit?.audioPath != null && !_removeAudio);
+  bool get _hasVideo =>
+      _video != null ||
+      (widget.entryToEdit?.videoPath != null && !_removeVideo);
+  bool get _hasAudio =>
+      _audio != null ||
+      (widget.entryToEdit?.audioPath != null && !_removeAudio);
 
   void _removeMedia(AttachmentType type) {
     setState(() {
@@ -175,15 +186,20 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       await showAlert(
         context,
         title: 'Microfone desligado',
-        message: 'Ativa o microfone no Perfil, em Privacidade e permissões, para juntar áudio ou vídeo ao registo.',
+        message:
+            'Ativa o microfone no Perfil, em Privacidade e permissões, para juntar áudio ou vídeo ao registo.',
       );
       return;
     }
 
-    final media = type == AttachmentType.audio ? await showAudioRecorder(context) : await _pickVideo();
+    final media = type == AttachmentType.audio
+        ? await showAudioRecorder(context)
+        : await _pickVideo();
     if (media == null || !mounted) return;
     if (media.bytes.length > 20 * 1024 * 1024) {
-      await showAlert(context, title: 'Ficheiro grande demais', message: 'O vídeo pode ter no máximo 20 MB.');
+      await showAlert(context,
+          title: 'Ficheiro grande demais',
+          message: 'O vídeo pode ter no máximo 20 MB.');
       return;
     }
     setState(() {
@@ -219,10 +235,14 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
     );
     if (source == null) return null;
 
-    final file = await ImagePicker().pickVideo(source: source, maxDuration: const Duration(seconds: 30));
+    final file = await ImagePicker()
+        .pickVideo(source: source, maxDuration: const Duration(seconds: 30));
     if (file == null) return null;
     final extension = file.name.toLowerCase().endsWith('.mov') ? 'mov' : 'mp4';
-    return MediaFile(type: AttachmentType.video, bytes: await file.readAsBytes(), extension: extension);
+    return MediaFile(
+        type: AttachmentType.video,
+        bytes: await file.readAsBytes(),
+        extension: extension);
   }
 
   Future<void> _choosePhoto() async {
@@ -230,7 +250,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       await showAlert(
         context,
         title: 'Máximo de fotografias',
-        message: 'Cada registo tem no máximo ${DiaryController.maxPhotos} fotografias. Tira uma para juntar outra.',
+        message:
+            'Cada registo tem no máximo ${DiaryController.maxPhotos} fotografias. Tira uma para juntar outra.',
       );
       return;
     }
@@ -241,7 +262,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
   /// Botão Local ou linha Local: GPS, escrever o local à mão ou tirá-lo.
   Future<void> _chooseLocation() async {
     final hasLocation = _location != null || _placeName != null;
-    final choice = await showLocationChoiceSheet(context, hasLocation: hasLocation);
+    final choice =
+        await showLocationChoiceSheet(context, hasLocation: hasLocation);
     if (choice == null || !mounted) return;
     switch (choice) {
       case LocationChoice.gps:
@@ -274,7 +296,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       canChange: widget.diaryController.canEditProject(project),
     );
     if (!change || !mounted) return;
-    final updated = await Navigator.pushNamed(context, AppRoutes.editProject, arguments: project);
+    final updated = await Navigator.pushNamed(context, AppRoutes.editProject,
+        arguments: project);
     // O nome do projeto também pode ter mudado no Editar projeto.
     if (updated is Project && mounted) setState(() => _project = updated.name);
   }
@@ -284,7 +307,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       await showAlert(
         context,
         title: 'Localização desligada',
-        message: 'Ativa a localização no Perfil, em Privacidade e permissões, para juntar o local ao registo.',
+        message:
+            'Ativa a localização no Perfil, em Privacidade e permissões, para juntar o local ao registo.',
       );
       return;
     }
@@ -300,7 +324,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
         });
       }
       // Em vez das coordenadas, mostra-se e guarda-se o nome do sítio.
-      final name = await widget.diaryController.placeNameFor(location.latitude, location.longitude);
+      final name = await widget.diaryController
+          .placeNameFor(location.latitude, location.longitude);
       if (mounted && name != null) setState(() => _placeName = name);
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
@@ -372,7 +397,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
         );
         if (!mounted) return;
         showMessage(context, 'Registo guardado.');
-        Navigator.pushReplacementNamed(context, AppRoutes.entryDetail, arguments: entry);
+        Navigator.pushReplacementNamed(context, AppRoutes.entryDetail,
+            arguments: entry);
       }
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
@@ -406,17 +432,23 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         hint: 'Ex.: Derivadas: regra da cadeia',
                         controller: _titleController,
                         isRequired: true,
-                        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white),
-                        validator: (value) => Validators.requiredField(value, 'Dá um título ao registo'),
+                        textStyle: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white),
+                        validator: (value) => Validators.requiredField(
+                            value, 'Dá um título ao registo'),
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
                         label: 'O que aprendeste hoje?',
-                        hint: 'Escreve o que percebeste, as dúvidas ou o próximo passo.',
+                        hint:
+                            'Escreve o que percebeste, as dúvidas ou o próximo passo.',
                         controller: _textController,
                         maxLines: 4,
                         isRequired: true,
-                        validator: (value) => Validators.requiredField(value, 'Escreve o que aprendeste'),
+                        validator: (value) => Validators.requiredField(
+                            value, 'Escreve o que aprendeste'),
                       ),
                       const SizedBox(height: 16),
                       AttachmentButtons(
@@ -433,7 +465,9 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         const SizedBox(height: 12),
                         MediaPreview(
                           isVideo: true,
-                          label: _video != null ? 'Vídeo gravado · ${_video!.sizeLabel}' : 'Vídeo guardado',
+                          label: _video != null
+                              ? 'Vídeo gravado · ${_video!.sizeLabel}'
+                              : 'Vídeo guardado',
                           onRemove: () => _removeMedia(AttachmentType.video),
                         ),
                       ],
@@ -441,23 +475,30 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                         const SizedBox(height: 12),
                         MediaPreview(
                           isVideo: false,
-                          label: _audio != null ? 'Áudio gravado · ${_audio!.sizeLabel}' : 'Áudio guardado',
+                          label: _audio != null
+                              ? 'Áudio gravado · ${_audio!.sizeLabel}'
+                              : 'Áudio guardado',
                           onRemove: () => _removeMedia(AttachmentType.audio),
                         ),
                       ],
                       if (_photoImages.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        PhotoStrip(images: _photoImages, onRemove: _removePhoto),
+                        PhotoStrip(
+                            images: _photoImages, onRemove: _removePhoto),
                       ],
                       const SizedBox(height: 16),
                       EntryOptionsCard(
-                        location: _isLocating ? 'A obter posição…' : _locationLabel ?? 'Sem local',
+                        location: _isLocating
+                            ? 'A obter posição…'
+                            : _locationLabel ?? 'Sem local',
                         discipline: _disciplineLabel,
                         project: _project.isEmpty ? 'Sem projetos' : _project,
                         projects: widget.diaryController.projectNames,
-                        onProjectChanged: (project) => setState(() => _project = project),
+                        onProjectChanged: (project) =>
+                            setState(() => _project = project),
                         onLocationTap: _isLocating ? null : _chooseLocation,
-                        onDisciplineTap: _project.isEmpty ? null : _showDiscipline,
+                        onDisciplineTap:
+                            _project.isEmpty ? null : _showDiscipline,
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
@@ -469,7 +510,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                       const SizedBox(height: 18),
                       VisibilitySelector(
                         selected: _visibility,
-                        onChanged: (visibility) => setState(() => _visibility = visibility),
+                        onChanged: (visibility) =>
+                            setState(() => _visibility = visibility),
                       ),
                     ],
                   ),
@@ -484,7 +526,11 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.isSaving, required this.onBack, required this.onSave});
+  const _TopBar(
+      {required this.title,
+      required this.isSaving,
+      required this.onBack,
+      required this.onSave});
 
   final String title;
   final bool isSaving;
@@ -500,16 +546,27 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: 'Voltar', onPressed: onBack),
+          RoundIconButton(
+              icon: Icons.chevron_left_rounded,
+              tooltip: 'Voltar',
+              onPressed: onBack),
           Expanded(
             child: Center(
               child: ScreenTitle(
                 title,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+                style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white),
               ),
             ),
           ),
-          GradientButton(label: 'Guardar', height: 40, expand: false, isLoading: isSaving, onPressed: onSave),
+          GradientButton(
+              label: 'Guardar',
+              height: 40,
+              expand: false,
+              isLoading: isSaving,
+              onPressed: onSave),
         ],
       ),
     );

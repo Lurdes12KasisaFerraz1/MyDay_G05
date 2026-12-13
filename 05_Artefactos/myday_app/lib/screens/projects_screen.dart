@@ -53,7 +53,8 @@ class ProjectsScreen extends StatelessWidget {
   /// O filtro escolhido mostra quantos projetos tem, por exemplo "Só amigos · 2".
   String _labelWithCount(EntryVisibility? visibility) {
     final label = _filterLabel(visibility);
-    if (visibility == null || visibility != projectController.filter) return label;
+    if (visibility == null || visibility != projectController.filter)
+      return label;
     return '${tr(label)} · ${projectController.projects.length}';
   }
 
@@ -70,7 +71,9 @@ class ProjectsScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: ScreenTitle(isGuest ? 'Projetos públicos' : 'Projetos')),
+                Expanded(
+                    child: ScreenTitle(
+                        isGuest ? 'Projetos públicos' : 'Projetos')),
                 if (!isGuest)
                   GradientButton(
                     label: 'Novo',
@@ -85,7 +88,8 @@ class ProjectsScreen extends StatelessWidget {
             if (isGuest)
               const AppText(
                 'Como convidado vês os projetos públicos da comunidade. Cria uma conta para teres os teus.',
-                style: TextStyle(fontSize: 14, height: 1.4, color: AppColors.textMuted),
+                style: TextStyle(
+                    fontSize: 14, height: 1.4, color: AppColors.textMuted),
               )
             else
               ChoiceTabs<EntryVisibility?>(
@@ -99,14 +103,17 @@ class ProjectsScreen extends StatelessWidget {
               const LoadingView(message: 'A carregar os projetos…')
             else if (projects.isEmpty && status == LoadStatus.error)
               ErrorView(
-                message: projectController.errorMessage ?? 'Não foi possível carregar os projetos.',
+                message: projectController.errorMessage ??
+                    'Não foi possível carregar os projetos.',
                 onRetry: projectController.load,
               )
             else if (projects.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: AppText(
-                  isGuest ? 'Ainda não há projetos públicos.' : 'Não há projetos com este filtro.',
+                  isGuest
+                      ? 'Ainda não há projetos públicos.'
+                      : 'Não há projetos com este filtro.',
                   style: const TextStyle(color: AppColors.textMuted),
                 ),
               )
@@ -122,9 +129,14 @@ class ProjectsScreen extends StatelessWidget {
                   for (final project in projects)
                     ProjectCard(
                       project: project,
-                      entriesCount: diaryController.entriesForProject(project.name).length,
-                      lastActivity: diaryController.lastActivityFor(project.name),
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.projectDetail, arguments: project),
+                      entriesCount: diaryController
+                          .entriesForProject(project.name)
+                          .length,
+                      lastActivity:
+                          diaryController.lastActivityFor(project.name),
+                      onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.projectDetail,
+                          arguments: project),
                     ),
                 ],
               ),
@@ -139,7 +151,8 @@ class ProjectsScreen extends StatelessWidget {
               StudyGroupCard(
                 group: group,
                 currentUser: projectController.currentUser,
-                onTap: () => Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group),
+                onTap: () => Navigator.pushNamed(context, AppRoutes.groupDetail,
+                    arguments: group),
               ),
               const SizedBox(height: 12),
             ],

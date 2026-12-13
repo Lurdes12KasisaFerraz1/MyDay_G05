@@ -69,7 +69,8 @@ class CommunityScreen extends StatelessWidget {
   Future<void> _follow(BuildContext context, User person) async {
     try {
       await communityController.follow(person);
-      if (context.mounted) showMessage(context, tr('Agora segues {}.', [person.firstName]));
+      if (context.mounted)
+        showMessage(context, tr('Agora segues {}.', [person.firstName]));
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
@@ -78,12 +79,14 @@ class CommunityScreen extends StatelessWidget {
   /// Abre o perfil de uma pessoa (com Seguir e Enviar mensagem).
   void _openPerson(BuildContext context, User person) {
     final id = person.id;
-    if (id != null) Navigator.pushNamed(context, AppRoutes.person, arguments: id);
+    if (id != null)
+      Navigator.pushNamed(context, AppRoutes.person, arguments: id);
   }
 
   /// Abre a publicação no ecrã do registo, onde se veem e escrevem comentários.
   void _openPost(BuildContext context, Post post) {
-    Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: post.toEntry());
+    Navigator.pushNamed(context, AppRoutes.entryDetail,
+        arguments: post.toEntry());
   }
 
   @override
@@ -100,7 +103,8 @@ class CommunityScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: ScreenTitle(isGuest ? 'Explorar' : 'Comunidade')),
+                Expanded(
+                    child: ScreenTitle(isGuest ? 'Explorar' : 'Comunidade')),
                 // O ponto azul aparece quando há mensagens por ler.
                 if (!isGuest)
                   ListenableBuilder(
@@ -119,7 +123,9 @@ class CommunityScreen extends StatelessWidget {
               GuestBanner(onCreateAccount: onCreateAccount),
               const SizedBox(height: 14),
             ],
-            SearchField(hint: 'Pessoas, projetos, tags…', onChanged: communityController.search),
+            SearchField(
+                hint: 'Pessoas, projetos, tags…',
+                onChanged: communityController.search),
             const SizedBox(height: 14),
             ChoiceTabs<CommunityFeed>(
               options: CommunityFeed.values,
@@ -134,7 +140,9 @@ class CommunityScreen extends StatelessWidget {
               if (challenge != null) ...[
                 ChallengeBanner(
                   title: challenge.title,
-                  label: challenge.isMonthly ? 'Desafio do mês' : 'Desafio da semana',
+                  label: challenge.isMonthly
+                      ? 'Desafio do mês'
+                      : 'Desafio da semana',
                   isParticipating: challenge.isParticipating,
                   onParticipate: onParticipate,
                 ),
@@ -148,15 +156,19 @@ class CommunityScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
               ],
-              if (communityController.feed == CommunityFeed.discover && !isGuest) ...[
+              if (communityController.feed == CommunityFeed.discover &&
+                  !isGuest) ...[
                 PeopleToDiscoverSection(
                   people: [
                     for (final person in communityController.peopleToDiscover)
-                      if (currentUser == null || !person.isSamePerson(currentUser!)) person,
+                      if (currentUser == null ||
+                          !person.isSamePerson(currentUser!))
+                        person,
                   ],
                   onOpenPerson: (person) => _openPerson(context, person),
                   onFollow: (person) => _follow(context, person),
-                  onSeeAll: () => Navigator.pushNamed(context, AppRoutes.people, arguments: PeopleList.everyone),
+                  onSeeAll: () => Navigator.pushNamed(context, AppRoutes.people,
+                      arguments: PeopleList.everyone),
                 ),
                 const SizedBox(height: 18),
               ],
@@ -175,7 +187,8 @@ class CommunityScreen extends StatelessWidget {
       return const [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
-          child: AppText('Cria conta para entrares em grupos de estudo.', style: TextStyle(color: AppColors.textMuted)),
+          child: AppText('Cria conta para entrares em grupos de estudo.',
+              style: TextStyle(color: AppColors.textMuted)),
         ),
       ];
     }
@@ -185,7 +198,8 @@ class CommunityScreen extends StatelessWidget {
     if (status == LoadStatus.error && groups.isEmpty) {
       return [
         ErrorView(
-          message: communityController.errorMessage ?? 'Não foi possível carregar os grupos.',
+          message: communityController.errorMessage ??
+              'Não foi possível carregar os grupos.',
           onRetry: communityController.load,
         ),
       ];
@@ -206,7 +220,8 @@ class CommunityScreen extends StatelessWidget {
         newGroupButton,
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
-          child: AppText('Ainda não estás em nenhum grupo.', style: TextStyle(color: AppColors.textMuted)),
+          child: AppText('Ainda não estás em nenhum grupo.',
+              style: TextStyle(color: AppColors.textMuted)),
         ),
       ];
     }
@@ -218,7 +233,8 @@ class CommunityScreen extends StatelessWidget {
           group: group,
           currentUser: currentUser,
           onTap: () async {
-            await Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group);
+            await Navigator.pushNamed(context, AppRoutes.groupDetail,
+                arguments: group);
             // Ao voltar, atualiza os membros (alguém pode ter entrado ou saído).
             communityController.load();
           },
@@ -228,13 +244,15 @@ class CommunityScreen extends StatelessWidget {
     ];
   }
 
-  List<Widget> _postsSection(BuildContext context, List<Post> posts, LoadStatus status) {
+  List<Widget> _postsSection(
+      BuildContext context, List<Post> posts, LoadStatus status) {
     return [
       if (status == LoadStatus.loading && posts.isEmpty)
         const LoadingView(message: 'A carregar a comunidade…')
       else if (status == LoadStatus.error && posts.isEmpty)
         ErrorView(
-          message: communityController.errorMessage ?? 'Não foi possível carregar a comunidade.',
+          message: communityController.errorMessage ??
+              'Não foi possível carregar a comunidade.',
           onRetry: communityController.load,
         )
       else if (posts.isEmpty)

@@ -16,7 +16,8 @@ import '../widgets/screen_title.dart';
 /// Escolha da língua da app (ecrã 11 do mockup). Abre-se no Perfil ou no
 /// globo das Boas-vindas.
 class LanguageScreen extends StatefulWidget {
-  const LanguageScreen({super.key, required this.settingsController, this.showNavBar = false});
+  const LanguageScreen(
+      {super.key, required this.settingsController, this.showNavBar = false});
 
   final SettingsController settingsController;
 
@@ -34,7 +35,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
   void _save() {
     widget.settingsController.setLanguage(_selected);
-    showMessage(context, tr('Língua alterada para {}.', [tr(_selected.portugueseName)]));
+    showMessage(context,
+        tr('Língua alterada para {}.', [tr(_selected.portugueseName)]));
     Navigator.pop(context);
   }
 
@@ -43,7 +45,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
       Navigator.pop(context);
       return;
     }
-    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false, arguments: index);
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false,
+        arguments: index);
   }
 
   @override
@@ -73,22 +76,31 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     const SizedBox(height: 12),
                     const AppText(
                       'Escolhe a língua da app. Os teus registos ficam na língua em que os escreveste.',
-                      style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary),
+                      style: TextStyle(
+                          fontSize: 15,
+                          height: 1.45,
+                          color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 18),
                     // Todas as línguas num só cartão, separadas por linhas (mockup 11).
                     Container(
-                      decoration: AppTheme.card(radius: 22, borderColor: AppColors.glassBorder),
+                      decoration: AppTheme.card(
+                          radius: 22, borderColor: AppColors.glassBorder),
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
-                          for (final (index, language) in languages.indexed) ...[
-                            if (index > 0) const Divider(height: 1, color: AppColors.glassBorder),
+                          for (final (index, language)
+                              in languages.indexed) ...[
+                            if (index > 0)
+                              const Divider(
+                                  height: 1, color: AppColors.glassBorder),
                             // As línguas ainda sem tradução aparecem, mas não se escolhem.
                             _LanguageOption(
                               language: language,
                               isSelected: language == _selected,
-                              onTap: language.isTranslated ? () => setState(() => _selected = language) : null,
+                              onTap: language.isTranslated
+                                  ? () => setState(() => _selected = language)
+                                  : null,
                             ),
                           ],
                         ],
@@ -97,14 +109,18 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     const SizedBox(height: 18),
                     const AppText(
                       'Também podes mudar a língua no ecrã de boas-vindas, no botão com o globo.',
-                      style: TextStyle(fontSize: 14, height: 1.4, color: AppColors.textMuted),
+                      style: TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          color: AppColors.textMuted),
                     ),
                   ],
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                child: GradientButton(label: 'Guardar', height: 58, onPressed: _save),
+                child: GradientButton(
+                    label: 'Guardar', height: 58, onPressed: _save),
               ),
             ],
           ),
@@ -114,7 +130,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
           ? BottomNavBar(
               currentIndex: _profileTab,
               onTap: _openTab,
-              onCreateEntry: () => Navigator.pushNamed(context, AppRoutes.newEntry),
+              onCreateEntry: () =>
+                  Navigator.pushNamed(context, AppRoutes.newEntry),
             )
           : null,
     );
@@ -122,7 +139,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
 }
 
 class _LanguageOption extends StatelessWidget {
-  const _LanguageOption({required this.language, required this.isSelected, required this.onTap});
+  const _LanguageOption(
+      {required this.language, required this.isSelected, required this.onTap});
 
   final AppLanguage language;
   final bool isSelected;
@@ -148,10 +166,14 @@ class _LanguageOption extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 19,
-                    backgroundColor: isSelected ? AppColors.primary : AppColors.glass,
+                    backgroundColor:
+                        isSelected ? AppColors.primary : AppColors.glass,
                     child: AppText(
                       language.code,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -161,19 +183,30 @@ class _LanguageOption extends StatelessWidget {
                       children: [
                         AppText(
                           language.nativeName,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white),
                         ),
                         AppText(
-                          language.isTranslated ? tr(language.portugueseName) : tr('{} · Em breve', [tr(language.portugueseName)]),
-                          style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                          language.isTranslated
+                              ? tr(language.portugueseName)
+                              : tr('{} · Em breve',
+                                  [tr(language.portugueseName)]),
+                          style: const TextStyle(
+                              fontSize: 14, color: AppColors.textMuted),
                         ),
                       ],
                     ),
                   ),
                   Icon(
-                    isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                    isSelected
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_off_rounded,
                     size: 26,
-                    color: isSelected ? AppColors.primaryLight : AppColors.textSubtle,
+                    color: isSelected
+                        ? AppColors.primaryLight
+                        : AppColors.textSubtle,
                   ),
                 ],
               ),

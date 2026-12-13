@@ -21,7 +21,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   static const Duration _displayTime = Duration(milliseconds: 3600);
 
   late final AnimationController _ringsController = AnimationController(
@@ -58,7 +59,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     final restored = await _restoring;
     if (!mounted) return;
     if (restored) {
-      final route = widget.authController.isAdmin ? AppRoutes.admin : AppRoutes.home;
+      final route =
+          widget.authController.isAdmin ? AppRoutes.admin : AppRoutes.home;
       Navigator.pushNamedAndRemoveUntil(context, route, (_) => false);
     } else {
       Navigator.pushReplacementNamed(context, AppRoutes.welcome);
@@ -86,7 +88,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       for (var ring = 0; ring < 3; ring++)
                         _FadeInUp(
                           delay: const Duration(milliseconds: 300),
-                          child: _PulsingRing(animation: _ringsController, delay: ring / 3),
+                          child: _PulsingRing(
+                              animation: _ringsController, delay: ring / 3),
                         ),
                       const _AnimatedLogo(),
                     ],
@@ -95,14 +98,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 const SizedBox(height: 24),
                 const _FadeInUp(
                   delay: Duration(milliseconds: 900),
-                  child: Image(image: AssetImage(AppImages.logoWordmark), height: 34),
+                  child: Image(
+                      image: AssetImage(AppImages.logoWordmark), height: 34),
                 ),
                 const SizedBox(height: 14),
                 const _FadeInUp(
                   delay: Duration(milliseconds: 1200),
                   child: AppText(
                     'O teu diário de aprendizagem',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary),
                   ),
                 ),
                 const Spacer(flex: 4),
@@ -130,7 +137,8 @@ class _PulsingRing extends StatelessWidget {
       animation: animation,
       builder: (context, child) {
         final progress = (animation.value + delay) % 1;
-        final opacity = progress < 0.25 ? progress * 4 : 1 - (progress - 0.25) / 0.75;
+        final opacity =
+            progress < 0.25 ? progress * 4 : 1 - (progress - 0.25) / 0.75;
         return Opacity(
           opacity: opacity.clamp(0.0, 1.0) * 0.5,
           child: Transform.scale(scale: 0.6 + progress * 0.5, child: child),
@@ -170,8 +178,12 @@ class _AnimatedLogo extends StatelessWidget {
           color: const Color(0x1FFFFFFF),
           border: Border.all(color: const Color(0x59FFFFFF)),
           boxShadow: const [
-            BoxShadow(color: Color(0x80000000), blurRadius: 60, offset: Offset(0, 24)),
-            BoxShadow(color: Color(0x593A93FF), blurRadius: 46, spreadRadius: 6),
+            BoxShadow(
+                color: Color(0x80000000),
+                blurRadius: 60,
+                offset: Offset(0, 24)),
+            BoxShadow(
+                color: Color(0x593A93FF), blurRadius: 46, spreadRadius: 6),
           ],
         ),
         alignment: Alignment.center,
@@ -199,7 +211,8 @@ class _FadeInUp extends StatelessWidget {
       curve: Interval(start, 1, curve: Curves.easeOut),
       builder: (context, value, child) => Opacity(
         opacity: value,
-        child: Transform.translate(offset: Offset(0, 16 * (1 - value)), child: child),
+        child: Transform.translate(
+            offset: Offset(0, 16 * (1 - value)), child: child),
       ),
       child: child,
     );

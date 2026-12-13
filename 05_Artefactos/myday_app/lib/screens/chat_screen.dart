@@ -17,7 +17,8 @@ import '../widgets/round_icon_button.dart';
 
 /// Conversa privada com outro utilizador.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.contact, required this.messageController});
+  const ChatScreen(
+      {super.key, required this.contact, required this.messageController});
 
   final User contact;
   final MessageController messageController;
@@ -95,12 +96,14 @@ class _ChatScreenState extends State<ChatScreen> {
               child: ListenableBuilder(
                 listenable: widget.messageController,
                 builder: (context, _) {
-                  final messages = widget.messageController.messagesWith(contact);
+                  final messages =
+                      widget.messageController.messagesWith(contact);
                   if (messages.isEmpty) {
                     return Center(
                       child: AppText(
                         tr('Diz olá a {}!', [contact.firstName]),
-                        style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
+                        style: const TextStyle(
+                            fontSize: 15, color: AppColors.textMuted),
                       ),
                     );
                   }
@@ -113,8 +116,12 @@ class _ChatScreenState extends State<ChatScreen> {
                     itemCount: reversed.length,
                     itemBuilder: (context, index) {
                       final message = reversed[index];
-                      final older = index + 1 < reversed.length ? reversed[index + 1] : null;
-                      final startsNewDay = older == null || !DateFormatter.isSameDay(older.sentAt, message.sentAt);
+                      final older = index + 1 < reversed.length
+                          ? reversed[index + 1]
+                          : null;
+                      final startsNewDay = older == null ||
+                          !DateFormatter.isSameDay(
+                              older.sentAt, message.sentAt);
                       final isMine = message.senderId != contact.id;
 
                       return Column(
@@ -122,13 +129,16 @@ class _ChatScreenState extends State<ChatScreen> {
                           if (startsNewDay) DayDivider(date: message.sentAt),
                           GestureDetector(
                             // As minhas mensagens apagam-se com um toque longo.
-                            onLongPress: isMine ? () => _deleteMessage(message) : null,
+                            onLongPress:
+                                isMine ? () => _deleteMessage(message) : null,
                             child: MessageBubble(
                               text: message.text,
                               sentAt: message.sentAt,
                               isMine: isMine,
                               // Só a última mensagem enviada mostra se já foi lida.
-                              status: isMine && index == 0 ? (message.isRead ? 'Lida' : 'Enviada') : null,
+                              status: isMine && index == 0
+                                  ? (message.isRead ? 'Lida' : 'Enviada')
+                                  : null,
                             ),
                           ),
                         ],
@@ -174,9 +184,13 @@ class _ChatHeader extends StatelessWidget {
               children: [
                 AppText(
                   contact.name,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white),
                 ),
-                AppText(contact.course, style: Theme.of(context).textTheme.bodySmall),
+                AppText(contact.course,
+                    style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),

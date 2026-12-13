@@ -10,7 +10,8 @@ import 'person_avatar.dart';
 /// Partes do ecrã Comunidade: secções Seguem-te e Pessoas no MyDay e faixa do desafio.
 /// "Seguem-te": quem te segue e ainda não segues (mockup 09b).
 class FollowersSection extends StatelessWidget {
-  const FollowersSection({super.key, required this.people, required this.onFollow});
+  const FollowersSection(
+      {super.key, required this.people, required this.onFollow});
 
   final List<User> people;
   final ValueChanged<User> onFollow;
@@ -20,7 +21,9 @@ class FollowersSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppText('Seguem-te', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
+        AppText('Seguem-te',
+            style:
+                Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
         const SizedBox(height: 8),
         for (final person in people)
           Padding(
@@ -35,11 +38,15 @@ class FollowersSection extends StatelessWidget {
                     children: [
                       AppText(
                         person.name,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+                        style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white),
                       ),
                       const AppText(
                         'Segue-te · ainda não a segues',
-                        style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                        style:
+                            TextStyle(fontSize: 13, color: AppColors.textMuted),
                       ),
                     ],
                   ),
@@ -48,7 +55,10 @@ class FollowersSection extends StatelessWidget {
                   onPressed: () => onFollow(person),
                   child: const AppText(
                     'Seguir',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.link),
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.link),
                   ),
                 ),
               ],
@@ -62,7 +72,11 @@ class FollowersSection extends StatelessWidget {
 
 /// Uma pessoa com foto, nome, curso e instituição e o botão Seguir / A seguir.
 class PersonFollowTile extends StatelessWidget {
-  const PersonFollowTile({super.key, required this.person, required this.onTap, required this.onToggleFollow});
+  const PersonFollowTile(
+      {super.key,
+      required this.person,
+      required this.onTap,
+      required this.onToggleFollow});
 
   final User person;
   final VoidCallback onTap;
@@ -70,16 +84,20 @@ class PersonFollowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = person.followsMe && !person.iFollow ? '${person.course} · ${tr('Segue-te')}' : person.course;
+    final subtitle = person.followsMe && !person.iFollow
+        ? '${person.course} · ${tr('Segue-te')}'
+        : person.course;
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: PersonAvatar.user(person, radius: 22),
       title: AppText(
         person.name,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+        style: const TextStyle(
+            fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
       ),
-      subtitle: AppText(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+      subtitle: AppText(subtitle,
+          style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
       trailing: person.iFollow
           ? OutlinedButton(
               onPressed: onToggleFollow,
@@ -125,11 +143,17 @@ class PeopleToDiscoverSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: AppText('Pessoas no MyDay', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
+              child: AppText('Pessoas no MyDay',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontSize: 20)),
             ),
             TextButton(
               onPressed: onSeeAll,
-              child: const AppText('Ver todas', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+              child: const AppText('Ver todas',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700, color: AppColors.link)),
             ),
           ],
         ),
@@ -172,11 +196,16 @@ class ChallengeBanner extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(AppImages.classroom, fit: BoxFit.cover, errorBuilder: AppImages.fallback),
+            Image.asset(AppImages.classroom,
+                fit: BoxFit.cover, errorBuilder: AppImages.fallback),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xF50B0B0E), Color(0xBF0B0B0E), Color(0x260B0B0E)],
+                  colors: [
+                    Color(0xF50B0B0E),
+                    Color(0xBF0B0B0E),
+                    Color(0x260B0B0E)
+                  ],
                   stops: [0, 0.55, 1],
                 ),
               ),
@@ -190,14 +219,18 @@ class ChallengeBanner extends StatelessWidget {
                   children: [
                     Container(
                       width: 128,
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 3),
                       decoration: BoxDecoration(
                         color: AppColors.gold,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: AppText(
                         label,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF3D2800)),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -205,7 +238,11 @@ class ChallengeBanner extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: const TextStyle(
+                          fontSize: 18,
+                          height: 1.25,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white),
                     ),
                     const Spacer(),
                     SizedBox(
@@ -216,10 +253,13 @@ class ChallengeBanner extends StatelessWidget {
                           backgroundColor: Colors.white,
                           foregroundColor: const Color(0xFF0B1F44),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          textStyle: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w800),
                         ),
-                        child: AppText(isParticipating ? 'A participar' : 'Participar'),
+                        child: AppText(
+                            isParticipating ? 'A participar' : 'Participar'),
                       ),
                     ),
                   ],

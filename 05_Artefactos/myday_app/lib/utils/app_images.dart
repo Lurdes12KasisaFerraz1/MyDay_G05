@@ -11,15 +11,19 @@ class AppImages {
   /// fotografia guardada na API (/uploads/notas/...).
   static ImageProvider provider(String path) {
     if (path.startsWith('assets/')) return AssetImage(path);
-    return NetworkImage(path.startsWith('http') ? path : '${ApiConfig.baseUrl}$path');
+    return NetworkImage(
+        path.startsWith('http') ? path : '${ApiConfig.baseUrl}$path');
   }
 
   /// Mostrado quando uma imagem não carrega (em vez do X vermelho do Flutter).
   /// Usa-se como errorBuilder: Image.asset(..., errorBuilder: AppImages.fallback).
-  static Widget fallback(BuildContext context, Object error, StackTrace? stackTrace) {
+  static Widget fallback(
+      BuildContext context, Object error, StackTrace? stackTrace) {
     return const ColoredBox(
       color: AppColors.surface,
-      child: Center(child: Icon(Icons.image_outlined, color: AppColors.textSubtle, size: 32)),
+      child: Center(
+          child: Icon(Icons.image_outlined,
+              color: AppColors.textSubtle, size: 32)),
     );
   }
 

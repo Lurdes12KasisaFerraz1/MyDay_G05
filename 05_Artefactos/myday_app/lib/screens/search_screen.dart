@@ -51,7 +51,8 @@ class _SearchScreenState extends State<SearchScreen> {
   /// Abre o perfil da pessoa, onde se pode seguir e enviar mensagem.
   Future<void> _openPerson(User person) async {
     final id = person.id;
-    final hasAccount = await ensureAccount(context, widget.authController, 'ver o perfil de outras pessoas');
+    final hasAccount = await ensureAccount(
+        context, widget.authController, 'ver o perfil de outras pessoas');
     if (!hasAccount || !mounted || id == null) return;
     Navigator.pushNamed(context, AppRoutes.person, arguments: id);
   }
@@ -60,10 +61,17 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final hasQuery = _query.trim().isNotEmpty;
     final entries = hasQuery ? widget.diaryController.search(_query) : const [];
-    final projects = hasQuery ? widget.projectController.searchProjects(_query) : const [];
-    final groups = hasQuery ? widget.projectController.searchGroups(_query) : const [];
-    final people = hasQuery ? widget.messageController.searchContacts(_query) : const <User>[];
-    final hasResults = entries.isNotEmpty || projects.isNotEmpty || groups.isNotEmpty || people.isNotEmpty;
+    final projects =
+        hasQuery ? widget.projectController.searchProjects(_query) : const [];
+    final groups =
+        hasQuery ? widget.projectController.searchGroups(_query) : const [];
+    final people = hasQuery
+        ? widget.messageController.searchContacts(_query)
+        : const <User>[];
+    final hasResults = entries.isNotEmpty ||
+        projects.isNotEmpty ||
+        groups.isNotEmpty ||
+        people.isNotEmpty;
 
     return Scaffold(
       body: AppBackground(
@@ -102,47 +110,62 @@ class _SearchScreenState extends State<SearchScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
                     if (!hasQuery)
-                      const _SearchHint(text: 'Escreve para procurar. Por exemplo: derivadas, SQL ou Ana.')
+                      const _SearchHint(
+                          text:
+                              'Escreve para procurar. Por exemplo: derivadas, SQL ou Ana.')
                     else if (!hasResults)
-                      _SearchHint(text: tr('Nada encontrado para «{}».', [_query.trim()])),
+                      _SearchHint(
+                          text: tr(
+                              'Nada encontrado para «{}».', [_query.trim()])),
                     if (entries.isNotEmpty) ...[
-                      SectionHeader(title: 'Registos', counter: '${entries.length}'),
+                      SectionHeader(
+                          title: 'Registos', counter: '${entries.length}'),
                       const SizedBox(height: 10),
                       for (final entry in entries) ...[
                         EntryCard(
                           entry: entry,
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: entry),
+                          onTap: () => Navigator.pushNamed(
+                              context, AppRoutes.entryDetail,
+                              arguments: entry),
                         ),
                         const SizedBox(height: 10),
                       ],
                       const SizedBox(height: 10),
                     ],
                     if (projects.isNotEmpty) ...[
-                      SectionHeader(title: 'Projetos', counter: '${projects.length}'),
+                      SectionHeader(
+                          title: 'Projetos', counter: '${projects.length}'),
                       const SizedBox(height: 10),
                       for (final project in projects)
                         _ResultTile(
                           image: AppImages.provider(project.coverImage),
                           title: project.name,
-                          subtitle: '${project.subject.label} · ${project.visibility.label}',
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.projectDetail, arguments: project),
+                          subtitle:
+                              '${project.subject.label} · ${project.visibility.label}',
+                          onTap: () => Navigator.pushNamed(
+                              context, AppRoutes.projectDetail,
+                              arguments: project),
                         ),
                       const SizedBox(height: 10),
                     ],
                     if (groups.isNotEmpty) ...[
-                      SectionHeader(title: 'Grupos', counter: '${groups.length}'),
+                      SectionHeader(
+                          title: 'Grupos', counter: '${groups.length}'),
                       const SizedBox(height: 10),
                       for (final group in groups) ...[
                         StudyGroupCard(
                           group: group,
-                          onTap: () => Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group),
+                          onTap: () => Navigator.pushNamed(
+                              context, AppRoutes.groupDetail,
+                              arguments: group),
                         ),
                         const SizedBox(height: 10),
                       ],
                       const SizedBox(height: 10),
                     ],
                     if (people.isNotEmpty) ...[
-                      SectionHeader(title: 'Pessoas', counter: '${people.length}'),
+                      SectionHeader(
+                          title: 'Pessoas', counter: '${people.length}'),
                       const SizedBox(height: 10),
                       for (final user in people)
                         _ResultTile(
@@ -176,7 +199,8 @@ class _SearchHint extends StatelessWidget {
       child: AppText(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.textMuted),
+        style: const TextStyle(
+            fontSize: 15, height: 1.4, color: AppColors.textMuted),
       ),
     );
   }
@@ -213,15 +237,18 @@ class _ResultTile extends StatelessWidget {
         ),
         child: ListTile(
           onTap: onTap,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           leading: person != null
               ? PersonAvatar.user(person!, radius: 22)
               : CircleAvatar(radius: 22, backgroundImage: image),
           title: AppText(
             title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+            style: const TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
           ),
-          subtitle: AppText(subtitle, style: Theme.of(context).textTheme.bodySmall),
+          subtitle:
+              AppText(subtitle, style: Theme.of(context).textTheme.bodySmall),
           trailing: Icon(trailingIcon, color: AppColors.textSubtle),
         ),
       ),

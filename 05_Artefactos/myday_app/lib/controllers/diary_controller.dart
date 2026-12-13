@@ -36,10 +36,13 @@ class DiaryController extends ChangeNotifier {
   static const List<StreakReward> rewards = [
     StreakReward(days: 3, title: 'Arranque', description: '3 dias seguidos'),
     StreakReward(days: 7, title: 'Uma semana', description: '7 dias seguidos'),
-    StreakReward(days: 14, title: 'Duas semanas', description: '14 dias seguidos'),
-    StreakReward(days: 30, title: 'Mês de ouro', description: '30 dias seguidos'),
+    StreakReward(
+        days: 14, title: 'Duas semanas', description: '14 dias seguidos'),
+    StreakReward(
+        days: 30, title: 'Mês de ouro', description: '30 dias seguidos'),
     StreakReward(days: 60, title: 'Imparável', description: '60 dias seguidos'),
-    StreakReward(days: 100, title: 'Lenda do MyDay', description: '100 dias seguidos'),
+    StreakReward(
+        days: 100, title: 'Lenda do MyDay', description: '100 dias seguidos'),
   ];
 
   /// O diário mostra só os registos dos projetos do utilizador com sessão
@@ -47,16 +50,21 @@ class DiaryController extends ChangeNotifier {
   List<Entry> get entries {
     final userId = _projectController.currentUser?.id;
     if (userId == null) return List.unmodifiable(_entries);
-    final mine = {for (final project in _projectController.myProjects) project.id};
-    return List.unmodifiable(_entries.where((entry) => mine.contains(entry.projectId)));
+    final mine = {
+      for (final project in _projectController.myProjects) project.id
+    };
+    return List.unmodifiable(
+        _entries.where((entry) => mine.contains(entry.projectId)));
   }
 
   /// Registos agrupados por dia, do mais recente para o mais antigo (Diário).
   List<List<Entry>> get entriesByDay {
-    final sorted = [...entries]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sorted = [...entries]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final days = <List<Entry>>[];
     for (final entry in sorted) {
-      if (days.isNotEmpty && DateFormatter.isSameDay(days.last.first.createdAt, entry.createdAt)) {
+      if (days.isNotEmpty &&
+          DateFormatter.isSameDay(days.last.first.createdAt, entry.createdAt)) {
         days.last.add(entry);
       } else {
         days.add([entry]);
@@ -80,7 +88,10 @@ class DiaryController extends ChangeNotifier {
       // Mantém o que só existe na app (favorito, foto escolhida) nas notas que já estavam carregadas.
       _entries = [
         for (final entry in loaded)
-          if (entryById(entry.id) case final previous?) entry.withLocalDataFrom(previous) else entry,
+          if (entryById(entry.id) case final previous?)
+            entry.withLocalDataFrom(previous)
+          else
+            entry,
       ];
       _status = LoadStatus.success;
     } on AppException catch (error) {
@@ -97,9 +108,13 @@ class DiaryController extends ChangeNotifier {
     final coordinates = RegExp(r'^-?\d+\.\d+, -?\d+\.\d+$');
     for (final entry in _entries) {
       final location = entry.location;
-      if (location == null || !coordinates.hasMatch(location) || !entry.hasCoordinates || !canEdit(entry)) continue;
+      if (location == null ||
+          !coordinates.hasMatch(location) ||
+          !entry.hasCoordinates ||
+          !canEdit(entry)) continue;
 
-      final name = await _locationService.placeName(entry.latitude!, entry.longitude!);
+      final name =
+          await _locationService.placeName(entry.latitude!, entry.longitude!);
       if (name == null) continue;
       try {
         final updated = await _api.updateEntry(
@@ -114,7 +129,10 @@ class DiaryController extends ChangeNotifier {
           longitude: entry.longitude,
         );
         _entries = [
-          for (final current in _entries) current.id == entry.id ? updated.withLocalDataFrom(current) : current,
+          for (final current in _entries)
+            current.id == entry.id
+                ? updated.withLocalDataFrom(current)
+                : current,
         ];
         notifyListeners();
       } on AppException {
@@ -130,24 +148,32 @@ class DiaryController extends ChangeNotifier {
     return null;
   }
 
-  List<Entry> get entriesWithLocation => entries.where((entry) => entry.hasCoordinates).toList();
+  List<Entry> get entriesWithLocation =>
+      entries.where((entry) => entry.hasCoordinates).toList();
 
   List<Entry> get todayEntries => _entriesOn(DateTime.now());
 
-
   List<String> get projectNames {
-    return _projectController.myProjects.map((project) => project.name).toList();
+    return _projectController.myProjects
+        .map((project) => project.name)
+        .toList();
   }
 
   /// Registos do mês atual ("3 registos em novembro", no cartão do Diário).
   int get entriesThisMonth {
     final now = DateTime.now();
-    return entries.where((entry) => entry.createdAt.year == now.year && entry.createdAt.month == now.month).length;
+    return entries
+        .where((entry) =>
+            entry.createdAt.year == now.year &&
+            entry.createdAt.month == now.month)
+        .length;
   }
 
   int get entriesThisWeek {
     final weekStart = _startOfWeek(DateTime.now());
-    return entries.where((entry) => !entry.createdAt.isBefore(weekStart)).length;
+    return entries
+        .where((entry) => !entry.createdAt.isBefore(weekStart))
+        .length;
   }
 
   /// Sete valores (segunda a domingo) que indicam os dias com registos.
@@ -155,7 +181,8 @@ class DiaryController extends ChangeNotifier {
     final weekStart = _startOfWeek(DateTime.now());
     return List.generate(7, (index) {
       final day = weekStart.add(Duration(days: index));
-      return entries.any((entry) => DateFormatter.isSameDay(entry.createdAt, day));
+      return entries
+          .any((entry) => DateFormatter.isSameDay(entry.createdAt, day));
     });
   }
 
@@ -176,7 +203,8 @@ class DiaryController extends ChangeNotifier {
   }) async {
     final projectId = projectNamed(project)?.id;
     if (projectId == null) {
-      throw const AppException('Escolhe um dos teus projetos.', title: 'Projeto inválido');
+      throw const AppException('Escolhe um dos teus projetos.',
+          title: 'Projeto inválido');
     }
 
     var created = await _api.createEntry(
@@ -319,9 +347,12 @@ class DiaryController extends ChangeNotifier {
     final projectEntries = entriesForProject(projectName);
     if (projectEntries.isEmpty) return 'sem registos';
 
-    final latest = projectEntries.map((entry) => _dateOnly(entry.createdAt)).reduce((a, b) => a.isAfter(b) ? a : b);
+    final latest = projectEntries
+        .map((entry) => _dateOnly(entry.createdAt))
+        .reduce((a, b) => a.isAfter(b) ? a : b);
     // Arredonda as horas para não falhar nos dias de mudança de hora (23 ou 25 horas).
-    final days = (_dateOnly(DateTime.now()).difference(latest).inHours + 12) ~/ 24;
+    final days =
+        (_dateOnly(DateTime.now()).difference(latest).inHours + 12) ~/ 24;
     return switch (days) {
       <= 0 => 'hoje',
       1 => 'ontem',
@@ -360,11 +391,12 @@ class DiaryController extends ChangeNotifier {
   bool canEditProject(Project project) => _projectController.canEdit(project);
 
   /// Conquista "1.º projeto público".
-  bool get hasPublicProject =>
-      _projectController.myProjects.any((project) => project.visibility == EntryVisibility.public);
+  bool get hasPublicProject => _projectController.myProjects
+      .any((project) => project.visibility == EntryVisibility.public);
 
   /// Dias (sem horas) em que existe pelo menos um registo.
-  Set<DateTime> get activeDays => {for (final entry in entries) _dateOnly(entry.createdAt)};
+  Set<DateTime> get activeDays =>
+      {for (final entry in entries) _dateOnly(entry.createdAt)};
 
   /// Dias seguidos com registos até hoje. Se hoje ainda não há registo, a
   /// sequência conta até ontem, para não se perder a meio do dia.
@@ -416,7 +448,8 @@ class DiaryController extends ChangeNotifier {
     final content = text.trim();
     if (content.isEmpty) return;
     if (content.length > 1000) {
-      throw const AppException('O comentário tem no máximo 1000 caracteres.', title: 'Comentário demasiado longo');
+      throw const AppException('O comentário tem no máximo 1000 caracteres.',
+          title: 'Comentário demasiado longo');
     }
     final comments = await _api.addComment(entry.id, content);
     entry.comments
@@ -452,14 +485,18 @@ class DiaryController extends ChangeNotifier {
   }
 
   List<Entry> _entriesOn(DateTime day) {
-    return entries.where((entry) => DateFormatter.isSameDay(entry.createdAt, day)).toList();
+    return entries
+        .where((entry) => DateFormatter.isSameDay(entry.createdAt, day))
+        .toList();
   }
 
-  DateTime _dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
+  DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
 
   // Construído a partir do dia e não com Duration, para não falhar nas
   // mudanças de hora (dias com 23 ou 25 horas).
-  DateTime _previousDay(DateTime day) => DateTime(day.year, day.month, day.day - 1);
+  DateTime _previousDay(DateTime day) =>
+      DateTime(day.year, day.month, day.day - 1);
 
   DateTime _startOfWeek(DateTime date) {
     final day = _dateOnly(date);

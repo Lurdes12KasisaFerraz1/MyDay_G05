@@ -56,9 +56,13 @@ class _Thumbnail extends StatelessWidget {
         child: imagePath == null
             ? const ColoredBox(
                 color: AppColors.glass,
-                child: Icon(Icons.edit_note_rounded, color: AppColors.textSubtle, size: 32),
+                child: Icon(Icons.edit_note_rounded,
+                    color: AppColors.textSubtle, size: 32),
               )
-            : Image(image: AppImages.provider(imagePath!), fit: BoxFit.cover, errorBuilder: AppImages.fallback),
+            : Image(
+                image: AppImages.provider(imagePath!),
+                fit: BoxFit.cover,
+                errorBuilder: AppImages.fallback),
       ),
     );
   }
@@ -80,14 +84,18 @@ class _EntrySummary extends StatelessWidget {
           children: [
             SubjectChip(subject: entry.subject),
             const SizedBox(width: 8),
-            AppText(DateFormatter.time(entry.createdAt), style: textTheme.bodySmall),
+            AppText(DateFormatter.time(entry.createdAt),
+                style: textTheme.bodySmall),
           ],
         ),
         const SizedBox(height: 6),
         AppText(entry.title, style: textTheme.titleMedium),
         if (entry.text.isNotEmpty) ...[
           const SizedBox(height: 4),
-          AppText(entry.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: textTheme.bodyMedium),
+          AppText(entry.text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodyMedium),
         ],
         const SizedBox(height: 8),
         Row(
@@ -125,7 +133,10 @@ class _EntryDetail extends StatelessWidget {
           child: AppText(
             label,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted),
+            style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textMuted),
           ),
         ),
       ],

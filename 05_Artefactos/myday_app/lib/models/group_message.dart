@@ -2,7 +2,11 @@ import 'user.dart';
 
 /// Mensagem da conversa de um grupo (tabela mensagem, com msg_gru_id).
 class GroupMessage {
-  GroupMessage({required this.id, required this.author, required this.text, required this.sentAt});
+  GroupMessage(
+      {required this.id,
+      required this.author,
+      required this.text,
+      required this.sentAt});
 
   factory GroupMessage.fromJson(Map<String, dynamic> json) {
     return GroupMessage(

@@ -20,7 +20,8 @@ Future<({String name, String description})?> showNewGroupSheet(
     context: context,
     backgroundColor: AppColors.surface,
     isScrollControlled: true,
-    builder: (_) => _NewGroupSheet(initialName: name, initialDescription: description),
+    builder: (_) =>
+        _NewGroupSheet(initialName: name, initialDescription: description),
   );
 }
 
@@ -37,7 +38,8 @@ class _NewGroupSheet extends StatefulWidget {
 class _NewGroupSheetState extends State<_NewGroupSheet> {
   final _formKey = GlobalKey<FormState>();
   late final _nameController = TextEditingController(text: widget.initialName);
-  late final _descriptionController = TextEditingController(text: widget.initialDescription);
+  late final _descriptionController =
+      TextEditingController(text: widget.initialDescription);
 
   bool get _isEditing => widget.initialName != null;
 
@@ -50,7 +52,10 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
 
   void _create() {
     if (!_formKey.currentState!.validate()) return;
-    Navigator.pop(context, (name: _nameController.text.trim(), description: _descriptionController.text.trim()));
+    Navigator.pop(context, (
+      name: _nameController.text.trim(),
+      description: _descriptionController.text.trim()
+    ));
   }
 
   @override
@@ -67,7 +72,8 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppText(_isEditing ? 'Editar grupo' : 'Novo grupo', style: Theme.of(context).textTheme.titleLarge),
+                AppText(_isEditing ? 'Editar grupo' : 'Novo grupo',
+                    style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 16),
                 AppTextField(
                   label: 'Nome',
@@ -76,7 +82,9 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
                   controller: _nameController,
                   isRequired: true,
                   maxLength: 100,
-                  validator: (value) => (value ?? '').trim().isEmpty ? 'Escreve o nome do grupo' : null,
+                  validator: (value) => (value ?? '').trim().isEmpty
+                      ? 'Escreve o nome do grupo'
+                      : null,
                 ),
                 const SizedBox(height: 14),
                 AppTextField(
@@ -87,7 +95,9 @@ class _NewGroupSheetState extends State<_NewGroupSheet> {
                   maxLength: 500,
                 ),
                 const SizedBox(height: 20),
-                GradientButton(label: _isEditing ? 'Guardar alterações' : 'Criar grupo', onPressed: _create),
+                GradientButton(
+                    label: _isEditing ? 'Guardar alterações' : 'Criar grupo',
+                    onPressed: _create),
               ],
             ),
           ),
@@ -105,18 +115,21 @@ Future<User?> showAddMemberSheet(BuildContext context, List<User> people) {
     isScrollControlled: true,
     builder: (sheetContext) => SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.7),
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.7),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: AppText('Adicionar membro', style: Theme.of(sheetContext).textTheme.titleLarge),
+              child: AppText('Adicionar membro',
+                  style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
             if (people.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(24),
-                child: AppText('Já estão todas as pessoas no grupo.', style: TextStyle(color: AppColors.textMuted)),
+                child: AppText('Já estão todas as pessoas no grupo.',
+                    style: TextStyle(color: AppColors.textMuted)),
               )
             else
               Flexible(
@@ -128,10 +141,13 @@ Future<User?> showAddMemberSheet(BuildContext context, List<User> people) {
                         leading: PersonAvatar.user(person),
                         title: AppText(
                           person.name,
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, color: Colors.white),
                         ),
-                        subtitle: AppText(person.course, style: const TextStyle(color: AppColors.textMuted)),
-                        trailing: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.link),
+                        subtitle: AppText(person.course,
+                            style: const TextStyle(color: AppColors.textMuted)),
+                        trailing: const Icon(Icons.person_add_alt_1_rounded,
+                            color: AppColors.link),
                         onTap: () => Navigator.pop(sheetContext, person),
                       ),
                   ],

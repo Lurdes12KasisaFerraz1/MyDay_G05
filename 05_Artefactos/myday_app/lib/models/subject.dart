@@ -24,10 +24,14 @@ enum Subject {
     final value = (name ?? '').trim().toLowerCase();
     if (value.isEmpty) return Subject.none;
     if (value.contains('dados')) return Subject.databases;
-    if (value.contains('móve') || value.contains('program')) return Subject.mobile;
-    if (value.contains('biolog') || value.contains('bioq')) return Subject.biology;
+    if (value.contains('móve') || value.contains('program'))
+      return Subject.mobile;
+    if (value.contains('biolog') || value.contains('bioq'))
+      return Subject.biology;
     if (value.contains('quím')) return Subject.chemistry;
-    if (value.contains('desenho') || value.contains('design') || value.contains('ilustra')) return Subject.design;
+    if (value.contains('desenho') ||
+        value.contains('design') ||
+        value.contains('ilustra')) return Subject.design;
     return Subject.mathematics;
   }
 }

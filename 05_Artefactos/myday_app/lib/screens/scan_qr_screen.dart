@@ -37,7 +37,8 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
       final userId = ProfileLink.userIdFrom(barcode.rawValue);
       if (userId != null) {
         _found = true;
-        Navigator.pushReplacementNamed(context, AppRoutes.person, arguments: userId);
+        Navigator.pushReplacementNamed(context, AppRoutes.person,
+            arguments: userId);
         return;
       }
     }
@@ -50,7 +51,8 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          Positioned.fill(child: MobileScanner(controller: _scanner, onDetect: _onDetect)),
+          Positioned.fill(
+              child: MobileScanner(controller: _scanner, onDetect: _onDetect)),
           // Moldura no centro, para a pessoa saber onde pôr o código.
           Center(
             child: Container(
@@ -77,11 +79,14 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: const Color(0xCC0B0B0E), borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(
+                        color: const Color(0xCC0B0B0E),
+                        borderRadius: BorderRadius.circular(16)),
                     child: const AppText(
                       'Aponta a câmara para o código QR do perfil de um colega.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
+                      style: TextStyle(
+                          fontSize: 15, color: AppColors.textSecondary),
                     ),
                   ),
                 ],

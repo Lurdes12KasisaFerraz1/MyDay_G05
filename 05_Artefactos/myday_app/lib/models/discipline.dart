@@ -1,6 +1,10 @@
 /// Disciplina (tabela disciplina).
 class Discipline {
-  const Discipline({required this.id, required this.name, this.area, this.projectsCount = 0});
+  const Discipline(
+      {required this.id,
+      required this.name,
+      this.area,
+      this.projectsCount = 0});
 
   factory Discipline.fromJson(Map<String, dynamic> json) {
     return Discipline(

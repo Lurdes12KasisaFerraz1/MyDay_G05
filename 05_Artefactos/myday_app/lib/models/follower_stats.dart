@@ -65,17 +65,22 @@ class FollowerStats {
     return FollowerStats(
       total: json['total'] as int,
       rows: [
-        for (final row in json['tabela'] as List<dynamic>) FrequencyRow.fromJson(row as Map<String, dynamic>),
+        for (final row in json['tabela'] as List<dynamic>)
+          FrequencyRow.fromJson(row as Map<String, dynamic>),
       ],
       mean: (json['media'] as num).toDouble(),
       median: (json['mediana'] as num).toDouble(),
       mode: json['moda'] as int,
       variance: (json['variancia'] as num).toDouble(),
       standardDeviation: (json['desvioPadrao'] as num).toDouble(),
-      quartiles: [for (final value in json['quartis'] as List<dynamic>) (value as num).toDouble()],
+      quartiles: [
+        for (final value in json['quartis'] as List<dynamic>)
+          (value as num).toDouble()
+      ],
       outlierLimit: (json['limiteAtipicos'] as num).toDouble(),
       outliers: [
-        for (final outlier in json['atipicos'] as List<dynamic>) Outlier.fromJson(outlier as Map<String, dynamic>),
+        for (final outlier in json['atipicos'] as List<dynamic>)
+          Outlier.fromJson(outlier as Map<String, dynamic>),
       ],
     );
   }

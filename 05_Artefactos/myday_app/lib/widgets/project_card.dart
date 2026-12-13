@@ -50,7 +50,10 @@ class ProjectCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image(image: AppImages.provider(project.coverImage), fit: BoxFit.cover, errorBuilder: AppImages.fallback),
+                  Image(
+                      image: AppImages.provider(project.coverImage),
+                      fit: BoxFit.cover,
+                      errorBuilder: AppImages.fallback),
                   Positioned(
                     left: 10,
                     top: 10,
@@ -74,7 +77,8 @@ class ProjectCard extends StatelessWidget {
                     project.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.2),
+                    style: textTheme.titleMedium
+                        ?.copyWith(fontSize: 17, height: 1.2),
                   ),
                   const SizedBox(height: 3),
                   AppText(
@@ -92,7 +96,8 @@ class ProjectCard extends StatelessWidget {
 }
 
 class StudyGroupCard extends StatelessWidget {
-  const StudyGroupCard({super.key, required this.group, required this.onTap, this.currentUser});
+  const StudyGroupCard(
+      {super.key, required this.group, required this.onTap, this.currentUser});
 
   final StudyGroup group;
   final VoidCallback onTap;
@@ -104,8 +109,11 @@ class StudyGroupCard extends StatelessWidget {
   String get _subtitle {
     final me = currentUser;
     if (me != null && group.owner.isSamePerson(me)) return 'Criado por ti';
-    final members = group.membersCount == 1 ? '1 membro' : '${group.membersCount} membros';
-    final shared = group.sharedProjects == 1 ? '1 projeto partilhado' : '${group.sharedProjects} projetos partilhados';
+    final members =
+        group.membersCount == 1 ? '1 membro' : '${group.membersCount} membros';
+    final shared = group.sharedProjects == 1
+        ? '1 projeto partilhado'
+        : '${group.sharedProjects} projetos partilhados';
     return '${tr(members)} · ${tr(shared)}';
   }
 
@@ -134,7 +142,9 @@ class StudyGroupCard extends StatelessWidget {
                 child: Stack(
                   children: [
                     for (var i = 0; i < preview.length; i++)
-                      Positioned(left: 27.0 * i, child: _MemberAvatar(user: preview[i])),
+                      Positioned(
+                          left: 27.0 * i,
+                          child: _MemberAvatar(user: preview[i])),
                     if (extraMembers > 0)
                       Positioned(
                         left: 27.0 * preview.length,
@@ -148,13 +158,18 @@ class StudyGroupCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppText(group.name, style: textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.2)),
+                    AppText(group.name,
+                        style: textTheme.titleMedium
+                            ?.copyWith(fontSize: 17, height: 1.2)),
                     const SizedBox(height: 4),
-                    AppText(_subtitle, style: textTheme.bodyMedium?.copyWith(color: AppColors.textMuted)),
+                    AppText(_subtitle,
+                        style: textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.textMuted)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+              const Icon(Icons.chevron_right_rounded,
+                  color: AppColors.textSubtle),
             ],
           ),
         ),
@@ -185,7 +200,10 @@ class _MemberAvatar extends StatelessWidget {
           ? PersonAvatar.user(person, radius: 18.5)
           : AppText(
               label ?? '',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textSecondary),
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textSecondary),
             ),
     );
   }

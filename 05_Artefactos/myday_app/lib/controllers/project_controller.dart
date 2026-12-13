@@ -58,6 +58,7 @@ class ProjectController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   EntryVisibility? get filter => _filter;
   List<Discipline> get disciplines => List.unmodifiable(_disciplines);
+
   /// Todos os grupos de estudo (para pesquisar e entrar).
   List<StudyGroup> get groups => List.unmodifiable(_groups);
 
@@ -72,14 +73,16 @@ class ProjectController extends ChangeNotifier {
   List<Project> get allProjects => List.unmodifiable(_projects);
 
   /// Capas usadas pelos meus projetos (para sugerir uma diferente num projeto novo).
-  List<String> get usedCovers => [for (final project in myProjects) project.coverImage];
+  List<String> get usedCovers =>
+      [for (final project in myProjects) project.coverImage];
 
   /// Quando dois projetos têm a mesma capa, um deles passa a mostrar outra
   /// imagem que ainda não esteja a ser usada. O projeto mais recente fica
   /// sempre com a capa que o utilizador escolheu; o mais antigo é que muda.
   List<Project> _withDifferentCovers(List<Project> projects) {
     final newestFirst = [...projects];
-    newestFirst.sort((first, second) => (second.id ?? 0).compareTo(first.id ?? 0));
+    newestFirst
+        .sort((first, second) => (second.id ?? 0).compareTo(first.id ?? 0));
 
     final used = <String>[];
     final coverOfProject = <Project, String>{};
@@ -96,7 +99,8 @@ class ProjectController extends ChangeNotifier {
     final result = <Project>[];
     for (final project in projects) {
       final cover = coverOfProject[project] ?? project.coverImage;
-      result.add(cover == project.coverImage ? project : project.withCover(cover));
+      result.add(
+          cover == project.coverImage ? project : project.withCover(cover));
     }
     return result;
   }
@@ -148,7 +152,9 @@ class ProjectController extends ChangeNotifier {
   }
 
   void _replaceGroup(StudyGroup updated) {
-    _groups = [for (final group in _groups) group.id == updated.id ? updated : group];
+    _groups = [
+      for (final group in _groups) group.id == updated.id ? updated : group
+    ];
     notifyListeners();
   }
 
@@ -173,13 +179,16 @@ class ProjectController extends ChangeNotifier {
       throw const AppException('Dá um nome ao projeto.', title: 'Falta o nome');
     }
     if (_user?.isGuest ?? false) {
-      throw const AppException('Precisas de uma conta para criar projetos.', title: 'Sem conta');
+      throw const AppException('Precisas de uma conta para criar projetos.',
+          title: 'Sem conta');
     }
     final exists = _projects.any(
-      (project) => TextSearch.normalize(project.name) == TextSearch.normalize(cleanName),
+      (project) =>
+          TextSearch.normalize(project.name) == TextSearch.normalize(cleanName),
     );
     if (exists) {
-      throw const AppException('Já tens um projeto com este nome.', title: 'Projeto repetido');
+      throw const AppException('Já tens um projeto com este nome.',
+          title: 'Projeto repetido');
     }
 
     final project = await _api.createProject(
@@ -205,17 +214,21 @@ class ProjectController extends ChangeNotifier {
   }) async {
     final id = project.id;
     if (id == null || !canEdit(project)) {
-      throw const AppException('Só podes editar os teus projetos.', title: 'Projeto de outra pessoa');
+      throw const AppException('Só podes editar os teus projetos.',
+          title: 'Projeto de outra pessoa');
     }
     final cleanName = name.trim();
     if (cleanName.isEmpty) {
       throw const AppException('Dá um nome ao projeto.', title: 'Falta o nome');
     }
     final exists = _projects.any(
-      (other) => other.id != id && TextSearch.normalize(other.name) == TextSearch.normalize(cleanName),
+      (other) =>
+          other.id != id &&
+          TextSearch.normalize(other.name) == TextSearch.normalize(cleanName),
     );
     if (exists) {
-      throw const AppException('Já tens um projeto com este nome.', title: 'Projeto repetido');
+      throw const AppException('Já tens um projeto com este nome.',
+          title: 'Projeto repetido');
     }
 
     final updated = await _api.updateProject(
@@ -225,7 +238,9 @@ class ProjectController extends ChangeNotifier {
       visibility: visibility,
       disciplineId: discipline?.id,
     );
-    _projects = [for (final current in _projects) current.id == id ? updated : current];
+    _projects = [
+      for (final current in _projects) current.id == id ? updated : current
+    ];
     notifyListeners();
     return updated;
   }
@@ -234,10 +249,14 @@ class ProjectController extends ChangeNotifier {
   Future<void> deleteProject(Project project) async {
     final id = project.id;
     if (id == null || !canEdit(project)) {
-      throw const AppException('Só podes apagar os teus projetos.', title: 'Projeto de outra pessoa');
+      throw const AppException('Só podes apagar os teus projetos.',
+          title: 'Projeto de outra pessoa');
     }
     await _api.deleteProject(id);
-    _projects = [for (final current in _projects) if (current.id != id) current];
+    _projects = [
+      for (final current in _projects)
+        if (current.id != id) current
+    ];
     notifyListeners();
   }
 
@@ -245,7 +264,8 @@ class ProjectController extends ChangeNotifier {
   Future<Project> changeCover(Project project, PhotoChoice cover) async {
     final id = project.id;
     if (id == null || !canEdit(project)) {
-      throw const AppException('Só podes mudar a capa dos teus projetos.', title: 'Projeto de outra pessoa');
+      throw const AppException('Só podes mudar a capa dos teus projetos.',
+          title: 'Projeto de outra pessoa');
     }
     final updated = await _api.changeProjectCover(id, cover);
     _projects = [
@@ -267,19 +287,25 @@ class ProjectController extends ChangeNotifier {
   }
 
   List<StudyGroup> searchGroups(String query) {
-    return groups.where((group) => TextSearch.matches(query, [group.name, group.description])).toList();
+    return groups
+        .where((group) =>
+            TextSearch.matches(query, [group.name, group.description]))
+        .toList();
   }
 
   /// Cria um grupo; quem o cria fica como dono e pode juntar outras pessoas.
-  Future<StudyGroup> createGroup({required String name, required String description}) async {
+  Future<StudyGroup> createGroup(
+      {required String name, required String description}) async {
     final cleanName = name.trim();
     if (cleanName.isEmpty) {
       throw const AppException('Dá um nome ao grupo.', title: 'Falta o nome');
     }
     if (_user?.isGuest ?? false) {
-      throw const AppException('Precisas de uma conta para criar grupos.', title: 'Sem conta');
+      throw const AppException('Precisas de uma conta para criar grupos.',
+          title: 'Sem conta');
     }
-    final group = await _api.createGroup(name: cleanName, description: description.trim());
+    final group = await _api.createGroup(
+        name: cleanName, description: description.trim());
     _groups = [group, ..._groups];
     notifyListeners();
     return group;
@@ -292,15 +318,18 @@ class ProjectController extends ChangeNotifier {
   }
 
   /// O dono muda o nome e a descrição do grupo.
-  Future<StudyGroup> updateGroup(StudyGroup group, {required String name, required String description}) async {
+  Future<StudyGroup> updateGroup(StudyGroup group,
+      {required String name, required String description}) async {
     final cleanName = name.trim();
     if (cleanName.isEmpty) {
       throw const AppException('Dá um nome ao grupo.', title: 'Falta o nome');
     }
     if (!isGroupOwner(group)) {
-      throw const AppException('Só o dono pode editar o grupo.', title: 'Sem permissão');
+      throw const AppException('Só o dono pode editar o grupo.',
+          title: 'Sem permissão');
     }
-    final updated = await _api.updateGroup(group.id, name: cleanName, description: description.trim());
+    final updated = await _api.updateGroup(group.id,
+        name: cleanName, description: description.trim());
     _replaceGroup(updated);
     return updated;
   }
@@ -308,17 +337,24 @@ class ProjectController extends ChangeNotifier {
   /// O dono apaga o grupo, com a conversa, o lembrete e os membros.
   Future<void> deleteGroup(StudyGroup group) async {
     if (!isGroupOwner(group)) {
-      throw const AppException('Só o dono pode apagar o grupo.', title: 'Sem permissão');
+      throw const AppException('Só o dono pode apagar o grupo.',
+          title: 'Sem permissão');
     }
     await _api.deleteGroup(group.id);
-    _groups = [for (final current in _groups) if (current.id != group.id) current];
+    _groups = [
+      for (final current in _groups)
+        if (current.id != group.id) current
+    ];
     notifyListeners();
   }
 
   /// Pessoas que ainda não estão no grupo, para o dono escolher quem juntar.
   Future<List<User>> peopleOutside(StudyGroup group) async {
     final people = await _api.fetchPeople();
-    return [for (final person in people) if (!group.hasMember(person)) person];
+    return [
+      for (final person in people)
+        if (!group.hasMember(person)) person
+    ];
   }
 
   Future<StudyGroup> addMember(StudyGroup group, User person) async {
@@ -335,7 +371,8 @@ class ProjectController extends ChangeNotifier {
 
   Future<StudyGroup> joinGroup(StudyGroup group, User user) async {
     if (user.isGuest) {
-      throw const AppException('Precisas de uma conta para entrar num grupo.', title: 'Sem conta');
+      throw const AppException('Precisas de uma conta para entrar num grupo.',
+          title: 'Sem conta');
     }
     if (group.hasMember(user)) return group;
     final updated = await _api.joinGroup(group.id);
@@ -346,7 +383,9 @@ class ProjectController extends ChangeNotifier {
   /// O dono não pode sair: o grupo ficaria sem ninguém a geri-lo.
   Future<StudyGroup> leaveGroup(StudyGroup group, User user) async {
     if (group.owner.isSamePerson(user)) {
-      throw const AppException('És o dono deste grupo, por isso não podes sair.', title: 'Não é possível sair');
+      throw const AppException(
+          'És o dono deste grupo, por isso não podes sair.',
+          title: 'Não é possível sair');
     }
     final updated = await _api.leaveGroup(group.id);
     _replaceGroup(updated);
@@ -359,9 +398,11 @@ class ProjectController extends ChangeNotifier {
     final reminder = group.reminder;
     if (reminder == null) return group;
     if (!isGroupOwner(group)) {
-      throw const AppException('Só o dono liga e desliga o lembrete do grupo.', title: 'Sem permissão');
+      throw const AppException('Só o dono liga e desliga o lembrete do grupo.',
+          title: 'Sem permissão');
     }
-    final updated = await _api.setGroupReminder(group.id, active: !reminder.isActive);
+    final updated =
+        await _api.setGroupReminder(group.id, active: !reminder.isActive);
     _replaceGroup(updated);
     return updated;
   }

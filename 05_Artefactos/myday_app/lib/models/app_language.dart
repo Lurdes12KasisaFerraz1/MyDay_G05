@@ -5,7 +5,8 @@ enum AppLanguage {
   en('EN', 'English', 'Inglês'),
   fr('FR', 'Français', 'Francês', isTranslated: false);
 
-  const AppLanguage(this.code, this.nativeName, this.portugueseName, {this.isTranslated = true});
+  const AppLanguage(this.code, this.nativeName, this.portugueseName,
+      {this.isTranslated = true});
 
   final String code;
 

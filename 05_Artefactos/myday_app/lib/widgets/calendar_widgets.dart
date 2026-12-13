@@ -10,7 +10,11 @@ import 'app_text.dart';
 
 /// Partes do ecrã Calendário: sequência de dias, mês e recompensas.
 class StreakHero extends StatelessWidget {
-  const StreakHero({super.key, required this.currentStreak, required this.bestStreak, required this.nextReward});
+  const StreakHero(
+      {super.key,
+      required this.currentStreak,
+      required this.bestStreak,
+      required this.nextReward});
 
   final int currentStreak;
   final int bestStreak;
@@ -32,19 +36,26 @@ class StreakHero extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.local_fire_department_rounded, color: AppColors.gold, size: 40),
+              const Icon(Icons.local_fire_department_rounded,
+                  color: AppColors.gold, size: 40),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
-                      currentStreak == 1 ? '1 dia seguido' : '$currentStreak dias seguidos',
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
+                      currentStreak == 1
+                          ? '1 dia seguido'
+                          : '$currentStreak dias seguidos',
+                      style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white),
                     ),
                     AppText(
                       'Melhor sequência: $bestStreak dias',
-                      style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF)),
+                      style: const TextStyle(
+                          fontSize: 13, color: Color(0xE6FFFFFF)),
                     ),
                   ],
                 ),
@@ -55,12 +66,19 @@ class StreakHero extends StatelessWidget {
           if (reward == null)
             const AppText(
               'Desbloqueaste todas as recompensas. És uma lenda!',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             )
           else ...[
             AppText(
-              tr('Faltam {} dias para «{}»', [reward.days - currentStreak, tr(reward.title)]),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+              tr('Faltam {} dias para «{}»',
+                  [reward.days - currentStreak, tr(reward.title)]),
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             ),
             const SizedBox(height: 8),
             ClipRRect(
@@ -98,7 +116,15 @@ class MonthCalendar extends StatelessWidget {
   final ValueChanged<DateTime> onDaySelected;
 
   static const List<String> _weekdays = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
-  static const List<String> _englishWeekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  static const List<String> _englishWeekdays = [
+    'M',
+    'T',
+    'W',
+    'T',
+    'F',
+    'S',
+    'S'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +142,8 @@ class MonthCalendar extends StatelessWidget {
               IconButton(
                 tooltip: tr('Mês anterior'),
                 onPressed: onPrevious,
-                icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                icon:
+                    const Icon(Icons.chevron_left_rounded, color: Colors.white),
               ),
               Expanded(
                 child: AppText(
@@ -128,19 +155,24 @@ class MonthCalendar extends StatelessWidget {
               IconButton(
                 tooltip: tr('Mês seguinte'),
                 onPressed: onNext,
-                icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                icon: const Icon(Icons.chevron_right_rounded,
+                    color: Colors.white),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              for (final weekday in AppStrings.isEnglish ? _englishWeekdays : _weekdays)
+              for (final weekday
+                  in AppStrings.isEnglish ? _englishWeekdays : _weekdays)
                 Expanded(
                   child: AppText(
                     weekday,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSubtle),
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSubtle),
                   ),
                 ),
             ],
@@ -155,8 +187,10 @@ class MonthCalendar extends StatelessWidget {
               for (var day = 1; day <= daysInMonth; day++)
                 DayCell(
                   day: DateTime(month.year, month.month, day),
-                  isActive: activeDays.contains(DateTime(month.year, month.month, day)),
-                  isSelected: DateFormatter.isSameDay(selectedDay, DateTime(month.year, month.month, day)),
+                  isActive: activeDays
+                      .contains(DateTime(month.year, month.month, day)),
+                  isSelected: DateFormatter.isSameDay(
+                      selectedDay, DateTime(month.year, month.month, day)),
                   onTap: onDaySelected,
                 ),
             ],
@@ -165,9 +199,11 @@ class MonthCalendar extends StatelessWidget {
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.local_fire_department_rounded, size: 14, color: AppColors.gold),
+              Icon(Icons.local_fire_department_rounded,
+                  size: 14, color: AppColors.gold),
               SizedBox(width: 4),
-              AppText('Dia com registo', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              AppText('Dia com registo',
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ],
           ),
         ],
@@ -177,7 +213,12 @@ class MonthCalendar extends StatelessWidget {
 }
 
 class DayCell extends StatelessWidget {
-  const DayCell({super.key, required this.day, required this.isActive, required this.isSelected, required this.onTap});
+  const DayCell(
+      {super.key,
+      required this.day,
+      required this.isActive,
+      required this.isSelected,
+      required this.onTap});
 
   final DateTime day;
   final bool isActive;
@@ -197,7 +238,9 @@ class DayCell extends StatelessWidget {
                 ? const Color(0x33F2B33D)
                 : Colors.transparent,
         shape: CircleBorder(
-          side: isToday && !isSelected ? const BorderSide(color: AppColors.primaryLight, width: 1.5) : BorderSide.none,
+          side: isToday && !isSelected
+              ? const BorderSide(color: AppColors.primaryLight, width: 1.5)
+              : BorderSide.none,
         ),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -209,14 +252,18 @@ class DayCell extends StatelessWidget {
                 '${day.day}',
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: isActive || isToday ? FontWeight.w800 : FontWeight.w500,
-                  color: isSelected ? AppColors.background : (isActive ? Colors.white : AppColors.textSecondary),
+                  fontWeight:
+                      isActive || isToday ? FontWeight.w800 : FontWeight.w500,
+                  color: isSelected
+                      ? AppColors.background
+                      : (isActive ? Colors.white : AppColors.textSecondary),
                 ),
               ),
               if (isActive)
                 const Positioned(
                   bottom: 2,
-                  child: Icon(Icons.local_fire_department_rounded, size: 10, color: AppColors.gold),
+                  child: Icon(Icons.local_fire_department_rounded,
+                      size: 10, color: AppColors.gold),
                 ),
             ],
           ),
@@ -264,7 +311,11 @@ class RewardsGrid extends StatelessWidget {
 }
 
 class RewardBadge extends StatelessWidget {
-  const RewardBadge({super.key, required this.reward, required this.icon, required this.unlocked});
+  const RewardBadge(
+      {super.key,
+      required this.reward,
+      required this.icon,
+      required this.unlocked});
 
   final StreakReward reward;
   final IconData icon;
@@ -277,14 +328,17 @@ class RewardBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: unlocked ? const Color(0x80F2B33D) : AppColors.surfaceBorder),
+        border: Border.all(
+            color:
+                unlocked ? const Color(0x80F2B33D) : AppColors.surfaceBorder),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: unlocked ? const Color(0x33F2B33D) : AppColors.glass,
+            backgroundColor:
+                unlocked ? const Color(0x33F2B33D) : AppColors.glass,
             child: Icon(
               unlocked ? icon : Icons.lock_outline_rounded,
               color: unlocked ? AppColors.gold : AppColors.textSubtle,
@@ -302,7 +356,9 @@ class RewardBadge extends StatelessWidget {
               color: unlocked ? Colors.white : AppColors.textMuted,
             ),
           ),
-          AppText(reward.description, style: const TextStyle(fontSize: 11, color: AppColors.textSubtle)),
+          AppText(reward.description,
+              style:
+                  const TextStyle(fontSize: 11, color: AppColors.textSubtle)),
         ],
       ),
     );

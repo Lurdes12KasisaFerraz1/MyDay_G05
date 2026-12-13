@@ -36,7 +36,8 @@ class MessageController extends ChangeNotifier {
       return;
     }
     try {
-      final results = await Future.wait([_api.fetchMessages(), _api.fetchPeople()]);
+      final results =
+          await Future.wait([_api.fetchMessages(), _api.fetchPeople()]);
       _messages = results[0] as List<Message>;
       _people = results[1] as List<User>;
     } on AppException {
@@ -53,7 +54,8 @@ class MessageController extends ChangeNotifier {
     try {
       final messages = await _api.fetchMessages();
       final changed = messages.length != _messages.length ||
-          messages.where((m) => !m.isRead).length != _messages.where((m) => !m.isRead).length;
+          messages.where((m) => !m.isRead).length !=
+              _messages.where((m) => !m.isRead).length;
       _messages = messages;
       if (changed) notifyListeners();
     } on AppException {
@@ -84,7 +86,8 @@ class MessageController extends ChangeNotifier {
       for (final messages in byContact.values)
         (
           contact: messages.last.contact,
-          lastMessage: messages.reduce((a, b) => a.sentAt.isAfter(b.sentAt) ? a : b),
+          lastMessage:
+              messages.reduce((a, b) => a.sentAt.isAfter(b.sentAt) ? a : b),
           unread: messages.where((m) => !m.isFrom(me) && !m.isRead).length,
         ),
     ];
@@ -94,20 +97,26 @@ class MessageController extends ChangeNotifier {
 
   /// Mensagens por ler: das conversas privadas e dos grupos (o ponto vermelho).
   int get unreadCount {
-    final private = conversations.fold(0, (total, conversation) => total + conversation.unread);
-    final groups = _groupMessages.keys.fold(0, (total, groupId) => total + groupUnread(groupId));
+    final private = conversations.fold(
+        0, (total, conversation) => total + conversation.unread);
+    final groups = _groupMessages.keys
+        .fold(0, (total, groupId) => total + groupUnread(groupId));
     return private + groups;
   }
 
   /// Pessoas a quem se pode escrever: todas as contas exceto a própria.
   List<User> get contacts {
     final me = _me;
-    return _people.where((user) => me == null || !user.isSamePerson(me)).toList();
+    return _people
+        .where((user) => me == null || !user.isSamePerson(me))
+        .toList();
   }
 
   /// Pessoas cujo nome, curso ou instituição contêm [query] (Pesquisa).
   List<User> searchContacts(String query) {
-    return contacts.where((user) => TextSearch.matches(query, [user.name, user.course])).toList();
+    return contacts
+        .where((user) => TextSearch.matches(query, [user.name, user.course]))
+        .toList();
   }
 
   List<Message> messagesWith(User contact) {
@@ -121,7 +130,10 @@ class MessageController extends ChangeNotifier {
     final contactId = contact.id;
     if (me == null || contactId == null) return;
 
-    final unread = _messages.where((m) => m.contact.isSamePerson(contact) && !m.isFrom(me) && !m.isRead).toList();
+    final unread = _messages
+        .where((m) =>
+            m.contact.isSamePerson(contact) && !m.isFrom(me) && !m.isRead)
+        .toList();
     if (unread.isEmpty) return;
     final now = DateTime.now();
     for (final message in unread) {
@@ -139,14 +151,18 @@ class MessageController extends ChangeNotifier {
     final me = _me;
     final content = text.trim();
     if (me == null || me.isGuest) {
-      throw const AppException('Precisas de uma conta para enviar mensagens.', title: 'Sem conta');
+      throw const AppException('Precisas de uma conta para enviar mensagens.',
+          title: 'Sem conta');
     }
     if (content.isEmpty) return;
     if (content.length > maxLength) {
-      throw const AppException('A mensagem pode ter no máximo $maxLength caracteres.', title: 'Mensagem demasiado longa');
+      throw const AppException(
+          'A mensagem pode ter no máximo $maxLength caracteres.',
+          title: 'Mensagem demasiado longa');
     }
     final contactId = contact.id;
-    if (contactId == null) throw const AppException('Esta pessoa não existe na base de dados.');
+    if (contactId == null)
+      throw const AppException('Esta pessoa não existe na base de dados.');
 
     _messages = await _api.sendMessage(contactId, content);
     notifyListeners();
@@ -161,7 +177,8 @@ class MessageController extends ChangeNotifier {
   /// Fica guardada no telemóvel, porque cada membro lê em alturas diferentes.
   final Map<int, int> _groupLastSeen = {};
 
-  List<GroupMessage> groupMessages(int groupId) => _groupMessages[groupId] ?? const [];
+  List<GroupMessage> groupMessages(int groupId) =>
+      _groupMessages[groupId] ?? const [];
 
   /// Última mensagem do grupo, para a lista das Mensagens (null se não houver).
   GroupMessage? lastGroupMessage(int groupId) {
@@ -177,7 +194,9 @@ class MessageController extends ChangeNotifier {
     final me = _me;
     final seen = _groupLastSeen[groupId] ?? 0;
     return groupMessages(groupId)
-        .where((message) => message.id > seen && (me == null || !message.author.isSamePerson(me)))
+        .where((message) =>
+            message.id > seen &&
+            (me == null || !message.author.isSamePerson(me)))
         .length;
   }
 
@@ -225,7 +244,8 @@ class MessageController extends ChangeNotifier {
   Future<void> deleteMessage(Message message) async {
     final me = _me;
     if (me == null || message.senderId != me.id) {
-      throw const AppException('Só podes apagar as mensagens que enviaste.', title: 'Sem permissão');
+      throw const AppException('Só podes apagar as mensagens que enviaste.',
+          title: 'Sem permissão');
     }
     _messages = await _api.deleteMessage(message.id);
     notifyListeners();
@@ -236,7 +256,8 @@ class MessageController extends ChangeNotifier {
   Future<void> deleteGroupMessage(int groupId, GroupMessage message) async {
     await _api.deleteGroupMessage(groupId, message.id);
     _groupMessages[groupId] = [
-      for (final current in groupMessages(groupId)) if (current.id != message.id) current,
+      for (final current in groupMessages(groupId))
+        if (current.id != message.id) current,
     ];
     notifyListeners();
   }
@@ -245,7 +266,9 @@ class MessageController extends ChangeNotifier {
     final content = text.trim();
     if (content.isEmpty) return;
     if (content.length > maxLength) {
-      throw const AppException('A mensagem pode ter no máximo $maxLength caracteres.', title: 'Mensagem demasiado longa');
+      throw const AppException(
+          'A mensagem pode ter no máximo $maxLength caracteres.',
+          title: 'Mensagem demasiado longa');
     }
     _groupMessages[groupId] = await _api.sendGroupMessage(groupId, content);
     notifyListeners();

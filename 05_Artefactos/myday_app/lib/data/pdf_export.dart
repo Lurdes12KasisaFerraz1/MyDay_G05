@@ -39,18 +39,22 @@ class PdfExport {
         build: (context) => [
           _header('Registo do diário'),
           for (final photo in photos) ...[
-            pw.Center(child: pw.Image(photo, height: 200, fit: pw.BoxFit.contain)),
+            pw.Center(
+                child: pw.Image(photo, height: 200, fit: pw.BoxFit.contain)),
             pw.SizedBox(height: 12),
           ],
           ..._entryBlock(entry),
           if (entry.comments.isNotEmpty) ...[
             pw.SizedBox(height: 18),
-            pw.Text(tr('Comentários'), style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+            pw.Text(tr('Comentários'),
+                style: const pw.TextStyle(
+                    fontSize: 14, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             for (final comment in entry.comments)
               pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Text('${comment.authorName} (${DateFormatter.shortDate(comment.createdAt)}): ${comment.text}'),
+                child: pw.Text(
+                    '${comment.authorName} (${DateFormatter.shortDate(comment.createdAt)}): ${comment.text}'),
               ),
           ],
         ],
@@ -70,12 +74,15 @@ class PdfExport {
         margin: const pw.EdgeInsets.all(40),
         build: (context) => [
           _header('Os meus dados'),
-          pw.Text(user.name, style: const pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+          pw.Text(user.name,
+              style: const pw.TextStyle(
+                  fontSize: 20, fontWeight: pw.FontWeight.bold)),
           pw.Text(user.email),
           if (user.course.isNotEmpty) pw.Text(user.course),
           pw.SizedBox(height: 6),
           pw.Text(
-            tr('{} registos · exportado a {}', [entries.length, DateFormatter.shortDate(DateTime.now())]),
+            tr('{} registos · exportado a {}',
+                [entries.length, DateFormatter.shortDate(DateTime.now())]),
             style: const pw.TextStyle(color: _grey),
           ),
           pw.Divider(color: _grey),
@@ -108,7 +115,9 @@ class PdfExport {
     for (var i = 0; i < from.length; i++) {
       name = name.replaceAll(from[i], to[i]);
     }
-    name = name.replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_+|_+$'), '');
+    name = name
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
     return name.isEmpty ? 'registo' : name;
   }
 
@@ -119,7 +128,11 @@ class PdfExport {
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text('MyDay', style: const pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _purple)),
+          pw.Text('MyDay',
+              style: const pw.TextStyle(
+                  fontSize: 22,
+                  fontWeight: pw.FontWeight.bold,
+                  color: _purple)),
           pw.Text(tr(title), style: const pw.TextStyle(color: _grey)),
         ],
       ),
@@ -129,7 +142,9 @@ class PdfExport {
   // Os dados de um registo, usados nos dois PDF.
   static List<pw.Widget> _entryBlock(Entry entry) {
     return [
-      pw.Text(entry.title, style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+      pw.Text(entry.title,
+          style:
+              const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 2),
       pw.Text(
         '${DateFormatter.shortDateTime(entry.createdAt)} · ${entry.project} · ${entry.visibility.label}',
@@ -137,7 +152,8 @@ class PdfExport {
       ),
       if (entry.text.isNotEmpty) ...[
         pw.SizedBox(height: 8),
-        pw.Text(entry.text, style: const pw.TextStyle(fontSize: 12, lineSpacing: 3)),
+        pw.Text(entry.text,
+            style: const pw.TextStyle(fontSize: 12, lineSpacing: 3)),
       ],
       if (entry.location != null) ...[
         pw.SizedBox(height: 6),
@@ -149,7 +165,8 @@ class PdfExport {
       ],
       if (entry.tags.isNotEmpty) ...[
         pw.SizedBox(height: 4),
-        pw.Text(entry.tags.map((tag) => '#$tag').join('  '), style: const pw.TextStyle(color: _purple)),
+        pw.Text(entry.tags.map((tag) => '#$tag').join('  '),
+            style: const pw.TextStyle(color: _purple)),
       ],
       pw.SizedBox(height: 10),
     ];
@@ -157,9 +174,11 @@ class PdfExport {
 
   // A letra da app, para os acentos saírem bem no PDF.
   static Future<pw.ThemeData> _theme() async {
-    final regular = await rootBundle.load('assets/fonts/PlusJakartaSans-Regular.ttf');
+    final regular =
+        await rootBundle.load('assets/fonts/PlusJakartaSans-Regular.ttf');
     final bold = await rootBundle.load('assets/fonts/PlusJakartaSans-Bold.ttf');
-    return pw.ThemeData.withFont(base: pw.Font.ttf(regular), bold: pw.Font.ttf(bold));
+    return pw.ThemeData.withFont(
+        base: pw.Font.ttf(regular), bold: pw.Font.ttf(bold));
   }
 
   // A foto do registo: uma imagem da app ou uma foto guardada na API.

@@ -47,14 +47,17 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
     const total = qrSize + 2 * margin;
 
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..drawRect(const Rect.fromLTWH(0, 0, total, total), Paint()..color = Colors.white);
+    final canvas = Canvas(recorder)
+      ..drawRect(const Rect.fromLTWH(0, 0, total, total),
+          Paint()..color = Colors.white);
     canvas.translate(margin, margin);
     QrPainter(
       data: _profileLink,
       version: QrVersions.auto,
       gapless: true,
       eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: _qrColor),
-      dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _qrColor),
+      dataModuleStyle: const QrDataModuleStyle(
+          dataModuleShape: QrDataModuleShape.square, color: _qrColor),
     ).paint(canvas, const Size(qrSize, qrSize));
 
     final picture = recorder.endRecording();
@@ -74,14 +77,18 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
       await SharePlus.instance.share(
         ShareParams(
           text: tr('Segue o meu diário no MyDay: {}', [_profileLink]),
-          files: [XFile.fromData(image.buffer.asUint8List(), mimeType: 'image/png')],
+          files: [
+            XFile.fromData(image.buffer.asUint8List(), mimeType: 'image/png')
+          ],
           fileNameOverrides: ['myday_$_handle.png'],
           sharePositionOrigin: origin,
         ),
       );
     } on Exception {
       if (mounted) {
-        await showAlert(context, title: 'Não foi possível partilhar', message: 'Tenta outra vez dentro de momentos.');
+        await showAlert(context,
+            title: 'Não foi possível partilhar',
+            message: 'Tenta outra vez dentro de momentos.');
       }
     } finally {
       if (mounted) setState(() => _isSharing = false);
@@ -99,25 +106,33 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
             Container(
               width: 40,
               height: 4,
-              decoration: BoxDecoration(color: AppColors.glassBorder, borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(
+                  color: AppColors.glassBorder,
+                  borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
+              decoration: BoxDecoration(
+                  color: Colors.white, borderRadius: BorderRadius.circular(24)),
               child: QrImageView(
                 data: _profileLink,
                 size: 200,
                 padding: EdgeInsets.zero,
-                eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: _qrColor),
-                dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _qrColor),
+                eyeStyle: const QrEyeStyle(
+                    eyeShape: QrEyeShape.square, color: _qrColor),
+                dataModuleStyle: const QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square, color: _qrColor),
                 semanticsLabel: 'Código QR do perfil',
               ),
             ),
             const SizedBox(height: 16),
             AppText(
               widget.user.name,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white),
             ),
             const SizedBox(height: 2),
             AppText('@$_handle', style: Theme.of(context).textTheme.bodySmall),
@@ -130,19 +145,25 @@ class _ProfileQrSheetState extends State<ProfileQrSheet> {
                       ? null
                       : () {
                           // No iPad a folha de partilha abre junto ao botão.
-                          final box = buttonContext.findRenderObject() as RenderBox?;
-                          final origin = box == null ? Rect.zero : box.localToGlobal(Offset.zero) & box.size;
+                          final box =
+                              buttonContext.findRenderObject() as RenderBox?;
+                          final origin = box == null
+                              ? Rect.zero
+                              : box.localToGlobal(Offset.zero) & box.size;
                           _share(origin);
                         },
                   icon: _isSharing
-                      ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.ios_share_rounded, size: 18),
                   label: const AppText('Partilhar'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
-                    textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),

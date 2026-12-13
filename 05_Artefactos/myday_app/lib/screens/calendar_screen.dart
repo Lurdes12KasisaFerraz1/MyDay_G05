@@ -78,15 +78,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   const SizedBox(height: 22),
                   SectionHeader(
                     title: DateFormatter.longDate(_selectedDay),
-                    counter: dayEntries.length == 1 ? '1 registo' : '${dayEntries.length} registos',
+                    counter: dayEntries.length == 1
+                        ? '1 registo'
+                        : '${dayEntries.length} registos',
                   ),
                   const SizedBox(height: 12),
                   if (dayEntries.isEmpty)
-                    const AppText('Sem registos neste dia.', style: TextStyle(color: AppColors.textMuted)),
+                    const AppText('Sem registos neste dia.',
+                        style: TextStyle(color: AppColors.textMuted)),
                   for (final entry in dayEntries) ...[
                     EntryCard(
                       entry: entry,
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.entryDetail, arguments: entry),
+                      onTap: () => Navigator.pushNamed(
+                          context, AppRoutes.entryDetail,
+                          arguments: entry),
                     ),
                     const SizedBox(height: 12),
                   ],

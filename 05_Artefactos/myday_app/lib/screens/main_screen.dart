@@ -68,13 +68,15 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _loadFromApi();
-    _messagesTimer = Timer.periodic(const Duration(seconds: 30), (_) => _refreshMessages());
+    _messagesTimer =
+        Timer.periodic(const Duration(seconds: 30), (_) => _refreshMessages());
   }
 
   /// Mensagens privadas e das conversas dos meus grupos.
   Future<void> _refreshMessages() async {
     await widget.messageController.refresh();
-    await widget.messageController.refreshGroups([for (final group in widget.projectController.myGroups) group.id]);
+    await widget.messageController.refreshGroups(
+        [for (final group in widget.projectController.myGroups) group.id]);
   }
 
   @override
@@ -99,16 +101,19 @@ class _MainScreenState extends State<MainScreen> {
   /// novo para a resposta. Quem já participa ("A participar") vai direto ao registo.
   /// Cria um grupo novo e abre-o, para o dono juntar os membros.
   Future<void> _createGroup() async {
-    if (!await ensureAccount(context, widget.authController, 'criar um grupo')) return;
+    if (!await ensureAccount(context, widget.authController, 'criar um grupo'))
+      return;
     if (!mounted) return;
     final data = await showNewGroupSheet(context);
     if (data == null || !mounted) return;
     try {
-      final group = await widget.projectController.createGroup(name: data.name, description: data.description);
+      final group = await widget.projectController
+          .createGroup(name: data.name, description: data.description);
       await widget.communityController.load();
       if (!mounted) return;
       showMessage(context, 'Grupo criado. Já podes adicionar membros.');
-      await Navigator.pushNamed(context, AppRoutes.groupDetail, arguments: group);
+      await Navigator.pushNamed(context, AppRoutes.groupDetail,
+          arguments: group);
       await widget.communityController.load();
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
@@ -116,7 +121,8 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> _participate() async {
-    final hasAccount = await ensureAccount(context, widget.authController, 'participar nos desafios');
+    final hasAccount = await ensureAccount(
+        context, widget.authController, 'participar nos desafios');
     if (!hasAccount || !mounted) return;
     try {
       await widget.communityController.joinChallenge();
@@ -128,19 +134,22 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> _openNewEntry() async {
-    final hasAccount = await ensureAccount(context, widget.authController, 'guardar registos');
+    final hasAccount =
+        await ensureAccount(context, widget.authController, 'guardar registos');
     if (!hasAccount || !mounted) return;
     Navigator.pushNamed(context, AppRoutes.newEntry);
   }
 
   Future<void> _openNewProject() async {
-    final hasAccount = await ensureAccount(context, widget.authController, 'criar projetos');
+    final hasAccount =
+        await ensureAccount(context, widget.authController, 'criar projetos');
     if (!hasAccount || !mounted) return;
     Navigator.pushNamed(context, AppRoutes.newProject);
   }
 
   Future<void> _openMessages() async {
-    final hasAccount = await ensureAccount(context, widget.authController, 'enviar mensagens');
+    final hasAccount =
+        await ensureAccount(context, widget.authController, 'enviar mensagens');
     if (!hasAccount || !mounted) return;
     Navigator.pushNamed(context, AppRoutes.messages);
   }
@@ -193,11 +202,13 @@ class _MainScreenState extends State<MainScreen> {
               CommunityScreen(
                 isGuest: _isGuest,
                 currentUser: widget.authController.currentUser,
-                onCreateAccount: () => Navigator.pushNamed(context, AppRoutes.signup),
+                onCreateAccount: () =>
+                    Navigator.pushNamed(context, AppRoutes.signup),
                 communityController: widget.communityController,
                 onBack: _backToDiary,
                 onParticipate: _participate,
-                requireAccount: (action) => ensureAccount(context, widget.authController, action),
+                requireAccount: (action) =>
+                    ensureAccount(context, widget.authController, action),
                 messageController: widget.messageController,
                 onOpenMessages: _openMessages,
                 onCreateGroup: _createGroup,

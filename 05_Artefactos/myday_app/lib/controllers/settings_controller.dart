@@ -70,7 +70,8 @@ class SettingsController extends ChangeNotifier {
     _save((prefs) => prefs.setBool(_remindersKey, value));
   }
 
-  Future<void> _save(Future<bool> Function(SharedPreferences prefs) write) async {
+  Future<void> _save(
+      Future<bool> Function(SharedPreferences prefs) write) async {
     try {
       await write(await SharedPreferences.getInstance());
     } catch (_) {

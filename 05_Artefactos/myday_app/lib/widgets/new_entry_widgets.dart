@@ -12,7 +12,8 @@ import 'round_icon_button.dart';
 
 /// Partes do ecrã Novo registo: anexos, pré-visualização da foto, opções e visibilidade.
 class AttachmentButtons extends StatelessWidget {
-  const AttachmentButtons({super.key, required this.selected, required this.onTap, this.loading});
+  const AttachmentButtons(
+      {super.key, required this.selected, required this.onTap, this.loading});
 
   final Set<AttachmentType> selected;
   final AttachmentType? loading;
@@ -70,7 +71,8 @@ class AttachmentButton extends StatelessWidget {
       color: isSelected ? const Color(0x2E3A93FF) : AppColors.glass,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: isSelected ? AppColors.primaryLight : AppColors.glassBorder),
+        side: BorderSide(
+            color: isSelected ? AppColors.primaryLight : AppColors.glassBorder),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -81,11 +83,15 @@ class AttachmentButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isLoading)
-                const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                const SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2))
               else
                 Icon(icon, size: 22, color: color),
               const SizedBox(height: 6),
-              AppText(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+              AppText(label,
+                  style: TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700, color: color)),
             ],
           ),
         ),
@@ -96,7 +102,11 @@ class AttachmentButton extends StatelessWidget {
 
 /// O vídeo ou o áudio do registo (gravado agora ou já guardado), com um botão para o tirar.
 class MediaPreview extends StatelessWidget {
-  const MediaPreview({super.key, required this.isVideo, required this.label, required this.onRemove});
+  const MediaPreview(
+      {super.key,
+      required this.isVideo,
+      required this.label,
+      required this.onRemove});
 
   final bool isVideo;
 
@@ -111,10 +121,13 @@ class MediaPreview extends StatelessWidget {
       decoration: AppTheme.card(),
       child: Row(
         children: [
-          Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded, color: AppColors.gold),
+          Icon(isVideo ? Icons.videocam_outlined : Icons.mic_none_rounded,
+              color: AppColors.gold),
           const SizedBox(width: 10),
           Expanded(
-            child: AppText(label, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+            child: AppText(label,
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700, color: Colors.white)),
           ),
           IconButton(
             tooltip: tr(isVideo ? 'Remover vídeo' : 'Remover áudio'),
@@ -205,7 +218,8 @@ class EntryOptionsCard extends StatelessWidget {
       child: Column(
         children: [
           EntryOptionRow(label: 'Local', value: location, onTap: onLocationTap),
-          EntryOptionRow(label: 'Disciplina', value: discipline, onTap: onDisciplineTap),
+          EntryOptionRow(
+              label: 'Disciplina', value: discipline, onTap: onDisciplineTap),
           EntryOptionRow(
             label: 'Projeto',
             value: project,
@@ -241,11 +255,13 @@ class EntryOptionsCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: AppText(title, style: Theme.of(sheetContext).textTheme.titleLarge),
+              child: AppText(title,
+                  style: Theme.of(sheetContext).textTheme.titleLarge),
             ),
             for (final option in options)
               ListTile(
-                title: AppText(labelOf(option), style: const TextStyle(color: Colors.white)),
+                title: AppText(labelOf(option),
+                    style: const TextStyle(color: Colors.white)),
                 onTap: () => Navigator.pop(sheetContext, option),
               ),
           ],
@@ -257,7 +273,12 @@ class EntryOptionsCard extends StatelessWidget {
 }
 
 class EntryOptionRow extends StatelessWidget {
-  const EntryOptionRow({super.key, required this.label, required this.value, this.onTap, this.showDivider = true});
+  const EntryOptionRow(
+      {super.key,
+      required this.label,
+      required this.value,
+      this.onTap,
+      this.showDivider = true});
 
   final String label;
   final String value;
@@ -272,13 +293,18 @@ class EntryOptionRow extends StatelessWidget {
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          border: showDivider ? const Border(bottom: BorderSide(color: AppColors.surfaceBorder)) : null,
+          border: showDivider
+              ? const Border(bottom: BorderSide(color: AppColors.surfaceBorder))
+              : null,
         ),
         child: Row(
           children: [
             AppText(
               label,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white),
             ),
             const SizedBox(width: 12),
             // Um local com nome comprido fica cortado com "…" em vez de sair do cartão.
@@ -288,10 +314,13 @@ class EntryOptionRow extends StatelessWidget {
                 textAlign: TextAlign.right,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, color: AppColors.textMuted),
+                style:
+                    const TextStyle(fontSize: 15, color: AppColors.textMuted),
               ),
             ),
-            if (onTap != null) const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+            if (onTap != null)
+              const Icon(Icons.chevron_right_rounded,
+                  color: AppColors.textSubtle),
           ],
         ),
       ),
@@ -300,7 +329,8 @@ class EntryOptionRow extends StatelessWidget {
 }
 
 class VisibilitySelector extends StatelessWidget {
-  const VisibilitySelector({super.key, required this.selected, required this.onChanged});
+  const VisibilitySelector(
+      {super.key, required this.selected, required this.onChanged});
 
   final EntryVisibility selected;
   final ValueChanged<EntryVisibility> onChanged;
@@ -320,13 +350,15 @@ class VisibilitySelector extends StatelessWidget {
       children: [
         const AppText(
           'Quem pode ver',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+          style: TextStyle(
+              fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
         ),
         const SizedBox(height: 8),
         SegmentedButton<EntryVisibility>(
           segments: [
             for (final visibility in EntryVisibility.values)
-              ButtonSegment(value: visibility, label: AppText(visibility.label)),
+              ButtonSegment(
+                  value: visibility, label: AppText(visibility.label)),
           ],
           selected: {selected},
           showSelectedIcon: false,
@@ -350,7 +382,8 @@ class VisibilitySelector extends StatelessWidget {
 enum LocationChoice { gps, manual, remove }
 
 /// Folha com as formas de juntar o local: GPS, escrito à mão ou tirar.
-Future<LocationChoice?> showLocationChoiceSheet(BuildContext context, {required bool hasLocation}) {
+Future<LocationChoice?> showLocationChoiceSheet(BuildContext context,
+    {required bool hasLocation}) {
   return showModalBottomSheet<LocationChoice>(
     context: context,
     backgroundColor: AppColors.surface,
@@ -360,16 +393,21 @@ Future<LocationChoice?> showLocationChoiceSheet(BuildContext context, {required 
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
-            child: AppText('Local', style: Theme.of(sheetContext).textTheme.titleLarge),
+            child: AppText('Local',
+                style: Theme.of(sheetContext).textTheme.titleLarge),
           ),
           ListTile(
-            leading: const Icon(Icons.my_location_rounded, color: AppColors.link),
-            title: const AppText('Usar a minha localização (GPS)', style: TextStyle(color: Colors.white)),
+            leading:
+                const Icon(Icons.my_location_rounded, color: AppColors.link),
+            title: const AppText('Usar a minha localização (GPS)',
+                style: TextStyle(color: Colors.white)),
             onTap: () => Navigator.pop(sheetContext, LocationChoice.gps),
           ),
           ListTile(
-            leading: const Icon(Icons.edit_location_alt_outlined, color: AppColors.link),
-            title: const AppText('Escrever o local', style: TextStyle(color: Colors.white)),
+            leading: const Icon(Icons.edit_location_alt_outlined,
+                color: AppColors.link),
+            title: const AppText('Escrever o local',
+                style: TextStyle(color: Colors.white)),
             subtitle: const AppText(
               'Ex.: Biblioteca do IADE (sem GPS)',
               style: TextStyle(fontSize: 13, color: AppColors.textMuted),
@@ -378,8 +416,10 @@ Future<LocationChoice?> showLocationChoiceSheet(BuildContext context, {required 
           ),
           if (hasLocation)
             ListTile(
-              leading: const Icon(Icons.location_off_outlined, color: AppColors.error),
-              title: const AppText('Tirar o local', style: TextStyle(color: AppColors.error)),
+              leading: const Icon(Icons.location_off_outlined,
+                  color: AppColors.error),
+              title: const AppText('Tirar o local',
+                  style: TextStyle(color: AppColors.error)),
               onTap: () => Navigator.pop(sheetContext, LocationChoice.remove),
             ),
           const SizedBox(height: 8),
@@ -436,7 +476,9 @@ class _PlaceNameDialogState extends State<_PlaceNameDialog> {
         decoration: InputDecoration(hintText: tr('Ex.: Biblioteca do IADE')),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const AppText('Cancelar')),
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const AppText('Cancelar')),
         TextButton(onPressed: _save, child: const AppText('Guardar')),
       ],
     );
@@ -461,11 +503,14 @@ Future<bool> showDisciplineInfoSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppText('Disciplina', style: Theme.of(sheetContext).textTheme.titleLarge),
+            AppText('Disciplina',
+                style: Theme.of(sheetContext).textTheme.titleLarge),
             const SizedBox(height: 10),
             AppText(
-              tr('A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.', [project, tr(discipline)]),
-              style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.textSecondary),
+              tr('A disciplina do registo é a do projeto «{}»: {}. Todos os registos do projeto ficam com a mesma disciplina.',
+                  [project, tr(discipline)]),
+              style: const TextStyle(
+                  fontSize: 15, height: 1.4, color: AppColors.textSecondary),
             ),
             if (canChange) ...[
               const SizedBox(height: 18),

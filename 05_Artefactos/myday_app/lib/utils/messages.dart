@@ -14,7 +14,8 @@ void showMessage(BuildContext context, String message) {
 
 /// Usado nos botões cujo ecrã ainda não existe nesta versão.
 void showNotAvailable(BuildContext context, String feature) {
-  showMessage(context, tr('{} estará disponível numa próxima versão.', [tr(feature)]));
+  showMessage(
+      context, tr('{} estará disponível numa próxima versão.', [tr(feature)]));
 }
 
 /// Popup para erros e avisos importantes.
@@ -30,7 +31,9 @@ Future<void> showAlert(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       icon: Icon(
-        isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+        isError
+            ? Icons.error_outline_rounded
+            : Icons.check_circle_outline_rounded,
         color: isError ? AppColors.errorBorder : AppColors.success,
         size: 36,
       ),
@@ -38,12 +41,15 @@ Future<void> showAlert(
       content: AppText(
         message,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.textSecondary),
+        style: const TextStyle(
+            fontSize: 15, height: 1.4, color: AppColors.textSecondary),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const AppText('OK', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.link)),
+          child: const AppText('OK',
+              style: TextStyle(
+                  fontWeight: FontWeight.w700, color: AppColors.link)),
         ),
       ],
     ),
@@ -65,10 +71,13 @@ Future<bool> showConfirmDialog(
       title: AppText(title),
       content: AppText(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const AppText('Cancelar')),
+        TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const AppText('Cancelar')),
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),
-          child: AppText(confirmLabel, style: const TextStyle(color: AppColors.error)),
+          child: AppText(confirmLabel,
+              style: const TextStyle(color: AppColors.error)),
         ),
       ],
     ),

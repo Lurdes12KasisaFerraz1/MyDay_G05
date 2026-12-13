@@ -1,4 +1,11 @@
-enum NotificationType { message, groupMessage, comment, groupReminder, challenge, streak }
+enum NotificationType {
+  message,
+  groupMessage,
+  comment,
+  groupReminder,
+  challenge,
+  streak
+}
 
 /// Notificação mostrada no ecrã de notificações.
 class AppNotification {

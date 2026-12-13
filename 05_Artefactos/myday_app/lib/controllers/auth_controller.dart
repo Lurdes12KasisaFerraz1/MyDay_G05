@@ -74,7 +74,8 @@ class AuthController extends ChangeNotifier {
   /// tentativas falhadas). Se estiverem certos, a sessão começa logo.
   /// Com [keepSession] (caixa "Manter sessão iniciada") o token fica guardado
   /// no telemóvel; sem ela, a sessão acaba quando a app fecha.
-  Future<User> login(String email, String password, {bool keepSession = false}) async {
+  Future<User> login(String email, String password,
+      {bool keepSession = false}) async {
     final AuthSession session;
     try {
       session = await _api.login(email, password);
@@ -101,7 +102,8 @@ class AuthController extends ChangeNotifier {
         course: course,
       );
     } on AppException catch (error) {
-      throw AppException(error.message, title: 'Não foi possível criar a conta');
+      throw AppException(error.message,
+          title: 'Não foi possível criar a conta');
     }
     _startSession(session);
     return session.user;
@@ -110,7 +112,8 @@ class AuthController extends ChangeNotifier {
   /// Muda a palavra-passe na base de dados (também desbloqueia a conta).
   Future<void> resetPassword(String email, String newPassword) async {
     try {
-      await _api.resetPassword(email: email.trim().toLowerCase(), password: newPassword);
+      await _api.resetPassword(
+          email: email.trim().toLowerCase(), password: newPassword);
     } on AppException catch (error) {
       throw AppException(error.message, title: 'Não foi possível recuperar');
     }
@@ -135,10 +138,14 @@ class AuthController extends ChangeNotifier {
 
   /// Muda o nome, o curso e a instituição. O email não muda (é o que se usa
   /// para entrar). Os contadores e a foto ficam como estavam.
-  Future<User> updateProfile({required String name, required String course, required String institution}) async {
+  Future<User> updateProfile(
+      {required String name,
+      required String course,
+      required String institution}) async {
     final user = _currentUser;
     if (user == null || user.isGuest) {
-      throw const AppException('Precisas de uma conta para editar o perfil.', title: 'Sem conta');
+      throw const AppException('Precisas de uma conta para editar o perfil.',
+          title: 'Sem conta');
     }
     final cleanName = name.trim();
     if (cleanName.isEmpty) {
@@ -164,12 +171,17 @@ class AuthController extends ChangeNotifier {
   }
 
   /// Muda a palavra-passe com a sessão iniciada. A API confirma a atual.
-  Future<void> changePassword({required String current, required String newPassword}) async {
+  Future<void> changePassword(
+      {required String current, required String newPassword}) async {
     if (newPassword.length < 8) {
-      throw const AppException('A nova palavra-passe tem de ter pelo menos 8 caracteres.', title: 'Palavra-passe curta');
+      throw const AppException(
+          'A nova palavra-passe tem de ter pelo menos 8 caracteres.',
+          title: 'Palavra-passe curta');
     }
     if (newPassword == current) {
-      throw const AppException('A nova palavra-passe tem de ser diferente da atual.', title: 'Palavra-passe igual');
+      throw const AppException(
+          'A nova palavra-passe tem de ser diferente da atual.',
+          title: 'Palavra-passe igual');
     }
     try {
       await _api.changePassword(current: current, newPassword: newPassword);
@@ -183,7 +195,8 @@ class AuthController extends ChangeNotifier {
     final user = _currentUser;
     final bytes = photo.bytes;
     if (user == null || user.isGuest || bytes == null) return;
-    final updated = await _api.changeProfilePhoto(bytes, photo.extension ?? 'jpg');
+    final updated =
+        await _api.changeProfilePhoto(bytes, photo.extension ?? 'jpg');
     user.photoUrl = updated.photoUrl;
     notifyListeners();
   }
@@ -254,7 +267,8 @@ class AuthController extends ChangeNotifier {
   /// Fica completo quando o token já foi guardado ou apagado (usado nos testes).
   Future<void> get storageDone => _storageTask;
 
-  void _saveToken(String token) => _writeToken((prefs) => prefs.setString(tokenKey, token));
+  void _saveToken(String token) =>
+      _writeToken((prefs) => prefs.setString(tokenKey, token));
 
   void _forgetToken() => _writeToken((prefs) => prefs.remove(tokenKey));
 

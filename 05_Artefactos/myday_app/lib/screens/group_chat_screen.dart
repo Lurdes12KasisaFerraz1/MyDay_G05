@@ -86,7 +86,8 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     );
     if (!confirmed || !mounted) return;
     try {
-      await widget.messageController.deleteGroupMessage(widget.group.id, message);
+      await widget.messageController
+          .deleteGroupMessage(widget.group.id, message);
       if (mounted) showMessage(context, 'Mensagem apagada.');
     } on AppException catch (error) {
       if (mounted) await showErrorAlert(context, error);
@@ -107,7 +108,8 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
             Container(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: AppColors.surfaceBorder)),
+                border:
+                    Border(bottom: BorderSide(color: AppColors.surfaceBorder)),
               ),
               child: Row(
                 children: [
@@ -123,9 +125,13 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                       children: [
                         AppText(
                           group.name,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white),
                         ),
-                        AppText('${group.membersCount} membros', style: Theme.of(context).textTheme.bodySmall),
+                        AppText('${group.membersCount} membros',
+                            style: Theme.of(context).textTheme.bodySmall),
                       ],
                     ),
                   ),
@@ -136,13 +142,18 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
               child: ListenableBuilder(
                 listenable: widget.messageController,
                 builder: (context, _) {
-                  final messages = widget.messageController.groupMessages(group.id);
+                  final messages =
+                      widget.messageController.groupMessages(group.id);
                   if (messages.isEmpty) {
                     return Center(
                       child: AppText(
                         _error ?? 'Ainda não há mensagens. Escreve a primeira!',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 15, color: _error != null ? AppColors.error : AppColors.textMuted),
+                        style: TextStyle(
+                            fontSize: 15,
+                            color: _error != null
+                                ? AppColors.error
+                                : AppColors.textMuted),
                       ),
                     );
                   }
@@ -155,19 +166,28 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                     itemCount: reversed.length,
                     itemBuilder: (context, index) {
                       final message = reversed[index];
-                      final older = index + 1 < reversed.length ? reversed[index + 1] : null;
-                      final startsNewDay = older == null || !DateFormatter.isSameDay(older.sentAt, message.sentAt);
-                      final isMine = me != null && message.author.isSamePerson(me);
+                      final older = index + 1 < reversed.length
+                          ? reversed[index + 1]
+                          : null;
+                      final startsNewDay = older == null ||
+                          !DateFormatter.isSameDay(
+                              older.sentAt, message.sentAt);
+                      final isMine =
+                          me != null && message.author.isSamePerson(me);
                       // Como no WhatsApp: a foto e o nome só aparecem na primeira
                       // de várias mensagens seguidas da mesma pessoa.
-                      final startsRun = older == null || startsNewDay || !older.author.isSamePerson(message.author);
+                      final startsRun = older == null ||
+                          startsNewDay ||
+                          !older.author.isSamePerson(message.author);
 
                       return Column(
                         children: [
                           if (startsNewDay) DayDivider(date: message.sentAt),
                           GestureDetector(
                             // As minhas mensagens (ou todas, se for o dono) apagam-se com um toque longo.
-                            onLongPress: isMine || isOwner ? () => _deleteMessage(message) : null,
+                            onLongPress: isMine || isOwner
+                                ? () => _deleteMessage(message)
+                                : null,
                             child: MessageBubble(
                               text: message.text,
                               sentAt: message.sentAt,

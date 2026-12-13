@@ -8,7 +8,8 @@ class AppTheme {
   static const String fontFamily = 'PlusJakartaSans';
 
   /// Fundo dos cartões: superfície escura, cantos redondos e contorno fino.
-  static BoxDecoration card({double radius = 20, Color borderColor = AppColors.surfaceBorder}) {
+  static BoxDecoration card(
+      {double radius = 20, Color borderColor = AppColors.surfaceBorder}) {
     return BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(radius),
@@ -45,15 +46,21 @@ class AppTheme {
           fontWeight: FontWeight.w700,
           color: AppColors.textPrimary,
         ),
-        bodyLarge: TextStyle(fontSize: 15, height: 1.5, color: AppColors.textSecondary),
-        bodyMedium: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textSecondary),
+        bodyLarge: TextStyle(
+            fontSize: 15, height: 1.5, color: AppColors.textSecondary),
+        bodyMedium: TextStyle(
+            fontSize: 14, height: 1.45, color: AppColors.textSecondary),
         bodySmall: TextStyle(fontSize: 12, color: AppColors.textMuted),
-        labelLarge: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textMuted),
+        labelLarge: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textMuted),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.surface,
-        contentTextStyle: TextStyle(color: AppColors.textPrimary, fontFamily: fontFamily),
+        contentTextStyle:
+            TextStyle(color: AppColors.textPrimary, fontFamily: fontFamily),
       ),
     );
   }

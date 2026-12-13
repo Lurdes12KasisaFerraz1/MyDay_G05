@@ -78,7 +78,8 @@ class AdminFollowerStatsCard extends StatelessWidget {
             style: const TextStyle(fontSize: 12, color: AppColors.textSubtle),
           ),
           const SizedBox(height: 22),
-          const _SectionLabel(text: 'Quantos estudantes têm cada número de seguidores'),
+          const _SectionLabel(
+              text: 'Quantos estudantes têm cada número de seguidores'),
           const SizedBox(height: 14),
           _FrequencyChart(stats: stats),
           const SizedBox(height: 24),
@@ -122,9 +123,14 @@ class _CardTitle extends StatelessWidget {
             children: [
               const AppText(
                 'Seguidores por estudante',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white),
               ),
-              AppText('$total estudantes', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              AppText('$total estudantes',
+                  style: const TextStyle(
+                      fontSize: 12, color: AppColors.textMuted)),
             ],
           ),
         ),
@@ -143,14 +149,21 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppText(
       text,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+      style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textSecondary),
     );
   }
 }
 
 /// Uma medida em destaque: ícone, valor grande e nome.
 class _Highlight extends StatelessWidget {
-  const _Highlight({required this.label, required this.value, required this.icon, required this.color});
+  const _Highlight(
+      {required this.label,
+      required this.value,
+      required this.icon,
+      required this.color});
 
   final String label;
   final String value;
@@ -178,9 +191,14 @@ class _Highlight extends StatelessWidget {
             const SizedBox(height: 10),
             AppText(
               value,
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white),
             ),
-            AppText(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            AppText(label,
+                style:
+                    const TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ],
         ),
       ),
@@ -260,13 +278,15 @@ class _Bar extends StatelessWidget {
           height: height < 6 ? 6 : height,
           decoration: BoxDecoration(
             gradient: barGradient,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(3)),
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(8), bottom: Radius.circular(3)),
           ),
         ),
         const SizedBox(height: 8),
         AppText(
           '${row.value}',
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+          style: const TextStyle(
+              fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
         ),
         AppText(
           AdminFollowerStatsCard.formatPercent(row.relative),
@@ -333,7 +353,8 @@ class _QuartileDiagram extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.primary.withAlpha(90),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.primaryLight, width: 1.5),
+                        border: Border.all(
+                            color: AppColors.primaryLight, width: 1.5),
                       ),
                     ),
                   ),
@@ -341,13 +362,15 @@ class _QuartileDiagram extends StatelessWidget {
                   Positioned(
                     left: positionOf(median) - 1.5,
                     top: 7,
-                    child: Container(width: 3, height: boxHeight, color: Colors.white),
+                    child: Container(
+                        width: 3, height: boxHeight, color: Colors.white),
                   ),
                   // Limite dos valores atípicos.
                   Positioned(
                     left: positionOf(stats.outlierLimit) - 1,
                     top: 0,
-                    child: Container(width: 2, height: 40, color: AppColors.errorBorder),
+                    child: Container(
+                        width: 2, height: 40, color: AppColors.errorBorder),
                   ),
                   // Estudantes atípicos.
                   for (final outlier in stats.outliers)
@@ -360,7 +383,8 @@ class _QuartileDiagram extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.gold,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.surface, width: 2),
+                          border:
+                              Border.all(color: AppColors.surface, width: 2),
                         ),
                       ),
                     ),
@@ -375,7 +399,9 @@ class _QuartileDiagram extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (int value = 0; value <= biggestValue; value++)
-              AppText('$value', style: const TextStyle(fontSize: 11, color: AppColors.textSubtle)),
+              AppText('$value',
+                  style: const TextStyle(
+                      fontSize: 11, color: AppColors.textSubtle)),
           ],
         ),
         const SizedBox(height: 12),
@@ -383,12 +409,22 @@ class _QuartileDiagram extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Legend(color: AppColors.primaryLight, text: 'Q1 = ${AdminFollowerStatsCard.formatNumber(firstQuartile)}'),
-            _Legend(color: Colors.white, text: 'Mediana = ${AdminFollowerStatsCard.formatNumber(median)}'),
-            _Legend(color: AppColors.primaryLight, text: 'Q3 = ${AdminFollowerStatsCard.formatNumber(thirdQuartile)}'),
+            _Legend(
+                color: AppColors.primaryLight,
+                text:
+                    'Q1 = ${AdminFollowerStatsCard.formatNumber(firstQuartile)}'),
+            _Legend(
+                color: Colors.white,
+                text:
+                    'Mediana = ${AdminFollowerStatsCard.formatNumber(median)}'),
+            _Legend(
+                color: AppColors.primaryLight,
+                text:
+                    'Q3 = ${AdminFollowerStatsCard.formatNumber(thirdQuartile)}'),
             _Legend(
               color: AppColors.errorBorder,
-              text: 'Limite = ${AdminFollowerStatsCard.formatNumber(stats.outlierLimit)}',
+              text:
+                  'Limite = ${AdminFollowerStatsCard.formatNumber(stats.outlierLimit)}',
             ),
           ],
         ),
@@ -408,13 +444,19 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: AppColors.glass, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+          color: AppColors.glass, borderRadius: BorderRadius.circular(20)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          AppText(text, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          AppText(text,
+              style: const TextStyle(
+                  fontSize: 12, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -449,7 +491,8 @@ class _OutlierList extends StatelessWidget {
             ),
             child: Row(
               children: [
-                PersonAvatar(name: outlier.name, photoUrl: outlier.photoUrl, radius: 18),
+                PersonAvatar(
+                    name: outlier.name, photoUrl: outlier.photoUrl, radius: 18),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -457,15 +500,23 @@ class _OutlierList extends StatelessWidget {
                     children: [
                       AppText(
                         outlier.name,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                        style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white),
                       ),
-                      const AppText('Valor atípico', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                      const AppText('Valor atípico',
+                          style: TextStyle(
+                              fontSize: 11, color: AppColors.textMuted)),
                     ],
                   ),
                 ),
                 AppText(
                   '${outlier.followers} seguidores',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.gold),
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.gold),
                 ),
               ],
             ),
@@ -483,7 +534,8 @@ class _FrequencyTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const headerStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white);
+    const headerStyle = TextStyle(
+        fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white);
     const cellStyle = TextStyle(fontSize: 13, color: AppColors.textMuted);
 
     Widget cell(String text, TextStyle style) {
@@ -503,7 +555,8 @@ class _FrequencyTable extends StatelessWidget {
         collapsedIconColor: AppColors.link,
         title: const AppText(
           'Ver tabela de frequências',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link),
+          style: TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link),
         ),
         children: [
           Table(
@@ -523,7 +576,8 @@ class _FrequencyTable extends StatelessWidget {
                   children: [
                     cell('${row.value}', cellStyle),
                     cell('${row.absolute}', cellStyle),
-                    cell(AdminFollowerStatsCard.formatPercent(row.relative), cellStyle),
+                    cell(AdminFollowerStatsCard.formatPercent(row.relative),
+                        cellStyle),
                     cell('${row.cumulative}', cellStyle),
                   ],
                 ),

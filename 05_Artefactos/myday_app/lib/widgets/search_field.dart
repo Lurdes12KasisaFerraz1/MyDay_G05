@@ -47,7 +47,8 @@ class SearchField extends StatelessWidget {
             ? null
             : IconButton(
                 tooltip: tr('Limpar'),
-                icon: const Icon(Icons.close_rounded, color: AppColors.textSubtle),
+                icon: const Icon(Icons.close_rounded,
+                    color: AppColors.textSubtle),
                 onPressed: onClear,
               ),
         contentPadding: const EdgeInsets.symmetric(vertical: 16),

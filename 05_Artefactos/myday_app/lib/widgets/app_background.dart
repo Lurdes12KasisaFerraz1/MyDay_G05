@@ -19,12 +19,27 @@ class AppBackground extends StatelessWidget {
       child: Stack(
         children: [
           if (splash) ...const [
-            Positioned(top: -40, left: -130, child: _Glow(color: Color(0x40F2B33D), size: 400)),
-            Positioned(top: 190, right: -150, child: _Glow(color: Color(0x523A93FF), size: 440)),
-            Positioned(top: 380, left: -120, child: _Glow(color: Color(0x2E3A93FF), size: 380)),
+            Positioned(
+                top: -40,
+                left: -130,
+                child: _Glow(color: Color(0x40F2B33D), size: 400)),
+            Positioned(
+                top: 190,
+                right: -150,
+                child: _Glow(color: Color(0x523A93FF), size: 440)),
+            Positioned(
+                top: 380,
+                left: -120,
+                child: _Glow(color: Color(0x2E3A93FF), size: 380)),
           ] else ...const [
-            Positioned(top: 40, right: -160, child: _Glow(color: Color(0x243A93FF), size: 420)),
-            Positioned(top: -120, left: -150, child: _Glow(color: Color(0x12F2B33D), size: 400)),
+            Positioned(
+                top: 40,
+                right: -160,
+                child: _Glow(color: Color(0x243A93FF), size: 420)),
+            Positioned(
+                top: -120,
+                left: -150,
+                child: _Glow(color: Color(0x12F2B33D), size: 400)),
           ],
           Positioned.fill(child: child),
         ],

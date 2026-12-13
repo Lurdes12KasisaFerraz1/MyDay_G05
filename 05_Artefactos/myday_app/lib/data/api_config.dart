@@ -11,7 +11,8 @@ class ApiConfig {
   static String get baseUrl {
     if (_customUrl.isNotEmpty) return _customUrl;
     // No emulador Android, "localhost" é o próprio emulador; o computador é 10.0.2.2.
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:3000';
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+      return 'http://10.0.2.2:3000';
     return 'http://localhost:3000';
   }
 

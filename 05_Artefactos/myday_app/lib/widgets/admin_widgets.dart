@@ -43,11 +43,17 @@ class AdminHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-                  decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(999)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                  decoration: BoxDecoration(
+                      color: AppColors.gold,
+                      borderRadius: BorderRadius.circular(999)),
                   child: const AppText(
                     'Admin',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF3D2800)),
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF3D2800)),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -55,16 +61,25 @@ class AdminHeader extends StatelessWidget {
                   children: [
                     Image.asset(AppImages.logoIcon, height: 30),
                     const SizedBox(width: 10),
-                    Flexible(child: AppText('Administração', style: Theme.of(context).textTheme.headlineMedium)),
+                    Flexible(
+                        child: AppText('Administração',
+                            style: Theme.of(context).textTheme.headlineMedium)),
                   ],
                 ),
-                AppText('$adminName · ${tr('gestão da app')}', style: Theme.of(context).textTheme.bodySmall),
+                AppText('$adminName · ${tr('gestão da app')}',
+                    style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
-          RoundIconButton(icon: Icons.language_rounded, tooltip: 'Língua', onPressed: onLanguage),
+          RoundIconButton(
+              icon: Icons.language_rounded,
+              tooltip: 'Língua',
+              onPressed: onLanguage),
           const SizedBox(width: 8),
-          RoundIconButton(icon: Icons.logout_rounded, tooltip: 'Terminar sessão', onPressed: onLogout),
+          RoundIconButton(
+              icon: Icons.logout_rounded,
+              tooltip: 'Terminar sessão',
+              onPressed: onLogout),
         ],
       ),
     );
@@ -72,7 +87,11 @@ class AdminHeader extends StatelessWidget {
 }
 
 class AdminStatTile extends StatelessWidget {
-  const AdminStatTile({super.key, required this.value, required this.label, required this.icon});
+  const AdminStatTile(
+      {super.key,
+      required this.value,
+      required this.label,
+      required this.icon});
 
   final int value;
   final String label;
@@ -89,8 +108,14 @@ class AdminStatTile extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: AppColors.link),
             const SizedBox(height: 6),
-            AppText('$value', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
-            AppText(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            AppText('$value',
+                style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white)),
+            AppText(label,
+                style:
+                    const TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ],
         ),
       ),
@@ -100,7 +125,11 @@ class AdminStatTile extends StatelessWidget {
 
 /// Botão pequeno das listas (Desbloquear, Bloquear, Remover).
 class AdminActionButton extends StatelessWidget {
-  const AdminActionButton({super.key, required this.label, required this.onPressed, this.isDanger = false});
+  const AdminActionButton(
+      {super.key,
+      required this.label,
+      required this.onPressed,
+      this.isDanger = false});
 
   final String label;
   final VoidCallback onPressed;
@@ -112,7 +141,9 @@ class AdminActionButton extends StatelessWidget {
       onPressed: onPressed,
       child: AppText(
         label,
-        style: TextStyle(fontWeight: FontWeight.w700, color: isDanger ? AppColors.error : AppColors.link),
+        style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: isDanger ? AppColors.error : AppColors.link),
       ),
     );
   }
@@ -133,7 +164,12 @@ class AdminCard extends StatelessWidget {
 }
 
 class AdminUserTile extends StatelessWidget {
-  const AdminUserTile({super.key, required this.user, required this.subtitle, this.title, this.trailing});
+  const AdminUserTile(
+      {super.key,
+      required this.user,
+      required this.subtitle,
+      this.title,
+      this.trailing});
 
   final User user;
 
@@ -148,16 +184,19 @@ class AdminUserTile extends StatelessWidget {
       leading: PersonAvatar.user(user),
       title: AppText(
         title ?? user.name,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
+        style: const TextStyle(
+            fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
       ),
-      subtitle: AppText(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+      subtitle: AppText(subtitle,
+          style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
       trailing: trailing,
     );
   }
 }
 
 class AdminChallengeCard extends StatelessWidget {
-  const AdminChallengeCard({super.key, required this.challenge, required this.onChangeStatus});
+  const AdminChallengeCard(
+      {super.key, required this.challenge, required this.onChangeStatus});
 
   final Challenge challenge;
 
@@ -174,11 +213,15 @@ class AdminChallengeCard extends StatelessWidget {
       ChallengeStatus.active => ('Terminar agora', ChallengeStatus.finished),
       ChallengeStatus.finished => ('Reabrir', ChallengeStatus.active),
     };
-    final participants = challenge.participants == 1 ? '1 participante' : '${challenge.participants} participantes';
+    final participants = challenge.participants == 1
+        ? '1 participante'
+        : '${challenge.participants} participantes';
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: AppTheme.card(radius: 18, borderColor: isActive ? AppColors.primary : AppColors.surfaceBorder),
+      decoration: AppTheme.card(
+          radius: 18,
+          borderColor: isActive ? AppColors.primary : AppColors.surfaceBorder),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -188,16 +231,22 @@ class AdminChallengeCard extends StatelessWidget {
               children: [
                 AppText(
                   challenge.title,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white),
                 ),
                 if (challenge.description.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  AppText(challenge.description, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  AppText(challenge.description,
+                      style: const TextStyle(
+                          fontSize: 13, color: AppColors.textSecondary)),
                 ],
                 const SizedBox(height: 6),
                 AppText(
                   '${DateFormatter.range(challenge.start, challenge.end)} · ${tr(participants)}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 AdminActionButton(
@@ -217,7 +266,10 @@ class AdminChallengeCard extends StatelessWidget {
             ),
             child: AppText(
               challenge.status.label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white),
             ),
           ),
         ],
@@ -229,7 +281,8 @@ class AdminChallengeCard extends StatelessWidget {
 /// Uma disciplina na lista do administrador: nome, área e número de projetos.
 /// Só aparece o botão Apagar quando nenhum projeto a usa.
 class AdminDisciplineTile extends StatelessWidget {
-  const AdminDisciplineTile({super.key, required this.discipline, required this.onDelete});
+  const AdminDisciplineTile(
+      {super.key, required this.discipline, required this.onDelete});
 
   final Discipline discipline;
   final VoidCallback onDelete;
@@ -241,14 +294,18 @@ class AdminDisciplineTile extends StatelessWidget {
         : tr('{} projetos', [discipline.projectsCount]);
     final area = discipline.area;
     return ListTile(
-      leading: const Icon(Icons.menu_book_outlined, color: AppColors.primaryLight),
-      title: AppText(discipline.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+      leading:
+          const Icon(Icons.menu_book_outlined, color: AppColors.primaryLight),
+      title: AppText(discipline.name,
+          style: const TextStyle(
+              fontWeight: FontWeight.w700, color: Colors.white)),
       subtitle: AppText(
         area == null ? projects : '${tr(area)} · $projects',
         style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
       ),
       trailing: discipline.projectsCount == 0
-          ? AdminActionButton(label: 'Apagar', isDanger: true, onPressed: onDelete)
+          ? AdminActionButton(
+              label: 'Apagar', isDanger: true, onPressed: onDelete)
           : null,
     );
   }
@@ -261,6 +318,7 @@ class AdminEmptyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppText(text, style: const TextStyle(fontSize: 14, color: AppColors.textMuted));
+    return AppText(text,
+        style: const TextStyle(fontSize: 14, color: AppColors.textMuted));
   }
 }

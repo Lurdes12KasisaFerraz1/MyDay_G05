@@ -25,8 +25,13 @@ class DayDivider extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: BoxDecoration(color: AppColors.glass, borderRadius: BorderRadius.circular(999)),
-        child: AppText(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+        decoration: BoxDecoration(
+            color: AppColors.glass, borderRadius: BorderRadius.circular(999)),
+        child: AppText(label,
+            style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textMuted)),
       ),
     );
   }
@@ -65,9 +70,11 @@ class MessageBubble extends StatelessWidget {
 
     final person = sender;
     final bubble = ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.72),
+      constraints:
+          BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.72),
       child: Column(
-        crossAxisAlignment: isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment:
+            isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           Container(
             margin: EdgeInsets.only(top: showSender ? 10 : 4),
@@ -75,7 +82,8 @@ class MessageBubble extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: isMine ? AppColors.primaryGradient : null,
               color: isMine ? null : AppColors.surface,
-              border: isMine ? null : Border.all(color: AppColors.surfaceBorder),
+              border:
+                  isMine ? null : Border.all(color: AppColors.surfaceBorder),
               borderRadius: BorderRadius.only(
                 topLeft: radius,
                 topRight: radius,
@@ -98,13 +106,17 @@ class MessageBubble extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                 ],
-                AppText(text, style: const TextStyle(fontSize: 15, height: 1.35, color: Colors.white)),
+                AppText(text,
+                    style: const TextStyle(
+                        fontSize: 15, height: 1.35, color: Colors.white)),
               ],
             ),
           ),
           const SizedBox(height: 3),
           AppText(
-            status == null ? DateFormatter.time(sentAt) : '${DateFormatter.time(sentAt)} · ${tr(status!)}',
+            status == null
+                ? DateFormatter.time(sentAt)
+                : '${DateFormatter.time(sentAt)} · ${tr(status!)}',
             style: const TextStyle(fontSize: 11, color: AppColors.textSubtle),
           ),
         ],
@@ -121,7 +133,9 @@ class MessageBubble extends StatelessWidget {
           children: [
             Padding(
               padding: EdgeInsets.only(top: showSender ? 10 : 0),
-              child: showSender ? PersonAvatar.user(person, radius: 16) : const SizedBox(width: 32),
+              child: showSender
+                  ? PersonAvatar.user(person, radius: 16)
+                  : const SizedBox(width: 32),
             ),
             const SizedBox(width: 8),
             bubble,
@@ -139,7 +153,8 @@ class MessageBubble extends StatelessWidget {
 
 /// Caixa de texto e botão para enviar uma mensagem.
 class MessageInput extends StatelessWidget {
-  const MessageInput({super.key, required this.controller, required this.onSend});
+  const MessageInput(
+      {super.key, required this.controller, required this.onSend});
 
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -169,7 +184,8 @@ class MessageInput extends StatelessWidget {
                 counterText: '',
                 filled: true,
                 fillColor: AppColors.glass,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -186,7 +202,8 @@ class MessageInput extends StatelessWidget {
             ),
             child: IconButton(
               tooltip: tr('Enviar mensagem'),
-              icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+              icon:
+                  const Icon(Icons.send_rounded, color: Colors.white, size: 20),
               onPressed: onSend,
             ),
           ),

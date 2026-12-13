@@ -32,6 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
+
   /// Desmarcada por defeito: só com ela marcada a sessão fica guardada no
   /// telemóvel e a app entra sozinha da próxima vez.
   bool _keepSession = false;
@@ -62,7 +63,8 @@ class _LoginScreenState extends State<LoginScreen> {
         keepSession: _keepSession,
       );
       if (!mounted) return;
-      Navigator.pushNamedAndRemoveUntil(context, user.isAdmin ? AppRoutes.admin : AppRoutes.home, (_) => false);
+      Navigator.pushNamedAndRemoveUntil(context,
+          user.isAdmin ? AppRoutes.admin : AppRoutes.home, (_) => false);
     } on AppException catch (error) {
       _passwordController.clear();
       if (mounted) showErrorAlert(context, error);
@@ -92,7 +94,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 imagePath: AppImages.login,
                 height: 236,
                 alignment: const Alignment(0, -0.4),
-                child: _HeaderContent(onBack: () => Navigator.maybePop(context)),
+                child:
+                    _HeaderContent(onBack: () => Navigator.maybePop(context)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
@@ -102,11 +105,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppText('Bem-vindo de volta', style: Theme.of(context).textTheme.headlineMedium),
+                      AppText('Bem-vindo de volta',
+                          style: Theme.of(context).textTheme.headlineMedium),
                       const SizedBox(height: 4),
                       const AppText(
                         'Entra para continuar o teu diário.',
-                        style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
+                        style: TextStyle(
+                            fontSize: 15, color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
@@ -126,7 +131,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _passwordController,
                         isPassword: true,
                         isRequired: true,
-                        validator: (value) => Validators.requiredField(value, 'Escreve a tua palavra-passe'),
+                        validator: (value) => Validators.requiredField(
+                            value, 'Escreve a tua palavra-passe'),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -134,25 +140,35 @@ class _LoginScreenState extends State<LoginScreen> {
                           Checkbox(
                             value: _keepSession,
                             activeColor: AppColors.primary,
-                            onChanged: (value) => setState(() => _keepSession = value ?? false),
+                            onChanged: (value) =>
+                                setState(() => _keepSession = value ?? false),
                           ),
                           const Expanded(
                             child: AppText(
                               'Manter sessão iniciada',
-                              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                              style: TextStyle(
+                                  fontSize: 13, color: AppColors.textSecondary),
                             ),
                           ),
                           TextButton(
-                            onPressed: () => Navigator.pushNamed(context, AppRoutes.forgotPassword),
+                            onPressed: () => Navigator.pushNamed(
+                                context, AppRoutes.forgotPassword),
                             child: const AppText(
                               'Esqueceste-te?',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.link),
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.link),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      GradientButton(label: 'Entrar', showArrow: true, isLoading: _isLoading, onPressed: _login),
+                      GradientButton(
+                          label: 'Entrar',
+                          showArrow: true,
+                          isLoading: _isLoading,
+                          onPressed: _login),
                       const SizedBox(height: 18),
                       const _Divider(),
                       const SizedBox(height: 16),
@@ -162,7 +178,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: _SocialButton(
                               label: 'Google',
                               icon: const _GoogleMark(),
-                              onPressed: () => showNotAvailable(context, 'A entrada com Google'),
+                              onPressed: () => showNotAvailable(
+                                  context, 'A entrada com Google'),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -170,7 +187,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: _SocialButton(
                               label: 'Apple',
                               icon: const Icon(Icons.apple_rounded, size: 24),
-                              onPressed: () => showNotAvailable(context, 'A entrada com Apple'),
+                              onPressed: () => showNotAvailable(
+                                  context, 'A entrada com Apple'),
                             ),
                           ),
                         ],
@@ -179,16 +197,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _ProfilePill(label: 'Convidado', onPressed: _continueAsGuest),
+                          _ProfilePill(
+                              label: 'Convidado', onPressed: _continueAsGuest),
                           const SizedBox(width: 12),
-                          _ProfilePill(label: 'Administradora', onPressed: _fillAdminEmail),
+                          _ProfilePill(
+                              label: 'Administradora',
+                              onPressed: _fillAdminEmail),
                         ],
                       ),
                       const SizedBox(height: 16),
                       FooterLink(
                         text: 'Ainda não tens conta?',
                         action: 'Criar conta',
-                        onTap: () => Navigator.pushReplacementNamed(context, AppRoutes.signup),
+                        onTap: () => Navigator.pushReplacementNamed(
+                            context, AppRoutes.signup),
                       ),
                     ],
                   ),
@@ -214,7 +236,10 @@ class _HeaderContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RoundIconButton(icon: Icons.chevron_left_rounded, tooltip: 'Voltar', onPressed: onBack),
+          RoundIconButton(
+              icon: Icons.chevron_left_rounded,
+              tooltip: 'Voltar',
+              onPressed: onBack),
           const Spacer(),
           Row(
             children: [
@@ -223,11 +248,13 @@ class _HeaderContent extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Image.asset(AppImages.logoWordmark, height: 19, semanticLabel: 'MyDay'),
+                  Image.asset(AppImages.logoWordmark,
+                      height: 19, semanticLabel: 'MyDay'),
                   const SizedBox(height: 4),
                   const AppText(
                     'O teu diário de aprendizagem',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    style:
+                        TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -249,7 +276,8 @@ class _Divider extends StatelessWidget {
         Expanded(child: Divider(color: AppColors.glassBorder)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 12),
-          child: AppText('ou continua com', style: TextStyle(fontSize: 12, color: AppColors.textSubtle)),
+          child: AppText('ou continua com',
+              style: TextStyle(fontSize: 12, color: AppColors.textSubtle)),
         ),
         Expanded(child: Divider(color: AppColors.glassBorder)),
       ],
@@ -258,7 +286,8 @@ class _Divider extends StatelessWidget {
 }
 
 class _SocialButton extends StatelessWidget {
-  const _SocialButton({required this.label, required this.icon, required this.onPressed});
+  const _SocialButton(
+      {required this.label, required this.icon, required this.onPressed});
 
   final String label;
   final Widget icon;
@@ -276,7 +305,8 @@ class _SocialButton extends StatelessWidget {
           foregroundColor: Colors.white,
           backgroundColor: AppColors.glass,
           side: const BorderSide(color: AppColors.glassBorder),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ),
@@ -292,7 +322,10 @@ class _GoogleMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return const AppText(
       'G',
-      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primaryLight),
+      style: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: AppColors.primaryLight),
     );
   }
 }

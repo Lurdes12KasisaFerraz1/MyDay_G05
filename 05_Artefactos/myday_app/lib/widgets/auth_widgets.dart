@@ -7,7 +7,11 @@ import 'round_icon_button.dart';
 
 /// Cabeçalho do ecrã de recuperação da palavra-passe.
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({super.key, required this.icon, required this.title, required this.subtitle});
+  const AuthHeader(
+      {super.key,
+      required this.icon,
+      required this.title,
+      required this.subtitle});
 
   final IconData icon;
   final String title;
@@ -43,7 +47,9 @@ class AuthHeader extends StatelessWidget {
         const SizedBox(height: 18),
         AppText(title, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 6),
-        AppText(subtitle, style: const TextStyle(fontSize: 15, height: 1.45, color: AppColors.textSecondary)),
+        AppText(subtitle,
+            style: const TextStyle(
+                fontSize: 15, height: 1.45, color: AppColors.textSecondary)),
       ],
     );
   }

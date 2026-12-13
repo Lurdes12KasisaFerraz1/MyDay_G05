@@ -1024,6 +1024,27 @@ void main() {
       expect(server.sigo[8], contains(14));
     });
 
+    test('Descobrir mostra pessoas de todas as instituições; seguir e deixar de seguir', () async {
+      final server = FakeServer();
+      await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+      await community.setFeed(CommunityFeed.discover);
+
+      // O Diogo é do IADE e vê também pessoas da FCUL.
+      final people = await community.loadPeople();
+      final ines = people.firstWhere((person) => person.name == 'Inês Fonseca');
+      expect(ines.course, contains('FCUL'));
+      expect(ines.iFollow, isTrue);
+
+      await community.changeFollowing(ines, false);
+      expect(community.peopleToDiscover.map((person) => person.name), contains('Inês Fonseca'));
+      expect(server.sigo[8], isNot(contains(9)));
+
+      await community.changeFollowing(ines, true);
+      expect(community.peopleToDiscover.map((person) => person.name), isNot(contains('Inês Fonseca')));
+      expect(server.sigo[8], contains(9));
+    });
+
     test('o separador Grupos mostra os grupos e não publicações', () async {
       final server = FakeServer();
       await _loggedIn(server, email: _diogo, password: _diogoPassword);

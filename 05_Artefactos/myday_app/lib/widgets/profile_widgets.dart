@@ -8,9 +8,13 @@ import 'app_text.dart';
 
 /// Partes do ecrã Perfil: números, conquistas e privacidade e permissões.
 class ProfileStatsCard extends StatelessWidget {
-  const ProfileStatsCard({super.key, required this.user});
+  const ProfileStatsCard({super.key, required this.user, this.onFollowers, this.onFollowing});
 
   final User user;
+
+  /// Tocar em Seguidores / A seguir abre a lista dessas pessoas.
+  final VoidCallback? onFollowers;
+  final VoidCallback? onFollowing;
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +26,9 @@ class ProfileStatsCard extends StatelessWidget {
           children: [
             ProfileStat(value: user.entriesCount, label: 'Registos'),
             const VerticalDivider(color: AppColors.surfaceBorder, width: 1),
-            ProfileStat(value: user.followers, label: 'Seguidores'),
+            ProfileStat(value: user.followers, label: 'Seguidores', onTap: onFollowers),
             const VerticalDivider(color: AppColors.surfaceBorder, width: 1),
-            ProfileStat(value: user.following, label: 'A seguir'),
+            ProfileStat(value: user.following, label: 'A seguir', onTap: onFollowing),
           ],
         ),
       ),
@@ -33,22 +37,27 @@ class ProfileStatsCard extends StatelessWidget {
 }
 
 class ProfileStat extends StatelessWidget {
-  const ProfileStat({super.key, required this.value, required this.label});
+  const ProfileStat({super.key, required this.value, required this.label, this.onTap});
 
   final int value;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        children: [
-          AppText(
-            '$value',
-            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
-          ),
-          AppText(label, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
-        ],
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Column(
+          children: [
+            AppText(
+              '$value',
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
+            ),
+            AppText(label, style: const TextStyle(fontSize: 14, color: AppColors.textMuted)),
+          ],
+        ),
       ),
     );
   }

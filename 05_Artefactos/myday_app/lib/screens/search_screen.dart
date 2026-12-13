@@ -49,10 +49,12 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  Future<void> _openChat(User contact) async {
-    final hasAccount = await ensureAccount(context, widget.authController, 'enviar mensagens');
-    if (!hasAccount || !mounted) return;
-    Navigator.pushNamed(context, AppRoutes.chat, arguments: contact);
+  /// Abre o perfil da pessoa, onde se pode seguir e enviar mensagem.
+  Future<void> _openPerson(User person) async {
+    final id = person.id;
+    final hasAccount = await ensureAccount(context, widget.authController, 'ver o perfil de outras pessoas');
+    if (!hasAccount || !mounted || id == null) return;
+    Navigator.pushNamed(context, AppRoutes.person, arguments: id);
   }
 
   @override
@@ -150,8 +152,8 @@ class _SearchScreenState extends State<SearchScreen> {
                           person: user,
                           title: user.name,
                           subtitle: user.course,
-                          trailingIcon: Icons.chat_bubble_outline_rounded,
-                          onTap: () => _openChat(user),
+                          trailingIcon: Icons.chevron_right_rounded,
+                          onTap: () => _openPerson(user),
                         ),
                     ],
                   ],

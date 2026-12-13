@@ -21,6 +21,7 @@ import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
+import 'people_screen.dart';
 
 class CommunityScreen extends StatelessWidget {
   const CommunityScreen({
@@ -72,6 +73,12 @@ class CommunityScreen extends StatelessWidget {
     } on AppException catch (error) {
       if (context.mounted) await showErrorAlert(context, error);
     }
+  }
+
+  /// Abre o perfil de uma pessoa (com Seguir e Enviar mensagem).
+  void _openPerson(BuildContext context, User person) {
+    final id = person.id;
+    if (id != null) Navigator.pushNamed(context, AppRoutes.person, arguments: id);
   }
 
   /// Abre a publicação no ecrã do registo, onde se veem e escrevem comentários.
@@ -138,6 +145,18 @@ class CommunityScreen extends StatelessWidget {
                 FollowersSection(
                   people: communityController.followersToFollowBack,
                   onFollow: (person) => _follow(context, person),
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (communityController.feed == CommunityFeed.discover && !isGuest) ...[
+                PeopleToDiscoverSection(
+                  people: [
+                    for (final person in communityController.peopleToDiscover)
+                      if (currentUser == null || !person.isSamePerson(currentUser!)) person,
+                  ],
+                  onOpenPerson: (person) => _openPerson(context, person),
+                  onFollow: (person) => _follow(context, person),
+                  onSeeAll: () => Navigator.pushNamed(context, AppRoutes.people, arguments: PeopleList.everyone),
                 ),
                 const SizedBox(height: 18),
               ],

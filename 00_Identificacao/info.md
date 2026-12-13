@@ -6,10 +6,10 @@
 ### Identificação
 
 • Instituição: IADE — Universidade Europeia  
-• Curso: [Curso]  
-• Unidade Curricular: [Unidade Curricular]  
+• Curso: Engenharia Informática 
+• Unidade Curricular: Projecto MultiDisciplinar
 • Ano Letivo: 2026/2027  
-• Docente: João Monge  
+• Docente: Fábio da Silva, Miguel BoaVida, Paula Neves, João Monge, Nathan Campos e André Torcato.
 
 ### Equipa
 

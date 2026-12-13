@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: ece897e3-34b2-4fd9-8fc1-4956d4732481
+
+localResources:
+  collections:
+    - ../05_Artefactos/myday_api/postman/MyDay_API.postman_collection.json

@@ -53,6 +53,7 @@ insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,
 insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (8,14,str_to_date('2026.10.31 18:00','%Y.%m.%d %H:%i'));
 insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (12,7,str_to_date('2026.11.01 18:00','%Y.%m.%d %H:%i'));
 insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (3,14,str_to_date('2026.11.02 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,11,str_to_date('2026.11.03 18:00','%Y.%m.%d %H:%i'));   # Lurdes segue a Mariana
 
 insert into disciplina (dis_nome, dis_area) values ('Bases de Dados','Informática');   # 1
 insert into disciplina (dis_nome, dis_area) values ('Química Orgânica','Química');   # 2

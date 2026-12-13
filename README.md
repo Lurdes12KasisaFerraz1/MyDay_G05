@@ -224,7 +224,7 @@ Contas (da base de dados, com a API a correr e os dois scripts SQL executados: `
 
 | Perfil | Email | O que se vê |
 | --- | --- | --- |
-| Estudante | lurdesferraz@myday.pt | Projeto *Preparação para o teste de BD*, **14 registos** (todos com fotografia) e **11 dias seguidos** até 12 de dezembro, com as recompensas de 3 e 7 dias, Catarina Lopes, Diogo Martins e Tiago Moreira em *A seguir* (IADE e FCUL), Mariana, Miguel, Sofia, Ana, Rita e João em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criados por ela; no segundo, a conversa sobre o jantar de fim de semestre), desafio *Dezembro produtivo* (A participar), mensagens com o Rodrigo |
+| Estudante | lurdesferraz@myday.pt | Projeto *Preparação para o teste de BD*, **14 registos** (todos com fotografia) e **11 dias seguidos** até 12 de dezembro, com as recompensas de 3 e 7 dias, Catarina Lopes, Diogo Martins, Mariana Costa e Tiago Moreira em *A seguir* (IADE e FCUL), Miguel, Sofia, Ana, Rita e João em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criados por ela; no segundo, a conversa sobre o jantar de fim de semestre), desafio *Dezembro produtivo* (A participar), mensagens com o Rodrigo |
 | Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina no laboratório* com 8 registos (5 públicos) e grupo *Laboratório de Química Orgânica* |
 | Estudante | ritaalmeida@myday.pt | Projeto *Observação de células ao microscópio* (só amigos), com 4 registos privados |
 | Administradora | carlasebastiao@myday.pt | Painel de administração. O botão *Administradora* do ecrã Entrar preenche este email |

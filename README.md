@@ -224,13 +224,15 @@ Contas (da base de dados, com a API a correr e os dois scripts SQL executados: `
 
 | Perfil | Email | O que se vê |
 | --- | --- | --- |
-| Estudante | lurdesferraz@myday.pt | Projeto *Preparação para o teste de BD*, **14 registos** (todos com fotografia) e **11 dias seguidos** até 12 de dezembro, com as recompensas de 3 e 7 dias, Catarina Lopes em *A seguir*, Mariana, Miguel e Sofia em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criados por ela; no segundo, a conversa sobre o jantar de fim de semestre), desafio *Dezembro produtivo* (A participar), mensagens com o Rodrigo |
+| Estudante | lurdesferraz@myday.pt | Projeto *Preparação para o teste de BD*, **14 registos** (todos com fotografia) e **11 dias seguidos** até 12 de dezembro, com as recompensas de 3 e 7 dias, Catarina Lopes, Diogo Martins e Tiago Moreira em *A seguir* (IADE e FCUL), Mariana, Miguel, Sofia, Ana, Rita e João em *Seguem-te*, grupos *Estudo de Bases de Dados* e *Jantares de sexta* (criados por ela; no segundo, a conversa sobre o jantar de fim de semestre), desafio *Dezembro produtivo* (A participar), mensagens com o Rodrigo |
 | Estudante | catarinalopes@myday.pt | Projeto *Síntese da aspirina no laboratório* com 8 registos (5 públicos) e grupo *Laboratório de Química Orgânica* |
 | Estudante | ritaalmeida@myday.pt | Projeto *Observação de células ao microscópio* (só amigos), com 4 registos privados |
 | Administradora | carlasebastiao@myday.pt | Painel de administração. O botão *Administradora* do ecrã Entrar preenche este email |
 | Administrador | cristianoz@myday.pt | Painel de administração |
 
 - **Administrador:** não tem diário, projetos nem dias seguidos — só gere a app. Ao entrar vai diretamente para o painel com os totais da base de dados, as contas bloqueadas (*Desbloquear*), os desafios com o número de participantes (*Novo* para lançar um desafio), todas as contas com pesquisa (*Bloquear* / *Desbloquear*) as publicações recentes (*Remover* para moderar), a estatística dos seguidores e as disciplinas. No topo tem a foto (para a mudar), a Língua e *Terminar sessão*.
+
+Os seguidores misturam instituições e cursos: os estudantes de Química e Biologia da FCUL seguem estudantes de Engenharia Informática do IADE e o contrário, por isso o *A seguir* e o *Descobrir* mostram registos públicos das duas instituições.
 
 Os inserts têm 26 registos, todos com uma fotografia (imagens da app): Lurdes com 14 (3 públicos e 11 privados em dias seguidos até 12 de dezembro), Catarina com 8 (5 públicos e 3 privados de 7 a 9 de dezembro) e Rita com 4 privados (2 a 5 de dezembro). A sequência conta até hoje: noutro dia, só continua se houver um registo em cada dia.
 

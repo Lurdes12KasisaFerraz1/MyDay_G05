@@ -41,6 +41,18 @@ insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (7,
 insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,8,str_to_date('2026.10.20 18:00','%Y.%m.%d %H:%i'));
 insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (11,2,str_to_date('2026.10.21 18:00','%Y.%m.%d %H:%i'));
 insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (15,2,str_to_date('2026.10.22 18:00','%Y.%m.%d %H:%i'));
+# Seguidores entre instituições (FCUL e IADE) e entre cursos diferentes.
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (5,2,str_to_date('2026.10.23 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (9,8,str_to_date('2026.10.24 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (14,2,str_to_date('2026.10.25 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (7,8,str_to_date('2026.10.26 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (13,2,str_to_date('2026.10.27 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (6,8,str_to_date('2026.10.28 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (10,2,str_to_date('2026.10.29 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,14,str_to_date('2026.10.30 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (8,14,str_to_date('2026.10.31 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (12,7,str_to_date('2026.11.01 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (3,14,str_to_date('2026.11.02 18:00','%Y.%m.%d %H:%i'));
 
 insert into disciplina (dis_nome, dis_area) values ('Bases de Dados','Informática');   # 1
 insert into disciplina (dis_nome, dis_area) values ('Química Orgânica','Química');   # 2

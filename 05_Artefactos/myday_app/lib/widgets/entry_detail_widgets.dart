@@ -13,7 +13,7 @@ import 'tags.dart';
 
 /// Partes do ecrã Detalhe do registo: imagem, informação, local, ações e comentários.
 ///
-/// As fotografias do registo, a passar para o lado, com "1/3" no canto.
+/// As fotografias do registo, a passar para o lado (ou com as setas), com "1/3" no canto.
 class EntryHeroImage extends StatefulWidget {
   const EntryHeroImage({
     super.key,
@@ -37,7 +37,18 @@ class EntryHeroImage extends StatefulWidget {
 }
 
 class _EntryHeroImageState extends State<EntryHeroImage> {
+  final _pageController = PageController();
   int _page = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _goToPage(int page) {
+    _pageController.animateToPage(page, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +67,7 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
             const ColoredBox(color: AppColors.surface)
           else
             PageView.builder(
+              controller: _pageController,
               itemCount: images.length,
               onPageChanged: (page) => setState(() => _page = page),
               itemBuilder: (context, index) => Image(
@@ -77,6 +89,33 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
               ),
             ),
           ),
+          // Setas para mudar de foto (úteis no Chrome, onde não há dedo para arrastar).
+          if (_page > 0)
+            Positioned(
+              left: 12,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _PhotoArrow(
+                  icon: Icons.chevron_left_rounded,
+                  tooltip: 'Foto anterior',
+                  onPressed: () => _goToPage(_page - 1),
+                ),
+              ),
+            ),
+          if (_page < images.length - 1)
+            Positioned(
+              right: 12,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _PhotoArrow(
+                  icon: Icons.chevron_right_rounded,
+                  tooltip: 'Foto seguinte',
+                  onPressed: () => _goToPage(_page + 1),
+                ),
+              ),
+            ),
           if (images.length > 1)
             Positioned(
               right: 20,
@@ -125,6 +164,28 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Botão redondo e escuro, por cima da foto, para passar à foto anterior ou seguinte.
+class _PhotoArrow extends StatelessWidget {
+  const _PhotoArrow({required this.icon, required this.tooltip, required this.onPressed});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0x99000000),
+      shape: const CircleBorder(),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white),
+        tooltip: tr(tooltip),
+        onPressed: onPressed,
       ),
     );
   }

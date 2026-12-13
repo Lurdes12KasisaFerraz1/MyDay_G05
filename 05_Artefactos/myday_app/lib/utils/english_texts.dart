@@ -685,4 +685,8 @@ const Map<String, String> englishTexts = {
   'Não há pessoas para mostrar.': 'There are no people to show.',
   'Nome, curso ou instituição': 'Name, course or institution',
   'ver o perfil de outras pessoas': 'see other people\'s profiles',
+
+  // Setas das fotos do registo.
+  'Foto anterior': 'Previous photo',
+  'Foto seguinte': 'Next photo',
 };

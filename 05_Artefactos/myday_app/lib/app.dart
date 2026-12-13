@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'controllers/admin_controller.dart';
@@ -180,6 +181,10 @@ class _MyDayAppState extends State<MyDayApp> {
       navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
+      // No Chrome também se arrasta com o rato (fotos, listas), como no telemóvel.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad, PointerDeviceKind.stylus},
+      ),
       initialRoute: AppRoutes.splash,
       onGenerateRoute: _onGenerateRoute,
     );

@@ -138,16 +138,17 @@ class _PeopleScreenState extends State<PeopleScreen> {
                                   style: const TextStyle(color: AppColors.textMuted),
                                 ),
                               )
-                            : ListView(
+                            : ListView.builder(
                                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-                                children: [
-                                  for (final person in shown)
-                                    PersonFollowTile(
-                                      person: person,
-                                      onTap: () => _openPerson(person),
-                                      onToggleFollow: () => _toggleFollow(person),
-                                    ),
-                                ],
+                                itemCount: shown.length,
+                                itemBuilder: (context, index) {
+                                  final person = shown[index];
+                                  return PersonFollowTile(
+                                    person: person,
+                                    onTap: () => _openPerson(person),
+                                    onToggleFollow: () => _toggleFollow(person),
+                                  );
+                                },
                               ),
               ),
             ],

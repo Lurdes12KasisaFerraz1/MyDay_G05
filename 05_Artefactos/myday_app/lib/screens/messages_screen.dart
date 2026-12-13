@@ -108,6 +108,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Future<void> _newMessage(BuildContext context) async {
+    final contacts = messageController.contacts;
     final contact = await showModalBottomSheet<User>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -121,17 +122,18 @@ class _MessagesScreenState extends State<MessagesScreen> {
             ),
             // Com muitas pessoas, a lista faz scroll dentro da folha.
             Flexible(
-              child: ListView(
+              child: ListView.builder(
                 shrinkWrap: true,
-                children: [
-                  for (final user in messageController.contacts)
-                    ListTile(
-                      leading: PersonAvatar.user(user),
-                      title: AppText(user.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
-                      subtitle: AppText(user.course, style: Theme.of(sheetContext).textTheme.bodySmall),
-                      onTap: () => Navigator.pop(sheetContext, user),
-                    ),
-                ],
+                itemCount: contacts.length,
+                itemBuilder: (context, index) {
+                  final user = contacts[index];
+                  return ListTile(
+                    leading: PersonAvatar.user(user),
+                    title: AppText(user.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                    subtitle: AppText(user.course, style: Theme.of(sheetContext).textTheme.bodySmall),
+                    onTap: () => Navigator.pop(sheetContext, user),
+                  );
+                },
               ),
             ),
           ],
@@ -158,11 +160,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
             builder: (context, _) {
               final tiles = _chatTiles(context);
 
-              return RefreshIndicator(
-                onRefresh: _refresh,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Column(
                   children: [
                     Row(
                       children: [
@@ -176,18 +176,28 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       ],
                     ),
                     const SizedBox(height: 18),
-                    if (tiles.isEmpty)
-                      const _EmptyMessages()
-                    else
-                      Container(
-                        decoration: AppTheme.card(),
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            for (final item in tiles) item.tile,
-                          ],
-                        ),
+                    Expanded(
+                      // Puxar para baixo procura mensagens novas.
+                      child: RefreshIndicator(
+                        onRefresh: _refresh,
+                        child: tiles.isEmpty
+                            ? ListView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                children: const [_EmptyMessages()],
+                              )
+                            : ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.only(bottom: 96),
+                                itemCount: tiles.length,
+                                itemBuilder: (context, index) => Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: AppTheme.card(),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: tiles[index].tile,
+                                ),
+                              ),
                       ),
+                    ),
                   ],
                 ),
               );

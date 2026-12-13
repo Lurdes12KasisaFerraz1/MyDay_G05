@@ -47,8 +47,9 @@ class NotificationsScreen extends StatelessWidget {
               final notifications = notificationController.notifications;
               final hasUnread = notificationController.unreadCount > 0;
 
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Column(
                 children: [
                   Row(
                     children: [
@@ -69,24 +70,34 @@ class NotificationsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  if (notifications.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 60),
-                      child: AppText(
-                        'Não tens notificações.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 15, color: AppColors.textMuted),
-                      ),
-                    ),
-                  for (final notification in notifications) ...[
-                    _NotificationTile(
-                      notification: notification,
-                      isRead: notificationController.isRead(notification),
-                      onTap: () => _open(context, notification),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
+                  Expanded(
+                    child: notifications.isEmpty
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 60),
+                            child: AppText(
+                              'Não tens notificações.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+                            ),
+                          )
+                        : ListView.builder(
+                            padding: const EdgeInsets.only(bottom: 32),
+                            itemCount: notifications.length,
+                            itemBuilder: (context, index) {
+                              final notification = notifications[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _NotificationTile(
+                                  notification: notification,
+                                  isRead: notificationController.isRead(notification),
+                                  onTap: () => _open(context, notification),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
                 ],
+                ),
               );
             },
           ),

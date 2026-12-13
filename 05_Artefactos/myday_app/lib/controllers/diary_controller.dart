@@ -51,6 +51,20 @@ class DiaryController extends ChangeNotifier {
     return List.unmodifiable(_entries.where((entry) => mine.contains(entry.projectId)));
   }
 
+  /// Registos agrupados por dia, do mais recente para o mais antigo (Diário).
+  List<List<Entry>> get entriesByDay {
+    final sorted = [...entries]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final days = <List<Entry>>[];
+    for (final entry in sorted) {
+      if (days.isNotEmpty && DateFormatter.isSameDay(days.last.first.createdAt, entry.createdAt)) {
+        days.last.add(entry);
+      } else {
+        days.add([entry]);
+      }
+    }
+    return days;
+  }
+
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
 

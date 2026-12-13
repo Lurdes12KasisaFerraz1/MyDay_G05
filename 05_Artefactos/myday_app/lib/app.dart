@@ -12,6 +12,7 @@ import 'controllers/settings_controller.dart';
 import 'data/location_service.dart';
 import 'data/myday_api.dart';
 import 'models/entry.dart';
+import 'models/people_list.dart';
 import 'models/project.dart';
 import 'models/study_group.dart';
 import 'models/user.dart';

@@ -4,6 +4,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/diary_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../data/pdf_export.dart';
+import '../models/people_list.dart';
 import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_exception.dart';
@@ -17,7 +18,6 @@ import '../widgets/profile_qr_sheet.dart';
 import '../widgets/profile_widgets.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/section_header.dart';
-import 'people_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({

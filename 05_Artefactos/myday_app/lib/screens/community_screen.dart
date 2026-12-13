@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/community_controller.dart';
 import '../controllers/load_status.dart';
 import '../controllers/message_controller.dart';
+import '../models/people_list.dart';
 import '../models/post.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
@@ -21,7 +22,6 @@ import '../widgets/round_icon_button.dart';
 import '../widgets/screen_title.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
-import 'people_screen.dart';
 
 class CommunityScreen extends StatelessWidget {
   const CommunityScreen({

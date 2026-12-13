@@ -6,6 +6,7 @@ import '../models/group_message.dart';
 import '../models/message.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
+import '../utils/text_search.dart';
 import 'auth_controller.dart';
 
 /// Resumo de uma conversa para a lista de mensagens.
@@ -102,6 +103,11 @@ class MessageController extends ChangeNotifier {
   List<User> get contacts {
     final me = _me;
     return _people.where((user) => me == null || !user.isSamePerson(me)).toList();
+  }
+
+  /// Pessoas cujo nome, curso ou instituição contêm [query] (Pesquisa).
+  List<User> searchContacts(String query) {
+    return contacts.where((user) => TextSearch.matches(query, [user.name, user.course])).toList();
   }
 
   List<Message> messagesWith(User contact) {

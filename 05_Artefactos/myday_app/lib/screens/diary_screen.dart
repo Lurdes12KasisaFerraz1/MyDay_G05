@@ -99,7 +99,7 @@ class DiaryScreen extends StatelessWidget {
           message: diaryController.errorMessage ?? 'Não foi possível atualizar.',
           onRetry: diaryController.load,
         ),
-      for (final day in _groupByDay(entries)) ...[
+      for (final day in diaryController.entriesByDay) ...[
         SectionHeader(title: _dayTitle(day.first.createdAt), counter: _countLabel(day.length)),
         const SizedBox(height: 12),
         for (final entry in day) ...[
@@ -109,20 +109,6 @@ class DiaryScreen extends StatelessWidget {
         const SizedBox(height: 8),
       ],
     ];
-  }
-
-  /// Registos agrupados por dia, do mais recente para o mais antigo.
-  List<List<Entry>> _groupByDay(List<Entry> entries) {
-    final sorted = [...entries]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    final groups = <List<Entry>>[];
-    for (final entry in sorted) {
-      if (groups.isNotEmpty && DateFormatter.isSameDay(groups.last.first.createdAt, entry.createdAt)) {
-        groups.last.add(entry);
-      } else {
-        groups.add([entry]);
-      }
-    }
-    return groups;
   }
 
   String _dayTitle(DateTime date) {

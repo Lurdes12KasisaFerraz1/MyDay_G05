@@ -8,7 +8,6 @@ import '../models/user.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_images.dart';
 import '../utils/app_routes.dart';
-import '../utils/text_search.dart';
 import '../utils/translations.dart';
 import '../widgets/app_background.dart';
 import '../widgets/app_text.dart';
@@ -63,9 +62,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final entries = hasQuery ? widget.diaryController.search(_query) : const [];
     final projects = hasQuery ? widget.projectController.searchProjects(_query) : const [];
     final groups = hasQuery ? widget.projectController.searchGroups(_query) : const [];
-    final people = hasQuery
-        ? widget.messageController.contacts.where((user) => TextSearch.matches(_query, [user.name, user.course])).toList()
-        : const <User>[];
+    final people = hasQuery ? widget.messageController.searchContacts(_query) : const <User>[];
     final hasResults = entries.isNotEmpty || projects.isNotEmpty || groups.isNotEmpty || people.isNotEmpty;
 
     return Scaffold(

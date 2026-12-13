@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../data/myday_api.dart';
 import '../models/challenge.dart';
+import '../models/people_list.dart';
 import '../models/post.dart';
 import '../models/study_group.dart';
 import '../models/user.dart';
 import '../utils/app_exception.dart';
+import '../utils/text_search.dart';
 import 'load_status.dart';
 
 /// Comunidade: o feed (A seguir, Descobrir, Grupos), a pesquisa, os
@@ -131,6 +133,19 @@ class CommunityController extends ChangeNotifier {
   /// Todas as pessoas do MyDay (de todas as instituições), com "sigo" e
   /// "segue-me". Usado nas listas de seguidores e de quem sigo.
   Future<List<User>> loadPeople() => _api.fetchPeople();
+
+  /// Pessoas de uma lista do ecrã de pessoas (sem o próprio [me]),
+  /// filtradas pela pesquisa por nome, curso ou instituição.
+  List<User> filterPeople(List<User> everyone, PeopleList list, {String query = '', User? me}) {
+    return [
+      for (final person in everyone)
+        if (me == null || !person.isSamePerson(me))
+          if (list == PeopleList.everyone ||
+              (list == PeopleList.followers && person.followsMe) ||
+              (list == PeopleList.following && person.iFollow))
+            if (query.trim().isEmpty || TextSearch.matches(query, [person.name, person.course])) person,
+    ];
+  }
 
   /// Perfil de uma pessoa, por exemplo depois de ler o código QR dela.
   Future<User> loadPerson(int userId) => _api.fetchPerson(userId);

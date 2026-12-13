@@ -16,6 +16,7 @@ import 'package:myday_app/controllers/settings_controller.dart';
 import 'package:myday_app/data/location_service.dart';
 import 'package:myday_app/data/pdf_export.dart';
 import 'package:myday_app/widgets/follower_stats_card.dart';
+import 'package:myday_app/models/people_list.dart';
 import 'package:myday_app/models/app_notification.dart';
 import 'package:myday_app/models/challenge.dart';
 import 'package:myday_app/models/entry.dart';
@@ -25,6 +26,7 @@ import 'package:myday_app/models/photo_choice.dart';
 import 'package:myday_app/models/subject.dart';
 import 'package:myday_app/models/post.dart';
 import 'package:myday_app/models/project.dart';
+import 'package:myday_app/models/user.dart';
 import 'package:myday_app/utils/app_exception.dart';
 import 'package:myday_app/utils/app_images.dart';
 import 'package:myday_app/utils/date_formatter.dart';
@@ -655,6 +657,19 @@ void main() {
       expect(diary.errorMessage, contains('npm run dev'));
     });
 
+    test('o Diário agrupa os registos por dia, do mais recente para o mais antigo', () async {
+      final (_, diary) = await _loaded(FakeServer());
+
+      final days = diary.entriesByDay;
+      expect(days.expand((day) => day), hasLength(diary.entries.length));
+      for (final day in days) {
+        expect(day.every((entry) => DateFormatter.isSameDay(entry.createdAt, day.first.createdAt)), isTrue);
+      }
+      for (var i = 1; i < days.length; i++) {
+        expect(days[i].first.createdAt.isBefore(days[i - 1].first.createdAt), isTrue);
+      }
+    });
+
     test('criar, editar e apagar um registo (CRUD)', () async {
       final (_, diary) = await _loaded(FakeServer());
 
@@ -1061,6 +1076,28 @@ void main() {
       await community.changeFollowing(ines, true);
       expect(community.peopleToDiscover.map((person) => person.name), isNot(contains('Inês Fonseca')));
       expect(server.sigo[8], contains(9));
+    });
+
+    test('as listas de pessoas filtram seguidores, quem sigo e a pesquisa', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final community = CommunityController(server.api);
+      final me = auth.currentUser;
+      final everyone = await community.loadPeople();
+
+      String names(List<User> people) => people.map((person) => person.name).join(', ');
+
+      // O Tiago segue o Diogo; o Diogo segue a Inês.
+      expect(names(community.filterPeople(everyone, PeopleList.followers, me: me)), 'Tiago Moreira');
+      expect(names(community.filterPeople(everyone, PeopleList.following, me: me)), 'Inês Fonseca');
+
+      // Todas as pessoas, sem o próprio, e a pesquisa por instituição.
+      final all = community.filterPeople(everyone, PeopleList.everyone, me: me);
+      expect(all.any((person) => person.isSamePerson(me!)), isFalse);
+      final fcul = community.filterPeople(everyone, PeopleList.everyone, query: 'fcul', me: me);
+      expect(fcul, isNotEmpty);
+      expect(fcul.every((person) => person.course.contains('FCUL')), isTrue);
+      expect(community.filterPeople(everyone, PeopleList.everyone, query: 'zzz', me: me), isEmpty);
     });
 
     test('o separador Grupos mostra os grupos e não publicações', () async {
@@ -1473,6 +1510,16 @@ void main() {
       expect(projects.searchProjects('calculo').map((p) => p.name), contains('Cálculo I'));
       expect(projects.searchGroups('quimica'), isNotEmpty);
       expect(diary.search('   '), isEmpty);
+    });
+
+    test('encontra pessoas pelo nome ou pela instituição, sem a própria conta', () async {
+      final server = FakeServer();
+      final auth = await _loggedIn(server, email: _diogo, password: _diogoPassword);
+      final messages = MessageController(server.api, auth);
+      await messages.load();
+
+      expect(messages.searchContacts('ines').map((user) => user.name), contains('Inês Fonseca'));
+      expect(messages.searchContacts('diogo'), isEmpty);
     });
   });
 

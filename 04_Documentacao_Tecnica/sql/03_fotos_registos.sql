@@ -1,0 +1,32 @@
+-- Fotografias que a Lurdes juntou aos registos de exemplo pela app.
+-- Os ficheiros estão em myday_api/uploads/notas/<id do registo>/ e o nome
+-- é a hora do envio em milissegundos. Correr depois do 02_inserts.sql.
+-- Para desfazer: delete from ficheiro where fic_caminho like 'uploads/notas/%';
+use myday;
+
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/1/1797162147288.png', 0, from_unixtime(1797162147288 / 1000) from nota where nta_id = 1;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/2/1797162165465.png', 0, from_unixtime(1797162165465 / 1000) from nota where nta_id = 2;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/3/1797117920738.png', 0, from_unixtime(1797117920738 / 1000) from nota where nta_id = 3;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/4/1797161737923.png', 0, from_unixtime(1797161737923 / 1000) from nota where nta_id = 4;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/4/1797161738179.png', 0, from_unixtime(1797161738179 / 1000) from nota where nta_id = 4;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/4/1797161738392.png', 0, from_unixtime(1797161738392 / 1000) from nota where nta_id = 4;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/4/1797161738610.png', 0, from_unixtime(1797161738610 / 1000) from nota where nta_id = 4;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/6/1797116497818.png', 0, from_unixtime(1797116497818 / 1000) from nota where nta_id = 6;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/7/1797115513455.jpeg', 0, from_unixtime(1797115513455 / 1000) from nota where nta_id = 7;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/8/1797075556019.jpeg', 0, from_unixtime(1797075556019 / 1000) from nota where nta_id = 8;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/8/1797115535796.jpeg', 0, from_unixtime(1797115535796 / 1000) from nota where nta_id = 8;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/11/1797115618291.jpeg', 0, from_unixtime(1797115618291 / 1000) from nota where nta_id = 11;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/12/1796916441367.png', 0, from_unixtime(1796916441367 / 1000) from nota where nta_id = 12;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/12/1797116991829.png', 0, from_unixtime(1797116991829 / 1000) from nota where nta_id = 12;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/13/1797116755448.jpeg', 0, from_unixtime(1797116755448 / 1000) from nota where nta_id = 13;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/20/1797151940183.png', 0, from_unixtime(1797151940183 / 1000) from nota where nta_id = 20;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/21/1797152259238.png', 0, from_unixtime(1797152259238 / 1000) from nota where nta_id = 21;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/22/1797152669218.png', 0, from_unixtime(1797152669218 / 1000) from nota where nta_id = 22;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/23/1797152650165.png', 0, from_unixtime(1797152650165 / 1000) from nota where nta_id = 23;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/25/1797116293046.jpeg', 0, from_unixtime(1797116293046 / 1000) from nota where nta_id = 25;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/26/1797116170408.jpeg', 0, from_unixtime(1797116170408 / 1000) from nota where nta_id = 26;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/27/1797117205334.png', 0, from_unixtime(1797117205334 / 1000) from nota where nta_id = 27;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/27/1797117205700.png', 0, from_unixtime(1797117205700 / 1000) from nota where nta_id = 27;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/27/1797117206037.png', 0, from_unixtime(1797117206037 / 1000) from nota where nta_id = 27;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/28/1797151668488.png', 0, from_unixtime(1797151668488 / 1000) from nota where nta_id = 28;
+insert into ficheiro (fic_prj_id, fic_nta_id, fic_tipo, fic_caminho, fic_tamanho, fic_dt_envio) select nta_prj_id, nta_id, 'foto', 'uploads/notas/29/1797151522866.png', 0, from_unixtime(1797151522866 / 1000) from nota where nta_id = 29;

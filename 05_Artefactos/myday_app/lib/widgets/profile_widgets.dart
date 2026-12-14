@@ -176,91 +176,96 @@ class SettingsCard extends StatelessWidget {
     return Container(
       decoration: AppTheme.card(),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          SettingSwitch(
-            title: 'Localização',
-            subtitle: 'Só quando adicionas a um registo',
-            value: settings.locationEnabled,
-            onChanged: settings.setLocation,
-          ),
-          SettingSwitch(
-            title: 'Microfone',
-            subtitle: 'Para juntar áudio ou vídeo a um registo',
-            value: settings.microphoneEnabled,
-            onChanged: settings.setMicrophone,
-          ),
-          SettingSwitch(
-            title: 'Lembretes diários',
-            subtitle: 'Avisos dos grupos e da sequência de dias',
-            value: settings.remindersEnabled,
-            onChanged: settings.setReminders,
-          ),
-          // Como no mockup: globo, "Língua" e a língua atual à direita.
-          ListTile(
-            leading:
-                const Icon(Icons.language_rounded, color: AppColors.textMuted),
-            minLeadingWidth: 24,
-            title: const AppText(
-              'Língua',
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white),
+      // Material transparente: os ListTile pintam o toque aqui e não por
+      // baixo do fundo do cartão (senão o Flutter avisa que fica invisível).
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            SettingSwitch(
+              title: 'Localização',
+              subtitle: 'Só quando adicionas a um registo',
+              value: settings.locationEnabled,
+              onChanged: settings.setLocation,
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppText(settings.language.nativeName,
-                    style: const TextStyle(
-                        fontSize: 14, color: AppColors.textMuted)),
-                const SizedBox(width: 4),
-                const Icon(Icons.chevron_right_rounded,
-                    color: AppColors.textMuted),
-              ],
+            SettingSwitch(
+              title: 'Microfone',
+              subtitle: 'Para juntar áudio ou vídeo a um registo',
+              value: settings.microphoneEnabled,
+              onChanged: settings.setMicrophone,
             ),
-            onTap: onLanguage,
-          ),
-          const Divider(height: 1, color: AppColors.surfaceBorder),
-          ListTile(
-            title: const AppText(
-              'Exportar os meus dados',
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white),
+            SettingSwitch(
+              title: 'Lembretes diários',
+              subtitle: 'Avisos dos grupos e da sequência de dias',
+              value: settings.remindersEnabled,
+              onChanged: settings.setReminders,
             ),
-            trailing:
-                const Icon(Icons.download_rounded, color: AppColors.textMuted),
-            onTap: onExport,
-          ),
-          if (onChangePassword != null) ...[
+            // Como no mockup: globo, "Língua" e a língua atual à direita.
+            ListTile(
+              leading:
+                  const Icon(Icons.language_rounded, color: AppColors.textMuted),
+              minLeadingWidth: 24,
+              title: const AppText(
+                'Língua',
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white),
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppText(settings.language.nativeName,
+                      style: const TextStyle(
+                          fontSize: 14, color: AppColors.textMuted)),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right_rounded,
+                      color: AppColors.textMuted),
+                ],
+              ),
+              onTap: onLanguage,
+            ),
             const Divider(height: 1, color: AppColors.surfaceBorder),
             ListTile(
               title: const AppText(
-                'Mudar palavra-passe',
+                'Exportar os meus dados',
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: Colors.white),
               ),
-              trailing: const Icon(Icons.lock_reset_rounded,
-                  color: AppColors.textMuted),
-              onTap: onChangePassword,
+              trailing:
+                  const Icon(Icons.download_rounded, color: AppColors.textMuted),
+              onTap: onExport,
+            ),
+            if (onChangePassword != null) ...[
+              const Divider(height: 1, color: AppColors.surfaceBorder),
+              ListTile(
+                title: const AppText(
+                  'Mudar palavra-passe',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white),
+                ),
+                trailing: const Icon(Icons.lock_reset_rounded,
+                    color: AppColors.textMuted),
+                onTap: onChangePassword,
+              ),
+            ],
+            const Divider(height: 1, color: AppColors.surfaceBorder),
+            ListTile(
+              title: const AppText(
+                'Apagar conta',
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.error),
+              ),
+              onTap: onDeleteAccount,
             ),
           ],
-          const Divider(height: 1, color: AppColors.surfaceBorder),
-          ListTile(
-            title: const AppText(
-              'Apagar conta',
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.error),
-            ),
-            onTap: onDeleteAccount,
-          ),
-        ],
+        ),
       ),
     );
   }

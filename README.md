@@ -64,6 +64,12 @@ npm run dev
 
 Verificar em: `http://localhost:3000/health`
 
+Se a base de dados for criada de novo (`01_create.sql` e `02_inserts.sql`), as fotos, vídeos e áudios enviados pela app continuam na pasta `uploads`, mas deixam de estar ligados aos registos. Para os ligar outra vez, com a API parada:
+
+```
+npm run recuperar
+```
+
 ### 3. Aplicação Flutter
 
 ```

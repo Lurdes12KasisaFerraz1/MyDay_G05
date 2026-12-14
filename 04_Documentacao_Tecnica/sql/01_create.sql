@@ -91,7 +91,7 @@ create table projeto (
 			primary key (prj_id)
 );
 
-create table partilha (
+create table utilizador_partilha (
 			par_id int not null auto_increment,
 			par_uti_id int not null,
 			par_prj_id int not null,
@@ -249,13 +249,13 @@ add constraint projeto_fk_disciplina
 foreign key (prj_dis_id) references disciplina(dis_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
-alter table partilha
-add constraint partilha_fk_utilizador
+alter table utilizador_partilha
+add constraint utilizador_partilha_fk_utilizador
 foreign key (par_uti_id) references utilizador(uti_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
-alter table partilha
-add constraint partilha_fk_projeto
+alter table utilizador_partilha
+add constraint utilizador_partilha_fk_projeto
 foreign key (par_prj_id) references projeto(prj_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
@@ -290,8 +290,8 @@ foreign key (com_nta_id) references nota(nta_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table comentario
-add constraint comentario_fk_partilha
-foreign key (com_par_id) references partilha(par_id)
+add constraint comentario_fk_utilizador_partilha
+foreign key (com_par_id) references utilizador_partilha(par_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table seguidor

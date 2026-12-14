@@ -19,7 +19,7 @@ function podeVerNota(quem) {
   return `(prj_uti_id = ${v}
            or nta_visibilidade = 'publico'
            or (nta_visibilidade = 'amigos' and ${segue(v, 'prj_uti_id')})
-           or exists (select 1 from partilha where par_prj_id = prj_id and par_uti_id = ${v}))`;
+           or exists (select 1 from utilizador_partilha where par_prj_id = prj_id and par_uti_id = ${v}))`;
 }
 
 // A mesma regra para os projetos, com prj_visibilidade.
@@ -29,7 +29,7 @@ function podeVerProjeto(quem) {
   return `(prj_uti_id = ${v}
            or prj_visibilidade = 'publico'
            or (prj_visibilidade = 'amigos' and ${segue(v, 'prj_uti_id')})
-           or exists (select 1 from partilha where par_prj_id = prj_id and par_uti_id = ${v}))`;
+           or exists (select 1 from utilizador_partilha where par_prj_id = prj_id and par_uti_id = ${v}))`;
 }
 
 module.exports = { idDe, segue, podeVerNota, podeVerProjeto };

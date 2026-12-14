@@ -91,13 +91,13 @@ async function apagar(id) {
     ['delete from favorito where fav_nta_id in (select nta_id from nota, projeto where nta_prj_id = prj_id and prj_uti_id = ?)', 1],
     ['delete from comentario where com_nta_id in (select nta_id from nota, projeto where nta_prj_id = prj_id and prj_uti_id = ?)', 1],
     // 2. Comentários feitos através de partilhas que vão desaparecer.
-    ['delete from comentario where com_par_id in (select par_id from partilha, projeto where par_prj_id = prj_id and prj_uti_id = ?)', 1],
-    ['delete from comentario where com_par_id in (select par_id from partilha where par_uti_id = ?)', 1],
+    ['delete from comentario where com_par_id in (select par_id from utilizador_partilha, projeto where par_prj_id = prj_id and prj_uti_id = ?)', 1],
+    ['delete from comentario where com_par_id in (select par_id from utilizador_partilha where par_uti_id = ?)', 1],
     // 3. Os projetos e o que lhes pertence (os ficheiros antes das notas,
     // porque fic_nta_id aponta para a nota).
     ['delete from ficheiro where fic_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 1],
     ['delete from nota where nta_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 1],
-    ['delete from partilha where par_uti_id = ? or par_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 2],
+    ['delete from utilizador_partilha where par_uti_id = ? or par_prj_id in (select prj_id from projeto where prj_uti_id = ?)', 2],
     ['delete from projeto where prj_uti_id = ?', 1],
     // 4. Relações com outras pessoas.
     ['delete from favorito where fav_uti_id = ?', 1],

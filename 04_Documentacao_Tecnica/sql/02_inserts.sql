@@ -106,16 +106,16 @@ insert into projeto (prj_name, prj_uti_id, prj_dis_id, prj_descricao, prj_visibi
 insert into projeto (prj_name, prj_uti_id, prj_dis_id, prj_descricao, prj_visibilidade, prj_dt_criacao) values ('App de horários em Flutter',8,5,'Desenvolvimento de uma app de horários para a turma, em Flutter.','publico',str_to_date('2026.11.08 18:00','%Y.%m.%d %H:%i'));   # 4 - Diogo (IADE)
 insert into projeto (prj_name, prj_uti_id, prj_dis_id, prj_descricao, prj_visibilidade, prj_dt_criacao) values ('Cálculo I: derivadas e integrais',14,4,'Resumos e exercícios resolvidos de Cálculo I.','publico',str_to_date('2026.11.06 16:00','%Y.%m.%d %H:%i'));   # 5 - Tiago (FCUL)
 
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (3,1,'editar',str_to_date('2026.11.03 20:00','%Y.%m.%d %H:%i'));   # 1  - Rodrigo
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (8,1,'ver',str_to_date('2026.11.04 20:00','%Y.%m.%d %H:%i'));   # 2
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (12,1,'ver',str_to_date('2026.11.05 20:00','%Y.%m.%d %H:%i'));   # 3
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (5,2,'editar',str_to_date('2026.11.04 20:00','%Y.%m.%d %H:%i'));   # 4
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (9,2,'ver',str_to_date('2026.11.05 20:00','%Y.%m.%d %H:%i'));   # 5
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (14,2,'ver',str_to_date('2026.11.06 20:00','%Y.%m.%d %H:%i'));   # 6
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (13,2,'ver',str_to_date('2026.11.04 20:00','%Y.%m.%d %H:%i'));   # 7
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (6,3,'editar',str_to_date('2026.11.06 20:00','%Y.%m.%d %H:%i'));   # 8
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (10,3,'ver',str_to_date('2026.11.07 20:00','%Y.%m.%d %H:%i'));   # 9
-insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (11,3,'ver',str_to_date('2026.11.05 20:00','%Y.%m.%d %H:%i'));   # 10
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (3,1,'editar',str_to_date('2026.11.03 20:00','%Y.%m.%d %H:%i'));   # 1  - Rodrigo
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (8,1,'ver',str_to_date('2026.11.04 20:00','%Y.%m.%d %H:%i'));   # 2
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (12,1,'ver',str_to_date('2026.11.05 20:00','%Y.%m.%d %H:%i'));   # 3
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (5,2,'editar',str_to_date('2026.11.04 20:00','%Y.%m.%d %H:%i'));   # 4
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (9,2,'ver',str_to_date('2026.11.05 20:00','%Y.%m.%d %H:%i'));   # 5
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (14,2,'ver',str_to_date('2026.11.06 20:00','%Y.%m.%d %H:%i'));   # 6
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (13,2,'ver',str_to_date('2026.11.04 20:00','%Y.%m.%d %H:%i'));   # 7
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (6,3,'editar',str_to_date('2026.11.06 20:00','%Y.%m.%d %H:%i'));   # 8
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (10,3,'ver',str_to_date('2026.11.07 20:00','%Y.%m.%d %H:%i'));   # 9
+insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (11,3,'ver',str_to_date('2026.11.05 20:00','%Y.%m.%d %H:%i'));   # 10
 
 insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (7,'Laboratório de Química Orgânica','Preparação das aulas práticas de laboratório',str_to_date('2026.10.15 12:00','%Y.%m.%d %H:%i'));   # 1
 insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (2,'Estudo de Bases de Dados','Sessões de estudo para o teste de BD',str_to_date('2026.10.18 18:00','%Y.%m.%d %H:%i'));   # 2 - Lurdes

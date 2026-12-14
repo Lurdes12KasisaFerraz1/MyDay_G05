@@ -86,7 +86,7 @@ async function comunidade({ quem, feed, pesquisa }) {
 async function comentarios(notaId) {
   const [rows] = await db.query(
     `select com_id, com_texto, com_dt_criacao, uti_id, uti_name, uti_foto, uti_curso, uti_instituicao
-       from comentario, partilha, utilizador
+       from comentario, utilizador_partilha, utilizador
       where com_par_id = par_id and par_uti_id = uti_id and com_nta_id = ?
       order by com_dt_criacao`,
     [notaId],
@@ -98,7 +98,7 @@ async function comentarios(notaId) {
 async function comentario(notaId, comentarioId) {
   const [rows] = await db.query(
     `select com_id, par_uti_id as autor_id
-       from comentario, partilha
+       from comentario, utilizador_partilha
       where com_par_id = par_id and com_id = ? and com_nta_id = ?`,
     [comentarioId, notaId],
   );
@@ -116,13 +116,13 @@ async function comentar({ notaId, projetoId, utilizadorId, texto }) {
   try {
     await ligacao.beginTransaction();
     const [partilhas] = await ligacao.query(
-      'select par_id from partilha where par_uti_id = ? and par_prj_id = ? order by par_id limit 1',
+      'select par_id from utilizador_partilha where par_uti_id = ? and par_prj_id = ? order by par_id limit 1',
       [utilizadorId, projetoId],
     );
     let partilhaId = partilhas[0]?.par_id;
     if (!partilhaId) {
       const [nova] = await ligacao.query(
-        "insert into partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (?, ?, 'ver', now())",
+        "insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (?, ?, 'ver', now())",
         [utilizadorId, projetoId],
       );
       partilhaId = nova.insertId;

@@ -1,12 +1,12 @@
 const db = require('../config/db');
 
 // Grupos com o número de projetos partilhados entre membros: projetos de um
-// membro que foram partilhados (tabela partilha) com outro membro do grupo.
+// membro que foram partilhados (tabela utilizador_partilha) com outro membro do grupo.
 async function listar() {
   const [rows] = await db.query(
     `select gru_id, gru_nome, gru_descricao, gru_dt_criacao, gru_criador_id,
             (select count(distinct prj_id)
-               from projeto, partilha, utilizador_grupo dono, utilizador_grupo outro
+               from projeto, utilizador_partilha, utilizador_grupo dono, utilizador_grupo outro
               where par_prj_id = prj_id
                 and dono.ugr_gru_id = gru_id and dono.ugr_uti_id = prj_uti_id
                 and outro.ugr_gru_id = gru_id and outro.ugr_uti_id = par_uti_id

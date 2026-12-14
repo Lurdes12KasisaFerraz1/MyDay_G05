@@ -104,10 +104,10 @@ async function apagar(id) {
     'delete from nota_tag where ntg_nta_id in (select nta_id from nota where nta_prj_id = ?)',
     'delete from favorito where fav_nta_id in (select nta_id from nota where nta_prj_id = ?)',
     'delete from comentario where com_nta_id in (select nta_id from nota where nta_prj_id = ?)',
-    'delete from comentario where com_par_id in (select par_id from partilha where par_prj_id = ?)',
+    'delete from comentario where com_par_id in (select par_id from utilizador_partilha where par_prj_id = ?)',
     'delete from ficheiro where fic_prj_id = ?',
     'delete from nota where nta_prj_id = ?',
-    'delete from partilha where par_prj_id = ?',
+    'delete from utilizador_partilha where par_prj_id = ?',
     'delete from projeto where prj_id = ?',
   ];
   try {

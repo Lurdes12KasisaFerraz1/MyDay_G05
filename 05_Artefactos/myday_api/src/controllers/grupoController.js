@@ -243,7 +243,7 @@ async function apagarMensagem(req, res, next) {
     const mensagem = await grupoModel.mensagem(id, mensagemId);
     if (!mensagem) throw new ErroApi(404, 'Mensagem não encontrada.');
     const souDono = (await grupoModel.papel(id, req.utilizador.id)) === 'dono';
-    if (mensagem.msg_remetente_id !== req.utilizador.id && !souDono) {
+    if (mensagem.msg_remetente_uti_id !== req.utilizador.id && !souDono) {
       throw new ErroApi(403, 'Só quem escreveu a mensagem ou o dono do grupo a pode apagar.');
     }
     await grupoModel.apagarMensagem(mensagemId);

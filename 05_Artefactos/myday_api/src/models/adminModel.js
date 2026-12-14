@@ -119,7 +119,7 @@ async function publicacoesRecentes() {
 async function seguidoresPorEstudante() {
   const [rows] = await db.query(
     `select uti_id, uti_name, uti_foto,
-            (select count(*) from seguidor where seg_seguido_id = uti_id) as seguidores
+            (select count(*) from seguidor where seg_seguido_uti_id = uti_id) as seguidores
        from utilizador
       where uti_id not in (select adm_uti_id from admin)
       order by seguidores desc`,

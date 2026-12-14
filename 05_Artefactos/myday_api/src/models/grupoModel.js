@@ -4,7 +4,7 @@ const db = require('../config/db');
 // membro que foram partilhados (tabela utilizador_partilha) com outro membro do grupo.
 async function listar() {
   const [rows] = await db.query(
-    `select gru_id, gru_nome, gru_descricao, gru_dt_criacao, gru_criador_id,
+    `select gru_id, gru_nome, gru_descricao, gru_dt_criacao, gru_uti_id,
             (select count(distinct prj_id)
                from projeto, utilizador_partilha, utilizador_grupo dono, utilizador_grupo outro
               where par_prj_id = prj_id
@@ -62,7 +62,7 @@ async function criar(criadorId, nome, descricao) {
   try {
     await ligacao.beginTransaction();
     const [result] = await ligacao.query(
-      'insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (?, ?, ?, now())',
+      'insert into grupo (gru_uti_id, gru_nome, gru_descricao, gru_dt_criacao) values (?, ?, ?, now())',
       [criadorId, nome, descricao],
     );
     await ligacao.query(
@@ -92,7 +92,7 @@ async function mensagens(grupoId) {
   const [rows] = await db.query(
     `select msg_id, msg_texto, msg_dt_envio, uti_id, uti_name, uti_foto, uti_curso, uti_instituicao
        from mensagem, utilizador
-      where msg_gru_id = ? and msg_remetente_id = uti_id
+      where msg_gru_id = ? and msg_remetente_uti_id = uti_id
       order by msg_dt_envio`,
     [grupoId],
   );
@@ -101,7 +101,7 @@ async function mensagens(grupoId) {
 
 async function enviarMensagem(grupoId, remetenteId, texto) {
   await db.query(
-    `insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio)
+    `insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio)
      values (?, null, ?, ?, null, now())`,
     [remetenteId, grupoId, texto],
   );
@@ -138,7 +138,7 @@ async function apagar(grupoId) {
 // Uma mensagem da conversa do grupo (para saber quem a escreveu).
 async function mensagem(grupoId, mensagemId) {
   const [rows] = await db.query(
-    'select msg_id, msg_remetente_id from mensagem where msg_id = ? and msg_gru_id = ?',
+    'select msg_id, msg_remetente_uti_id from mensagem where msg_id = ? and msg_gru_id = ?',
     [mensagemId, grupoId],
   );
   return rows[0] ?? null;

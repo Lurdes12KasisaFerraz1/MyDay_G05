@@ -23,8 +23,8 @@ create table admin (
 
 create table mensagem (
 			msg_id int not null auto_increment,
-			msg_remetente_id int not null,
-			msg_destinatario_id int,
+			msg_remetente_uti_id int not null,
+			msg_destinatario_uti_id int,
 			msg_gru_id int,
 			msg_texto text not null,
 			msg_dt_leitura datetime,
@@ -53,7 +53,7 @@ create table utilizador_desafio (
 
 create table grupo (
 			gru_id int not null auto_increment,
-			gru_criador_id int not null,
+			gru_uti_id int not null,
 			gru_nome VARCHAR(100) not null,
 			gru_descricao VARCHAR(500),
 			gru_dt_criacao datetime not null,
@@ -149,8 +149,8 @@ create table comentario (
 
 create table seguidor (
 			seg_id int not null auto_increment,
-			seg_seguidor_id int not null,
-			seg_seguido_id int not null,
+			seg_seguidor_uti_id int not null,
+			seg_seguido_uti_id int not null,
 			seg_dt_inicio datetime not null,
 			primary key (seg_id)
 );
@@ -186,12 +186,12 @@ ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table mensagem
 add constraint mensagem_fk_remetente
-foreign key (msg_remetente_id) references utilizador(uti_id)
+foreign key (msg_remetente_uti_id) references utilizador(uti_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table mensagem
 add constraint mensagem_fk_destinatario
-foreign key (msg_destinatario_id) references utilizador(uti_id)
+foreign key (msg_destinatario_uti_id) references utilizador(uti_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table mensagem
@@ -216,7 +216,7 @@ ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table grupo
 add constraint grupo_fk_utilizador
-foreign key (gru_criador_id) references utilizador(uti_id)
+foreign key (gru_uti_id) references utilizador(uti_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table utilizador_grupo
@@ -296,12 +296,12 @@ ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table seguidor
 add constraint seguidor_fk_seguidor
-foreign key (seg_seguidor_id) references utilizador(uti_id)
+foreign key (seg_seguidor_uti_id) references utilizador(uti_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table seguidor
 add constraint seguidor_fk_seguido
-foreign key (seg_seguido_id) references utilizador(uti_id)
+foreign key (seg_seguido_uti_id) references utilizador(uti_id)
 ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 alter table favorito

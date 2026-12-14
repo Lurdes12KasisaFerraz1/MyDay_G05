@@ -8,7 +8,7 @@ function idDe(quem) {
 
 // segue(v, x): o utilizador v segue x.
 function segue(v, coluna) {
-  return `exists (select 1 from seguidor where seg_seguidor_id = ${v} and seg_seguido_id = ${coluna})`;
+  return `exists (select 1 from seguidor where seg_seguidor_uti_id = ${v} and seg_seguido_uti_id = ${coluna})`;
 }
 
 // Uma nota vê-se se for do próprio, pública, "só amigos" de alguém que

@@ -19,41 +19,41 @@ insert into utilizador (uti_name, uti_nome_utilizador, uti_email, uti_password, 
 insert into admin (adm_uti_id) values (4);   # 1 - Cristiano Zanzala (administrador principal)
 insert into admin (adm_uti_id) values (1);   # 2 - Carla Sebastião
 
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (7,5,str_to_date('2026.10.01 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (5,7,str_to_date('2026.10.02 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (9,7,str_to_date('2026.10.03 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (14,7,str_to_date('2026.10.04 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (13,7,str_to_date('2026.10.05 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (6,13,str_to_date('2026.10.06 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (13,6,str_to_date('2026.10.07 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (10,13,str_to_date('2026.10.08 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (13,10,str_to_date('2026.10.09 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (11,13,str_to_date('2026.10.10 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (13,11,str_to_date('2026.10.11 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (3,2,str_to_date('2026.10.12 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,3,str_to_date('2026.10.13 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (8,2,str_to_date('2026.10.14 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (12,2,str_to_date('2026.10.15 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (15,11,str_to_date('2026.10.16 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (11,15,str_to_date('2026.10.17 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,7,str_to_date('2026.10.18 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (7,2,str_to_date('2026.10.19 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,8,str_to_date('2026.10.20 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (11,2,str_to_date('2026.10.21 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (15,2,str_to_date('2026.10.22 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (7,5,str_to_date('2026.10.01 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (5,7,str_to_date('2026.10.02 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (9,7,str_to_date('2026.10.03 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (14,7,str_to_date('2026.10.04 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (13,7,str_to_date('2026.10.05 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (6,13,str_to_date('2026.10.06 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (13,6,str_to_date('2026.10.07 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (10,13,str_to_date('2026.10.08 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (13,10,str_to_date('2026.10.09 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (11,13,str_to_date('2026.10.10 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (13,11,str_to_date('2026.10.11 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (3,2,str_to_date('2026.10.12 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (2,3,str_to_date('2026.10.13 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (8,2,str_to_date('2026.10.14 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (12,2,str_to_date('2026.10.15 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (15,11,str_to_date('2026.10.16 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (11,15,str_to_date('2026.10.17 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (2,7,str_to_date('2026.10.18 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (7,2,str_to_date('2026.10.19 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (2,8,str_to_date('2026.10.20 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (11,2,str_to_date('2026.10.21 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (15,2,str_to_date('2026.10.22 18:00','%Y.%m.%d %H:%i'));
 # Seguidores entre instituições (FCUL e IADE) e entre cursos diferentes.
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (5,2,str_to_date('2026.10.23 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (9,8,str_to_date('2026.10.24 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (14,2,str_to_date('2026.10.25 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (7,8,str_to_date('2026.10.26 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (13,2,str_to_date('2026.10.27 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (6,8,str_to_date('2026.10.28 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (10,2,str_to_date('2026.10.29 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,14,str_to_date('2026.10.30 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (8,14,str_to_date('2026.10.31 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (12,7,str_to_date('2026.11.01 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (3,14,str_to_date('2026.11.02 18:00','%Y.%m.%d %H:%i'));
-insert into seguidor (seg_seguidor_id, seg_seguido_id, seg_dt_inicio) values (2,11,str_to_date('2026.11.03 18:00','%Y.%m.%d %H:%i'));   # Lurdes segue a Mariana
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (5,2,str_to_date('2026.10.23 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (9,8,str_to_date('2026.10.24 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (14,2,str_to_date('2026.10.25 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (7,8,str_to_date('2026.10.26 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (13,2,str_to_date('2026.10.27 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (6,8,str_to_date('2026.10.28 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (10,2,str_to_date('2026.10.29 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (2,14,str_to_date('2026.10.30 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (8,14,str_to_date('2026.10.31 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (12,7,str_to_date('2026.11.01 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (3,14,str_to_date('2026.11.02 18:00','%Y.%m.%d %H:%i'));
+insert into seguidor (seg_seguidor_uti_id, seg_seguido_uti_id, seg_dt_inicio) values (2,11,str_to_date('2026.11.03 18:00','%Y.%m.%d %H:%i'));   # Lurdes segue a Mariana
 
 insert into disciplina (dis_nome, dis_area) values ('Bases de Dados','Informática');   # 1
 insert into disciplina (dis_nome, dis_area) values ('Química Orgânica','Química');   # 2
@@ -117,10 +117,10 @@ insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_p
 insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (10,3,'ver',str_to_date('2026.11.07 20:00','%Y.%m.%d %H:%i'));   # 9
 insert into utilizador_partilha (par_uti_id, par_prj_id, par_permissao, par_dt_partilha) values (11,3,'ver',str_to_date('2026.11.05 20:00','%Y.%m.%d %H:%i'));   # 10
 
-insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (7,'Laboratório de Química Orgânica','Preparação das aulas práticas de laboratório',str_to_date('2026.10.15 12:00','%Y.%m.%d %H:%i'));   # 1
-insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (2,'Estudo de Bases de Dados','Sessões de estudo para o teste de BD',str_to_date('2026.10.18 18:00','%Y.%m.%d %H:%i'));   # 2 - Lurdes
-insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (11,'Ilustração científica','Desenho de células e estruturas biológicas',str_to_date('2026.10.22 15:00','%Y.%m.%d %H:%i'));   # 3
-insert into grupo (gru_criador_id, gru_nome, gru_descricao, gru_dt_criacao) values (2,'Jantares de sexta','Combinar os jantares de sexta-feira',str_to_date('2026.10.25 22:00','%Y.%m.%d %H:%i'));   # 4 - Lurdes
+insert into grupo (gru_uti_id, gru_nome, gru_descricao, gru_dt_criacao) values (7,'Laboratório de Química Orgânica','Preparação das aulas práticas de laboratório',str_to_date('2026.10.15 12:00','%Y.%m.%d %H:%i'));   # 1
+insert into grupo (gru_uti_id, gru_nome, gru_descricao, gru_dt_criacao) values (2,'Estudo de Bases de Dados','Sessões de estudo para o teste de BD',str_to_date('2026.10.18 18:00','%Y.%m.%d %H:%i'));   # 2 - Lurdes
+insert into grupo (gru_uti_id, gru_nome, gru_descricao, gru_dt_criacao) values (11,'Ilustração científica','Desenho de células e estruturas biológicas',str_to_date('2026.10.22 15:00','%Y.%m.%d %H:%i'));   # 3
+insert into grupo (gru_uti_id, gru_nome, gru_descricao, gru_dt_criacao) values (2,'Jantares de sexta','Combinar os jantares de sexta-feira',str_to_date('2026.10.25 22:00','%Y.%m.%d %H:%i'));   # 4 - Lurdes
 
 insert into utilizador_grupo (ugr_uti_id, ugr_gru_id, ugr_papel, ugr_dt_entrada) values (7,1,'dono',str_to_date('2026.10.17 12:00','%Y.%m.%d %H:%i'));
 insert into utilizador_grupo (ugr_uti_id, ugr_gru_id, ugr_papel, ugr_dt_entrada) values (5,1,'membro',str_to_date('2026.10.18 18:00','%Y.%m.%d %H:%i'));
@@ -253,27 +253,27 @@ insert into comentario (com_nta_id, com_par_id, com_texto, com_dt_criacao) value
 insert into comentario (com_nta_id, com_par_id, com_texto, com_dt_criacao) values (7,2,'Esta passagem para tabelas ajudou-me muito.',str_to_date('2026.11.10 20:00','%Y.%m.%d %H:%i'));   # Diogo
 insert into comentario (com_nta_id, com_par_id, com_texto, com_dt_criacao) values (8,1,'Testei as consultas e funcionam todas.',str_to_date('2026.11.17 10:00','%Y.%m.%d %H:%i'));   # Rodrigo
 
-insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (9,7,'Podes mandar-me as fotos dos cristais?',str_to_date('2026.11.10 19:40','%Y.%m.%d %H:%i'),str_to_date('2026.11.10 19:30','%Y.%m.%d %H:%i'));
-insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (7,9,'Já estão no projeto, partilhei contigo.',str_to_date('2026.11.10 19:50','%Y.%m.%d %H:%i'),str_to_date('2026.11.10 19:45','%Y.%m.%d %H:%i'));
-insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,13,'Posso desenhar as células que observaste?',null,str_to_date('2026.11.12 16:00','%Y.%m.%d %H:%i'));
-insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (3,2,'Já passei o modelo ER para tabelas.',str_to_date('2026.11.14 22:10','%Y.%m.%d %H:%i'),str_to_date('2026.11.14 22:00','%Y.%m.%d %H:%i'));   # Rodrigo -> Lurdes
-insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,3,'Ótimo, vou juntar ao projeto.',null,str_to_date('2026.11.14 22:15','%Y.%m.%d %H:%i'));   # Lurdes -> Rodrigo
-insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,2,'Olá Lurdes! Vi o teu projeto de BD e adorei o modelo ER que puseste nos registos.',null,str_to_date('2026.12.12 18:40','%Y.%m.%d %H:%i'));   # Mariana para a Lurdes
-insert into mensagem (msg_remetente_id, msg_destinatario_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,2,'Sou de Design no IADE e gostava de o desenhar como uma ilustração, com as entidades e as ligações. Posso usar as tuas fotos como base?',null,str_to_date('2026.12.12 18:42','%Y.%m.%d %H:%i'));   # Mariana para a Lurdes
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Pessoal, quando acabarem as apresentações e os testes, fazemos o jantar de fim de semestre?',null,str_to_date('2026.12.10 20:00','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (5,4,'Sim! A minha última apresentação é na quinta, dia 17.',null,str_to_date('2026.12.10 20:04','%Y.%m.%d %H:%i'));   # Jantares de sexta - Ana
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (14,4,'O meu último teste também é na quinta. Sexta, dia 18, dá-me jeito.',null,str_to_date('2026.12.10 20:06','%Y.%m.%d %H:%i'));   # Jantares de sexta - Tiago
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (9,4,'Sexta, dia 18, para mim também. A que horas?',null,str_to_date('2026.12.10 20:10','%Y.%m.%d %H:%i'));   # Jantares de sexta - Inês
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,4,'Às 20h? Assim dá para descansar um bocado depois das aulas.',null,str_to_date('2026.12.10 20:12','%Y.%m.%d %H:%i'));   # Jantares de sexta - Mariana
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (6,4,'Fechado, às 20h. Onde vamos?',null,str_to_date('2026.12.10 20:15','%Y.%m.%d %H:%i'));   # Jantares de sexta - Bruno
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Pode ser no JNcQUOI, na Avenida da Liberdade? Fica bem para todos.',null,str_to_date('2026.12.10 20:18','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (5,4,'Boa ideia! Nunca lá fui e dizem que é lindo.',null,str_to_date('2026.12.10 20:21','%Y.%m.%d %H:%i'));   # Jantares de sexta - Ana
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (14,4,'Alguém liga a reservar? Somos 6.',null,str_to_date('2026.12.10 20:25','%Y.%m.%d %H:%i'));   # Jantares de sexta - Tiago
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Já liguei para o JNcQUOI: mesa para 6 na sexta, dia 18, a partir das 20h.',null,str_to_date('2026.12.11 12:30','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (9,4,'Perfeito! Até lá é só aguentar as apresentações.',null,str_to_date('2026.12.11 12:34','%Y.%m.%d %H:%i'));   # Jantares de sexta - Inês
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,4,'E depois do jantar vamos ao Bairro Alto festejar o fim do semestre?',null,str_to_date('2026.12.11 12:40','%Y.%m.%d %H:%i'));   # Jantares de sexta - Mariana
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (6,4,'Conta comigo para o Bairro Alto! Mas primeiro tenho de sobreviver ao teste de BD.',null,str_to_date('2026.12.11 12:45','%Y.%m.%d %H:%i'));   # Jantares de sexta - Bruno
-insert into mensagem (msg_remetente_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Combinado: jantar a partir das 20h e depois Bairro Alto. Força a todos nas apresentações e nos testes!',null,str_to_date('2026.12.12 10:15','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
+insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (9,7,'Podes mandar-me as fotos dos cristais?',str_to_date('2026.11.10 19:40','%Y.%m.%d %H:%i'),str_to_date('2026.11.10 19:30','%Y.%m.%d %H:%i'));
+insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (7,9,'Já estão no projeto, partilhei contigo.',str_to_date('2026.11.10 19:50','%Y.%m.%d %H:%i'),str_to_date('2026.11.10 19:45','%Y.%m.%d %H:%i'));
+insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,13,'Posso desenhar as células que observaste?',null,str_to_date('2026.11.12 16:00','%Y.%m.%d %H:%i'));
+insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (3,2,'Já passei o modelo ER para tabelas.',str_to_date('2026.11.14 22:10','%Y.%m.%d %H:%i'),str_to_date('2026.11.14 22:00','%Y.%m.%d %H:%i'));   # Rodrigo -> Lurdes
+insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,3,'Ótimo, vou juntar ao projeto.',null,str_to_date('2026.11.14 22:15','%Y.%m.%d %H:%i'));   # Lurdes -> Rodrigo
+insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,2,'Olá Lurdes! Vi o teu projeto de BD e adorei o modelo ER que puseste nos registos.',null,str_to_date('2026.12.12 18:40','%Y.%m.%d %H:%i'));   # Mariana para a Lurdes
+insert into mensagem (msg_remetente_uti_id, msg_destinatario_uti_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,2,'Sou de Design no IADE e gostava de o desenhar como uma ilustração, com as entidades e as ligações. Posso usar as tuas fotos como base?',null,str_to_date('2026.12.12 18:42','%Y.%m.%d %H:%i'));   # Mariana para a Lurdes
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Pessoal, quando acabarem as apresentações e os testes, fazemos o jantar de fim de semestre?',null,str_to_date('2026.12.10 20:00','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (5,4,'Sim! A minha última apresentação é na quinta, dia 17.',null,str_to_date('2026.12.10 20:04','%Y.%m.%d %H:%i'));   # Jantares de sexta - Ana
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (14,4,'O meu último teste também é na quinta. Sexta, dia 18, dá-me jeito.',null,str_to_date('2026.12.10 20:06','%Y.%m.%d %H:%i'));   # Jantares de sexta - Tiago
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (9,4,'Sexta, dia 18, para mim também. A que horas?',null,str_to_date('2026.12.10 20:10','%Y.%m.%d %H:%i'));   # Jantares de sexta - Inês
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,4,'Às 20h? Assim dá para descansar um bocado depois das aulas.',null,str_to_date('2026.12.10 20:12','%Y.%m.%d %H:%i'));   # Jantares de sexta - Mariana
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (6,4,'Fechado, às 20h. Onde vamos?',null,str_to_date('2026.12.10 20:15','%Y.%m.%d %H:%i'));   # Jantares de sexta - Bruno
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Pode ser no JNcQUOI, na Avenida da Liberdade? Fica bem para todos.',null,str_to_date('2026.12.10 20:18','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (5,4,'Boa ideia! Nunca lá fui e dizem que é lindo.',null,str_to_date('2026.12.10 20:21','%Y.%m.%d %H:%i'));   # Jantares de sexta - Ana
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (14,4,'Alguém liga a reservar? Somos 6.',null,str_to_date('2026.12.10 20:25','%Y.%m.%d %H:%i'));   # Jantares de sexta - Tiago
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Já liguei para o JNcQUOI: mesa para 6 na sexta, dia 18, a partir das 20h.',null,str_to_date('2026.12.11 12:30','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (9,4,'Perfeito! Até lá é só aguentar as apresentações.',null,str_to_date('2026.12.11 12:34','%Y.%m.%d %H:%i'));   # Jantares de sexta - Inês
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (11,4,'E depois do jantar vamos ao Bairro Alto festejar o fim do semestre?',null,str_to_date('2026.12.11 12:40','%Y.%m.%d %H:%i'));   # Jantares de sexta - Mariana
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (6,4,'Conta comigo para o Bairro Alto! Mas primeiro tenho de sobreviver ao teste de BD.',null,str_to_date('2026.12.11 12:45','%Y.%m.%d %H:%i'));   # Jantares de sexta - Bruno
+insert into mensagem (msg_remetente_uti_id, msg_gru_id, msg_texto, msg_dt_leitura, msg_dt_envio) values (2,4,'Combinado: jantar a partir das 20h e depois Bairro Alto. Força a todos nas apresentações e nos testes!',null,str_to_date('2026.12.12 10:15','%Y.%m.%d %H:%i'));   # Jantares de sexta - Lurdes
 
 insert into lembrete (lem_uti_id, lem_gru_id, lem_titulo, lem_hora, lem_dias_semana, lem_ativo) values (7,1,'Levar bata e óculos para o laboratório','08:30:00',2,true);   # terça
 insert into lembrete (lem_uti_id, lem_gru_id, lem_titulo, lem_hora, lem_dias_semana, lem_ativo) values (2,2,'Sessão de estudo de BD','18:30:00',31,true);   # dias úteis - Lurdes

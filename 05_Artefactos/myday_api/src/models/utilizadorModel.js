@@ -101,15 +101,15 @@ async function apagar(id) {
     ['delete from projeto where prj_uti_id = ?', 1],
     // 4. Relações com outras pessoas.
     ['delete from favorito where fav_uti_id = ?', 1],
-    ['delete from seguidor where seg_seguidor_id = ? or seg_seguido_id = ?', 2],
-    ['delete from mensagem where msg_remetente_id = ? or msg_destinatario_id = ?', 2],
+    ['delete from seguidor where seg_seguidor_uti_id = ? or seg_seguido_uti_id = ?', 2],
+    ['delete from mensagem where msg_remetente_uti_id = ? or msg_destinatario_uti_id = ?', 2],
     ['delete from utilizador_desafio where ude_uti_id = ?', 1],
     ['delete from utilizador_disciplina where udi_uti_id = ?', 1],
     // 5. Grupos: as mensagens, os lembretes e os membros dos grupos que criou, depois os grupos.
-    ['delete from mensagem where msg_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 1],
-    ['delete from lembrete where lem_uti_id = ? or lem_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 2],
-    ['delete from utilizador_grupo where ugr_uti_id = ? or ugr_gru_id in (select gru_id from grupo where gru_criador_id = ?)', 2],
-    ['delete from grupo where gru_criador_id = ?', 1],
+    ['delete from mensagem where msg_gru_id in (select gru_id from grupo where gru_uti_id = ?)', 1],
+    ['delete from lembrete where lem_uti_id = ? or lem_gru_id in (select gru_id from grupo where gru_uti_id = ?)', 2],
+    ['delete from utilizador_grupo where ugr_uti_id = ? or ugr_gru_id in (select gru_id from grupo where gru_uti_id = ?)', 2],
+    ['delete from grupo where gru_uti_id = ?', 1],
     // 6. Por fim, a conta.
     ['delete from utilizador where uti_id = ?', 1],
   ];

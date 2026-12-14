@@ -6,8 +6,8 @@ const { pessoaJson } = require('../utils/pessoas');
 function paraJson(m) {
   return {
     id: m.msg_id,
-    remetenteId: m.msg_remetente_id,
-    destinatarioId: m.msg_destinatario_id,
+    remetenteId: m.msg_remetente_uti_id,
+    destinatarioId: m.msg_destinatario_uti_id,
     texto: m.msg_texto,
     dataEnvio: m.msg_dt_envio,
     dataLeitura: m.msg_dt_leitura,
@@ -62,7 +62,7 @@ async function apagar(req, res, next) {
     if (!Number.isInteger(id) || id <= 0) throw new ErroApi(400, 'O id tem de ser um número inteiro positivo.');
     const mensagem = await mensagemModel.obter(id);
     if (!mensagem) throw new ErroApi(404, 'Mensagem não encontrada.');
-    if (mensagem.msg_remetente_id !== req.utilizador.id) {
+    if (mensagem.msg_remetente_uti_id !== req.utilizador.id) {
       throw new ErroApi(403, 'Só podes apagar as mensagens que enviaste.');
     }
     await mensagemModel.apagar(id);

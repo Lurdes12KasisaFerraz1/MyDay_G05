@@ -801,4 +801,7 @@ const Map<String, String> englishTexts = {
   // Setas das fotos do registo.
   'Foto anterior': 'Previous photo',
   'Foto seguinte': 'Next photo',
+
+  // Foto em ecrã inteiro.
+  'Fechar': 'Close',
 };

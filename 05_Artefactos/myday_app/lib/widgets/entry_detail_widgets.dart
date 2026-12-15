@@ -14,6 +14,7 @@ import 'tags.dart';
 /// Partes do ecrã Detalhe do registo: imagem, informação, local, ações e comentários.
 ///
 /// As fotografias do registo, a passar para o lado (ou com as setas), com "1/3" no canto.
+/// A foto aparece inteira, sem cortes; tocar nela abre-a em ecrã inteiro, com zoom.
 class EntryHeroImage extends StatefulWidget {
   const EntryHeroImage({
     super.key,
@@ -46,6 +47,40 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
     super.dispose();
   }
 
+  /// Mostra a foto em ecrã inteiro, no tamanho original, com zoom de dois dedos.
+  void _openFullScreen(String image) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: InteractiveViewer(
+                maxScale: 5,
+                child: Image(
+                  image: AppImages.provider(image),
+                  fit: BoxFit.contain,
+                  errorBuilder: AppImages.fallback,
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: RoundIconButton(
+                  icon: Icons.close_rounded,
+                  tooltip: 'Fechar',
+                  onPressed: () => Navigator.pop(dialogContext),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _goToPage(int page) {
     _pageController.animateToPage(page,
         duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
@@ -71,11 +106,22 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
               controller: _pageController,
               itemCount: images.length,
               onPageChanged: (page) => setState(() => _page = page),
-              itemBuilder: (context, index) => Image(
-                image: AppImages.provider(images[index]),
-                fit: BoxFit.cover,
-                errorBuilder: AppImages.fallback,
-              ),
+              itemBuilder: (context, index) {
+                final image = AppImages.provider(images[index]);
+                // A foto inteira (contain), sem cortar nem perder qualidade,
+                // sobre um fundo escuro.
+                return GestureDetector(
+                  onTap: () => _openFullScreen(images[index]),
+                  child: ColoredBox(
+                    color: Colors.black,
+                    child: Image(
+                      image: image,
+                      fit: BoxFit.contain,
+                      errorBuilder: AppImages.fallback,
+                    ),
+                  ),
+                );
+              },
             ),
           // O gradiente fica por cima das fotos sem impedir de as passar.
           const IgnorePointer(
@@ -85,12 +131,12 @@ class _EntryHeroImageState extends State<EntryHeroImage> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x730B0B0E),
+                    Color(0x590B0B0E),
                     Colors.transparent,
-                    Color(0xCC0B0B0E),
+                    Colors.transparent,
                     AppColors.background
                   ],
-                  stops: [0, 0.38, 0.82, 1],
+                  stops: [0, 0.22, 0.88, 1],
                 ),
               ),
             ),

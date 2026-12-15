@@ -12,14 +12,16 @@ function segue(v, coluna) {
 }
 
 // Uma nota vê-se se for do próprio, pública, "só amigos" de alguém que
-// segue, ou de um projeto partilhado com ele. O administrador vê tudo.
+// segue, ou de um projeto partilhado com ele. Uma nota privada só a vê o
+// dono, mesmo que o projeto esteja partilhado. O administrador vê tudo.
 function podeVerNota(quem) {
   if (quem?.admin) return '1 = 1';
   const v = idDe(quem);
   return `(prj_uti_id = ${v}
            or nta_visibilidade = 'publico'
            or (nta_visibilidade = 'amigos' and ${segue(v, 'prj_uti_id')})
-           or exists (select 1 from utilizador_partilha where par_prj_id = prj_id and par_uti_id = ${v}))`;
+           or (nta_visibilidade <> 'privado'
+               and exists (select 1 from utilizador_partilha where par_prj_id = prj_id and par_uti_id = ${v})))`;
 }
 
 // A mesma regra para os projetos, com prj_visibilidade.
